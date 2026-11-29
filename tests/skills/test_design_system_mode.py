@@ -75,3 +75,42 @@ def test_cook_handles_design_system_flag():
     for needle in ("--design-system", ".sauces/design-system", "rm -f .sauces/design-system"):
         assert needle in cook, needle
     assert "--design-system" in cook.split("---")[1]  # argument-hint in the frontmatter
+
+
+import shutil
+
+
+def design_system_dir(tmp_path):
+    d = tmp_path / "s"
+    shutil.copytree(REPO / "tests/data/sauces_sample", d)
+    shutil.copy(FIX / "manifest.json", d / "manifest.json")
+    shutil.copy(FIX / "plan.json", d / "plan.json")
+    results = [{"id": "button--primary-default", "screen": "button", "state": "primary-default",
+                "reference": ".sauces/references/button--primary-default.png", "rendered": True,
+                "score": 94.2, "passed": True, "iterations": 1, "scores": [94.2]},
+               {"id": "button--primary-disabled", "screen": "button", "state": "primary-disabled",
+                "reference": ".sauces/references/button--primary-disabled.png", "rendered": False,
+                "score": 0, "passed": False}]
+    (d / "verify" / "summary.json").write_text(json.dumps(
+        {"version": 1, "platform": "flutter", "threshold": 90, "results": results}))
+    return d
+
+
+def render_report(d, tmp_path):
+    out = tmp_path / "r.html"
+    result = run_script("report_render.py", "--sauces-dir", str(d), "-o", str(out))
+    assert result.returncode == 0, result.stdout + result.stderr
+    return out.read_text()
+
+
+def test_report_shows_component_library(tmp_path):
+    html = render_report(design_system_dir(tmp_path), tmp_path)
+    assert 'id="components"' in html and "Component library" in html
+    assert "AppButton" in html and "button--primary-default" in html and "94.2" in html
+    assert "not scored" in html  # the reused AppTextField
+    assert "components built" in html
+
+
+def test_report_without_design_system_has_no_components_section(tmp_path):
+    html = render_report(REPO / "tests/data/sauces_sample", tmp_path)
+    assert 'id="components"' not in html and "components built" not in html

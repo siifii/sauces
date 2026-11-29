@@ -32,6 +32,8 @@ Pass `--allow-cdn` only if the user asks for the mermaid-drawn graph; it loads o
 
 When `.sauces/design-diff.json` exists the report opens with a "What changed" section: changed, added, removed and unchanged states, copy and token changes, and the re-verified score of each unchanged state.
 
+In a design-system run (`manifest.json` has `"mode": "design-system"`) the report adds a "Component library" section with each component's decision, variants and scores.
+
 Then record it:
 
 ```bash

@@ -299,8 +299,14 @@ def section_summary(inputs) -> str:
     threshold = (inputs.verify or {}).get("threshold", 90) if isinstance(inputs.verify, dict) else 90
     reused = counts["reuse"] + counts["extend"]
     built = reused + counts["new"]
+    if design_system_mode(inputs):
+        components_built = sum(1 for i in its if i.get("level") in ("atom", "molecule", "organism")
+                                and i.get("decision") in ("new", "extend"))
+        first_card = card(components_built, "components built", accent=True)
+    else:
+        first_card = card(len(screens) if inputs.plan else "–", "screens built", accent=True)
     cards = [
-        card(len(screens) if inputs.plan else "–", "screens built", accent=True),
+        first_card,
         card(counts["reuse"], "components reused"),
         card(counts["extend"], "components extended"),
         card(counts["new"], "new components"),
@@ -779,6 +785,49 @@ def section_changes(inputs) -> str:
     return html
 
 
+def design_system_mode(inputs) -> bool:
+    return isinstance(inputs.manifest, dict) and inputs.manifest.get("mode") == "design-system"
+
+
+def section_components(inputs) -> str:
+    """The component library panel; empty (so the section is omitted) outside design-system mode."""
+    if not design_system_mode(inputs):
+        return ""
+    plan_items = [i for i in list_of((inputs.plan or {}).get("items")) if isinstance(i, dict)]
+    by_component = {}
+    for i in plan_items:
+        if i.get("level") in ("atom", "molecule", "organism"):
+            by_component.setdefault(str(i.get("design_ref", "")).split("#")[0], i)
+    scores = {r.get("id"): r for r in results(inputs)}
+    kinds = {"new": "new", "extend": "extend", "reuse": "reuse"}
+    rows = []
+    variants_total = 0
+    for comp in list_of(inputs.manifest.get("screens")):
+        if not isinstance(comp, dict):
+            continue
+        item = by_component.get(str(comp.get("id")), {})
+        decision = item.get("decision")
+        states = [s for s in list_of(comp.get("states")) if isinstance(s, dict)]
+        variants_total += len(states)
+        chips = []
+        for s in states:
+            sid = f"{comp.get('id')}--{s.get('id')}"
+            r = scores.get(sid)
+            if decision == "reuse":
+                chip = "not scored"
+            elif r and r.get("rendered"):
+                cls = "pass" if r.get("passed") else "fail"
+                chip = f'<span class="score {cls}">{e(fmt_score(r.get("score")))}</span>'
+            else:
+                chip = badge("not rendered", "fail")
+            chips.append(f"<code>{e(sid)}</code> {chip}")
+        rows.append([e(item.get("name") or comp.get("name") or comp.get("id")),
+                     badge(str(decision), kinds.get(decision)) if decision else "",
+                     str(len(states)), "<br>".join(chips)])
+    cards = card(len(rows), "components", accent=True) + card(variants_total, "variants")
+    return f'<div class="cards">{cards}</div>' + table(["Component", "Decision", "Variants", "Variant scores"], rows)
+
+
 def section_files(inputs) -> str:
     if inputs.state is None:
         return not_run("state.json", "build")
@@ -956,12 +1005,21 @@ def render(inputs, template: str, allow_cdn: bool = False) -> str:
         f"and built; every state was verified again.</p>{changes}</section>" if changes else ""
     )
     changes_nav = '<a href="#changes">What changed</a>' if changes else ""
+    components = section_components(inputs)
+    components_section = (
+        '<section id="components"><h2>Component library</h2>'
+        '<p class="lead">The components built from the design library, with every variant and its '
+        f"fidelity score.</p>{components}</section>" if components else ""
+    )
+    components_nav = '<a href="#components">Component library</a>' if components else ""
     values = {
         "title": e(f"Sauces report: {title}"),
         "heading": e(title),
         "subheading": e(sub),
         "changes_section": changes_section,
         "changes_nav": changes_nav,
+        "components_section": components_section,
+        "components_nav": components_nav,
         "summary": section_summary(inputs),
         "fidelity": section_fidelity(inputs),
         "design_system": section_design_system(inputs),
