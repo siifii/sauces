@@ -28,6 +28,8 @@ Render each built screen state with the project's own test tooling, score it aga
 
 States with `appearance: "dark"` render with the project's dark switch, per `${CLAUDE_PLUGIN_ROOT}/skills/plan/references/dark-mode.md` (Verify section), and are scored against their own reference.
 
+When `.sauces/design-system` exists, the states and the render test follow `${CLAUDE_PLUGIN_ROOT}/skills/verify/references/design-system-mode.md`.
+
 **Lite run** (`.sauces/lite` exists): skip the determinism second pass (`_render/b`), stop the loop in section 3 after one fix round (`n == 2`), skip the pseudo-locale pass, and set `"lite": true` in the summary. RTL still runs. Without the file, leave `lite` out.
 
 ## 2. Write the render test

@@ -52,3 +52,26 @@ def test_button_sheet_example_is_complete():
     assert png.is_file()
     w, h = Image.open(png).size
     assert f"{w} x {h}" in desc
+
+
+REFS = {
+    "ingest": ("component set", "variant", "inferred", "primary-md-disabled", "24", "Never invent"),
+    "plan": ("atom", "molecule", "organism", "no `screen` items", "confirm:", "Confirm these components"),
+    "build": ("Storybook", "SaucesGallery", "never wired into", "parameters alone", "add-files generated"),
+    "verify": ("`new` or `extend`", "reuse", "not scored", "variant", "canvas"),
+}
+
+
+def test_stage_references_cover_rules():
+    for stage, needles in REFS.items():
+        text = read(f"skills/{stage}/references/design-system-mode.md")
+        for needle in needles:
+            assert needle in text, (stage, needle)
+        assert "design-system-mode.md" in read(f"skills/{stage}/SKILL.md"), stage
+
+
+def test_cook_handles_design_system_flag():
+    cook = read("skills/cook/SKILL.md")
+    for needle in ("--design-system", ".sauces/design-system", "rm -f .sauces/design-system"):
+        assert needle in cook, needle
+    assert "--design-system" in cook.split("---")[1]  # argument-hint in the frontmatter
