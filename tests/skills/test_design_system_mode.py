@@ -126,3 +126,10 @@ def test_stage_references_mention_manifest_mode_signal():
     for stage in ("build", "verify", "plan"):
         text = read(f"skills/{stage}/references/design-system-mode.md")
         assert "manifest.json" in text and '"mode": "design-system"' in text, stage
+
+
+def test_stage_skill_pointer_lines_mention_manifest_mode_signal():
+    needle = 'manifest.json` has `"mode": "design-system"'
+    for stage in ("ingest", "plan", "build", "verify"):
+        text = read(f"skills/{stage}/SKILL.md")
+        assert needle in text, stage
