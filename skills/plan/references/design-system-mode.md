@@ -1,6 +1,6 @@
 # Design-system mode (plan)
 
-Applies when `.sauces/design-system` exists or the manifest has `"mode": "design-system"`.
+Applies when `.sauces/design-system` exists or `.sauces/manifest.json` has `"mode": "design-system"`.
 
 - Items are tokens, assets and `atom`/`molecule`/`organism` components. There are no `screen` items and no screen-level recommendations. This is a convention only; `plan-schema.json` does not change.
 - Set `design_ref` to `<component-id>#<state-id>` of the component's first variant (`button#primary-default`).

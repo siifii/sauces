@@ -1,6 +1,6 @@
 # Design-system mode (build)
 
-Applies when `.sauces/design-system` exists. Build order is unchanged: tokens → assets → atoms → molecules → organisms. There are no screens.
+Applies when `.sauces/design-system` exists or `.sauces/manifest.json` has `"mode": "design-system"`. Build order is unchanged: tokens → assets → atoms → molecules → organisms. There are no screens.
 
 ## Components
 

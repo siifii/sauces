@@ -112,7 +112,7 @@ python3 -I "${CLAUDE_PLUGIN_ROOT}/scripts/visual_diff.py" "<candidate.png>" "<re
 
 It prints a 0–100 score; exit 1 only means it is under 97. A score ≥ 97 makes the candidate only a **possible** duplicate: the score cannot tell states apart (default and loading can score 99.8). For each state scoring ≥ 97, open both images and compare the state-distinguishing elements: spinner or progress, error text or error-colored borders, empty-state placeholder, dark vs light theme, overlays (dialogs, sheets, toasts), selected/disabled controls. It duplicates only a state where none differ (several qualify: best score, then page order); if every match differs, it is a new state of that screen (rule 2 names it). Once confirmed, keep the higher-resolution image (larger width) as that state's reference, with `source` pointing at whichever source supplied it, and record the duplicate in the candidate's `reason` with `status: ok` (e.g. `"pages 1–3 duplicate login default/error/loading"`). Two files naming the same screen and state are duplicates too: keep the higher-resolution one. Delete `.sauces/references/_diff/` when grouping is done.
 
-When `.sauces/design-system` exists, group the sources into components and variants per `${CLAUDE_PLUGIN_ROOT}/skills/ingest/references/design-system-mode.md` instead of screens and states.
+When `.sauces/design-system` exists or `.sauces/manifest.json` has `"mode": "design-system"`, group the sources into components and variants per `${CLAUDE_PLUGIN_ROOT}/skills/ingest/references/design-system-mode.md` instead of screens and states.
 
 ## 4. Write references
 

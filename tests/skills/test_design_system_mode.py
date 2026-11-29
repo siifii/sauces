@@ -114,3 +114,15 @@ def test_report_shows_component_library(tmp_path):
 def test_report_without_design_system_has_no_components_section(tmp_path):
     html = render_report(REPO / "tests/data/sauces_sample", tmp_path)
     assert 'id="components"' not in html and "components built" not in html
+
+
+def test_cook_documents_manifest_mode_resume_rule():
+    cook = read("skills/cook/SKILL.md")
+    for needle in ('"mode": "design-system"', "resume"):
+        assert needle in cook, needle
+
+
+def test_stage_references_mention_manifest_mode_signal():
+    for stage in ("build", "verify", "plan"):
+        text = read(f"skills/{stage}/references/design-system-mode.md")
+        assert "manifest.json" in text and '"mode": "design-system"' in text, stage

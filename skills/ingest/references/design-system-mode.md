@@ -1,6 +1,6 @@
 # Design-system mode (ingest)
 
-Applies when `.sauces/design-system` exists. The sources are a component library, not screens: write the same manifest, but components are `screens` and variants are `states`, and set the top-level `"mode": "design-system"`.
+Applies when `.sauces/design-system` exists (the marker ingest reads to switch modes). The sources are a component library, not screens: write the same manifest, but components are `screens` and variants are `states`, and set the top-level `"mode": "design-system"` so the mode survives after the marker is removed.
 
 ## Figma
 
