@@ -62,10 +62,12 @@ and the HTML inside template literals; there is no JSX text check.
 
 web-vue lints Single File Components (.vue): the <template> block runs through the web-html
 markup linter after click handlers (@click / v-on:click) are rewritten to onclick so a11y-basic
-fires on div/span, and {{ }} interpolations are blanked like JSX; class/:class/:style attribute
-values are additionally scanned for hardcoded-color and physical-direction the same way
-className is for web-react. The <script> block gets the colors-only JS scan (no JSX, so no
-hardcoded-string there); the <style> block gets the CSS declaration scan. .js/.ts files under
+fires on div/span, and {{ }} interpolations are blanked like JSX; inline-style findings from
+that pass are dropped (web-vue has no inline-style rule). class/:class/v-bind:class and
+:style/v-bind:style attribute values are additionally scanned for hardcoded-color and
+physical-direction the same way className is for web-react; a plain style="..." attribute is
+parsed as CSS declarations instead. The <script> block gets the colors-only JS scan (no JSX, so
+no hardcoded-string there); the <style> block gets the CSS declaration scan. .js/.ts files under
 web-vue use the same colors/physical-direction-only JS scan as web-html's .js files.
 <!-- sauces-lint-ignore --> or // sauces-lint-ignore on a line suppresses that line.
 """
@@ -750,15 +752,16 @@ def html_js_findings(src, skip_colors):
 
 
 VUE_CLICK = re.compile(r"(?:@click|v-on:click)(?:\.[\w-]+)*(?=\s*=)")
-VUE_CLASS_ATTR = re.compile(r'(?<![\w:@.-])(?:class|:class)\s*=\s*(["\'])(.*?)\1')
-VUE_STYLE_BIND_ATTR = re.compile(r'(?<![\w:@.-]):style\s*=\s*(["\'])(.*?)\1')
+VUE_CLASS_ATTR = re.compile(r'(?<![\w:@.-])(?:v-bind:class|:class|class)\s*=\s*(["\'])(.*?)\1')
+VUE_STYLE_BIND_ATTR = re.compile(r'(?<![\w:@.-])(?:v-bind:style|:style)\s*=\s*(["\'])(.*?)\1')
 VUE_STYLE_ATTR = re.compile(r'(?<![\w:@.-])style\s*=\s*(["\'])(.*?)\1')
 
 
 def vue_findings(path, src, skip_colors):
     """web-vue .vue: template via the markup linter (click handlers rewritten to onclick,
-    class/:class/:style attributes scanned for colors and physical direction), script via the
-    colors-only JS scan, style via the CSS declaration scan."""
+    inline-style findings dropped since web-vue has no inline-style rule, class/:class/
+    v-bind:class/:style/v-bind:style attributes scanned for colors and physical direction),
+    script via the colors-only JS scan, style via the CSS declaration scan."""
     found, hits = [], []
 
     tm = re.search(r"<template\b[^>]*>", src)
@@ -768,7 +771,8 @@ def vue_findings(path, src, skip_colors):
         block = src[start:end]
         line_offset = src.count("\n", 0, start)
         rewritten = VUE_CLICK.sub("onclick", block)
-        found += lint_html(path, rewritten, line_offset=line_offset, check_parse=False)
+        found += [f for f in lint_html(path, rewritten, line_offset=line_offset, check_parse=False)
+                  if f["rule"] != "inline-style"]
         for m in VUE_CLASS_ATTR.finditer(block):
             value, voff = m.group(2), start + m.start(2)
             if not skip_colors:

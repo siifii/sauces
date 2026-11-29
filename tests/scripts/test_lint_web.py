@@ -207,3 +207,19 @@ def test_vue_script_setup_color_hit_and_ts_string_near_miss(tmp_path):
     r = lint(tmp_path, "b.ts", "export const testId = 'login-button';\n", platform="web-vue")
     assert r.returncode == 0, r.stdout
     assert findings(r) == []
+
+
+def test_vue_inline_style_not_a_finding(tmp_path):
+    code = ("<template><div style=\"margin-left:4px;color:#abcdef\">{{ t('x') }}</div>"
+            "</template>\n")
+    r = lint(tmp_path, "a.vue", code, platform="web-vue")
+    assert sorted(rules(r)) == [(1, "hardcoded-color"), (1, "physical-direction")]
+
+
+def test_vue_v_bind_class_and_style(tmp_path):
+    code = "<template><p v-bind:class=\"'ml-2'\">{{ t('x') }}</p></template>\n"
+    r = lint(tmp_path, "a.vue", code, platform="web-vue")
+    assert rules(r) == [(1, "physical-direction")]
+    code = "<template><p v-bind:style=\"{ color: '#3D5AFE' }\">{{ t('x') }}</p></template>\n"
+    r = lint(tmp_path, "a.vue", code, platform="web-vue")
+    assert rules(r) == [(1, "hardcoded-color")]

@@ -1,4 +1,4 @@
-"""Web platforms (web-react, web-html): schemas, references, fixtures and wiring."""
+"""Web platforms (web-react, web-vue, web-html): schemas, references, fixtures and wiring."""
 
 import copy
 import re
