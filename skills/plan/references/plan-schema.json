@@ -32,6 +32,7 @@
         "kmp-cmp",
         "react-native",
         "web-react",
+        "web-vue",
         "web-html"
       ]
     },
@@ -450,6 +451,7 @@
       "platform": {
         "enum": [
           "web-react",
+          "web-vue",
           "web-html"
         ]
       }

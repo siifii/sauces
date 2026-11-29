@@ -8,7 +8,7 @@ import pytest
 
 from conftest import REPO, fixture_copy, needs_claude, run_script, run_skill
 
-WEB = ["web-react", "web-html"]
+WEB = ["web-react", "web-vue", "web-html"]
 SAMPLE = REPO / "tests/data/sauces_sample"
 MANIFEST_SCHEMA = "skills/ingest/references/manifest-schema.json"
 PLAN_SCHEMA = "skills/plan/references/plan-schema.json"
@@ -35,7 +35,7 @@ def test_web_platform_in_enums(platform):
 
 def test_platform_order_in_enums():
     order = ["flutter", "ios-swiftui", "android-compose", "kmp-cmp", "react-native",
-             "web-react", "web-html"]
+             "web-react", "web-vue", "web-html"]
     for skill, schema in (("plan", "plan-schema.json"), ("verify", "summary-schema.json"),
                           ("scan-project", "profile-schema.json")):
         properties = json.loads((REPO / "skills" / skill / "references" / schema).read_text())["properties"]

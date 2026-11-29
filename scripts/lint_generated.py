@@ -59,6 +59,14 @@ JS template literals that contain `<`):
   html/body/head close implicitly. Not checked inside JS template literals (fragments).
 In .js/.mjs files web-html checks literal colors, style-object/Tailwind physical direction
 and the HTML inside template literals; there is no JSX text check.
+
+web-vue lints Single File Components (.vue): the <template> block runs through the web-html
+markup linter after click handlers (@click / v-on:click) are rewritten to onclick so a11y-basic
+fires on div/span, and {{ }} interpolations are blanked like JSX; class/:class/:style attribute
+values are additionally scanned for hardcoded-color and physical-direction the same way
+className is for web-react. The <script> block gets the colors-only JS scan (no JSX, so no
+hardcoded-string there); the <style> block gets the CSS declaration scan. .js/.ts files under
+web-vue use the same colors/physical-direction-only JS scan as web-html's .js files.
 <!-- sauces-lint-ignore --> or // sauces-lint-ignore on a line suppresses that line.
 """
 import argparse
@@ -114,6 +122,7 @@ EXTENSIONS = {
     "kmp-cmp": (".kt",),
     "react-native": (".js", ".jsx", ".ts", ".tsx"),
     "web-react": (".js", ".jsx", ".ts", ".tsx", ".css", ".scss"),
+    "web-vue": (".vue", ".js", ".ts", ".css", ".scss"),
     "web-html": (".html", ".htm", ".css", ".js", ".mjs", ".njk", ".liquid", ".astro"),
 }
 DEFAULT_ALLOW = {
@@ -740,6 +749,54 @@ def html_js_findings(src, skip_colors):
     return hits, extra
 
 
+VUE_CLICK = re.compile(r"(?:@click|v-on:click)(?:\.[\w-]+)*(?=\s*=)")
+VUE_CLASS_ATTR = re.compile(r'(?<![\w:@.-])(?:class|:class)\s*=\s*(["\'])(.*?)\1')
+VUE_STYLE_BIND_ATTR = re.compile(r'(?<![\w:@.-]):style\s*=\s*(["\'])(.*?)\1')
+VUE_STYLE_ATTR = re.compile(r'(?<![\w:@.-])style\s*=\s*(["\'])(.*?)\1')
+
+
+def vue_findings(path, src, skip_colors):
+    """web-vue .vue: template via the markup linter (click handlers rewritten to onclick,
+    class/:class/:style attributes scanned for colors and physical direction), script via the
+    colors-only JS scan, style via the CSS declaration scan."""
+    found, hits = [], []
+
+    tm = re.search(r"<template\b[^>]*>", src)
+    closes = [m.start() for m in re.finditer(r"</template>", src)]
+    if tm and closes and closes[-1] > tm.end():
+        start, end = tm.end(), closes[-1]
+        block = src[start:end]
+        line_offset = src.count("\n", 0, start)
+        rewritten = VUE_CLICK.sub("onclick", block)
+        found += lint_html(path, rewritten, line_offset=line_offset, check_parse=False)
+        for m in VUE_CLASS_ATTR.finditer(block):
+            value, voff = m.group(2), start + m.start(2)
+            if not skip_colors:
+                hits += [(voff + mm.start(), "hardcoded-color") for mm in BRACKET_HEX.finditer(value)]
+            hits += [(voff + mm.start(), "physical-direction") for mm in TW_PHYSICAL.finditer(value)]
+        for m in VUE_STYLE_BIND_ATTR.finditer(block):
+            value, voff = m.group(2), start + m.start(2)
+            if not skip_colors:
+                hits += [(voff + mm.start(), "hardcoded-color")
+                         for mm in COLOR_IN_VALUE.finditer(value)]
+        for m in VUE_STYLE_ATTR.finditer(block):
+            value, voff = m.group(2), start + m.start(2)
+            hits += [(voff + off, rule) for off, rule in css_findings(value + ";", 0, skip_colors)]
+
+    for m in re.finditer(r"<script\b[^>]*>(.*?)</script>", src, re.S):
+        block, start = m.group(1), m.start(1)
+        masked, literals = scan_js(block)
+        js_hits = js_literal_findings(block, masked, literals, skip_colors)
+        hits += [(start + off, rule) for off, rule in js_hits if rule == "hardcoded-color"]
+
+    for m in re.finditer(r"<style\b([^>]*)>(.*?)</style>", src, re.S):
+        attrs, block, start = m.group(1), m.group(2), m.start(2)
+        masked = mask_css(block, "scss" in attrs.lower())
+        hits += [(start + off, rule) for off, rule in css_findings(masked, 0, skip_colors)]
+
+    return found, hits
+
+
 def web_lint_file(path, platform, skip_colors):
     src = Path(path).read_text(encoding="utf-8", errors="replace")
     lower = str(path).lower()
@@ -748,8 +805,13 @@ def web_lint_file(path, platform, skip_colors):
     if lower.endswith((".css", ".scss")):
         masked = mask_css(src, lower.endswith(".scss"))
         hits = css_findings(masked, 0, skip_colors)
+    elif platform == "web-vue" and lower.endswith(".vue"):
+        found, hits = vue_findings(path, src, skip_colors)
     elif platform == "web-react":
         hits = react_findings(src, skip_colors)
+    elif platform == "web-vue" and lower.endswith((".js", ".ts")):
+        hits, extra = html_js_findings(src, skip_colors)
+        found += extra
     elif lower.endswith((".js", ".mjs")):
         hits, extra = html_js_findings(src, skip_colors)
         found += extra
@@ -768,7 +830,7 @@ def web_lint_file(path, platform, skip_colors):
     return found
 
 
-WEB_PLATFORMS = ("web-react", "web-html")
+WEB_PLATFORMS = ("web-react", "web-vue", "web-html")
 PLATFORMS = sorted(set(RULES) | set(WEB_PLATFORMS))
 
 

@@ -10,7 +10,7 @@ a markdown table:
   mode               create (scaffolded), follow (existing project) or the profile mode
   builds             --builds-cmd exits 0 in the project folder. Without it: flutter
                      analyze (flutter); npm ci + npm run build (+ typecheck when the
-                     script exists) (web-react); no html-parse lint finding in the
+                     script exists) (web-react, web-vue); no html-parse lint finding in the
                      project's HTML files (web-html)
   rendered           verify rendered every manifest screen state, once each
   lint               lint_generated.py is clean on generated and changed UI source
@@ -69,9 +69,10 @@ SOURCE_EXTENSIONS = {
     "ios-swiftui": {".swift"},
     "react-native": {".js", ".jsx", ".ts", ".tsx"},
     "web-react": {".js", ".jsx", ".ts", ".tsx", ".css", ".scss"},
+    "web-vue": {".vue", ".js", ".ts", ".css", ".scss"},
     "web-html": {".html", ".htm", ".css", ".js", ".mjs", ".njk", ".liquid", ".astro"},
 }
-WEB_PLATFORMS = ("web-react", "web-html")
+WEB_PLATFORMS = ("web-react", "web-vue", "web-html")
 
 
 
@@ -171,13 +172,23 @@ def run_builds(project, cmd):
     return r.returncode == 0
 
 
-def web_react_build_cmd(project):
+def web_node_build_cmd(project):
+    """npm ci (+ typecheck if the project has one) + npm run build; shared by web-react and
+    web-vue, whose generated projects both use npm scripts."""
     package = load(project / "package.json") if project is not None else None
     steps = ["npm ci --no-audit --no-fund"]
     if "typecheck" in ((package or {}).get("scripts") or {}):
         steps.append("npm run typecheck")
     steps.append("npm run build")
     return "sh -c " + shlex.quote(" && ".join(steps))
+
+
+def web_react_build_cmd(project):
+    return web_node_build_cmd(project)
+
+
+def web_vue_build_cmd(project):
+    return web_node_build_cmd(project)
 
 
 def html_parses(project):
@@ -223,8 +234,8 @@ def score_fixture(root, name, builds_cmd, require_captures=False):
     command = builds_cmd
     if command is None and platform == "flutter":
         command = "flutter analyze --no-fatal-infos --no-fatal-warnings"
-    if command is None and platform == "web-react":
-        command = web_react_build_cmd(project)
+    if command is None and platform in ("web-react", "web-vue"):
+        command = web_node_build_cmd(project)
     if command is None and platform == "web-html":
         builds = html_parses(project)
     else:

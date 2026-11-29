@@ -136,3 +136,74 @@ def test_web_html_js_template_line_offset(tmp_path):
     code = "const a = 1;\nconst b = 2;\nel.innerHTML = `<h2>Card title</h2>`;\n"
     r = lint(tmp_path, "x.js", code, platform="web-html")
     assert rules(r) == [(3, "hardcoded-string")]
+
+
+# ----------------------------------------------------------------- web-vue
+
+VUE_HITS = [
+    ("hardcoded-color style block", "<template><p class='a'>{{ t('x') }}</p></template>\n<style scoped>\n.a { color: #3D5AFE; }\n</style>\n", "hardcoded-color"),
+    ("hardcoded-color :style", "<template><p :style=\"{ color: '#3D5AFE' }\">{{ t('x') }}</p></template>\n", "hardcoded-color"),
+    ("tailwind arbitrary color", "<template><p class=\"bg-[#3D5AFE]\">{{ t('x') }}</p></template>\n", "hardcoded-color"),
+    ("literal text", "<template><h1>Sign in</h1></template>\n", "hardcoded-string"),
+    ("literal aria-label", "<template><button aria-label=\"Close\">{{ t('x') }}</button></template>\n", "hardcoded-string"),
+    ("physical css", "<template><p>{{ t('x') }}</p></template>\n<style scoped>\n.a { margin-left: 8px; }\n</style>\n", "physical-direction"),
+    ("tailwind physical", "<template><p class=\"ml-2\">{{ t('x') }}</p></template>\n", "physical-direction"),
+    ("img no alt", "<template><img src=\"a.png\"></template>\n", "a11y-basic"),
+    ("click on div", "<template><div @click=\"go\">{{ t('x') }}</div></template>\n", "a11y-basic"),
+    ("unlabelled input", "<template><input type=\"text\"></template>\n", "a11y-basic"),
+]
+VUE_NEAR_MISSES = [
+    "<template><h1>{{ t('login.title') }}</h1></template>\n",
+    "<template><h1 :title=\"t('a')\">{{ $t('a') }}</h1></template>\n",
+    "<template><label for=\"e\">{{ t('a') }}</label><input id=\"e\" type=\"text\"></template>\n",
+    "<template><button @click=\"go\">{{ t('a') }}</button></template>\n<style scoped>\n.a { color: var(--c); margin-inline-start: 8px; }\n</style>\n",
+    "<template><img src=\"a.png\" alt=\"\"></template>\n",
+]
+
+
+VUE_HIT_LINES = {
+    "hardcoded-color style block": 3,
+    "hardcoded-color :style": 1,
+    "tailwind arbitrary color": 1,
+    "literal text": 1,
+    "literal aria-label": 1,
+    "physical css": 3,
+    "tailwind physical": 1,
+    "img no alt": 1,
+    "click on div": 1,
+    "unlabelled input": 1,
+}
+
+
+@pytest.mark.parametrize("name,code,rule", VUE_HITS, ids=[n for n, _, _ in VUE_HITS])
+def test_vue_hits(tmp_path, name, code, rule):
+    r = lint(tmp_path, "a.vue", code, platform="web-vue")
+    assert r.returncode == 1, r.stdout + r.stderr
+    hits = rules(r)
+    assert (VUE_HIT_LINES[name], rule) in hits, hits
+
+
+@pytest.mark.parametrize("code", VUE_NEAR_MISSES)
+def test_vue_near_misses(tmp_path, code):
+    r = lint(tmp_path, "a.vue", code, platform="web-vue")
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert findings(r) == []
+
+
+def test_vue_token_file_allows_colors(tmp_path):
+    code = ":root {\n  --brand: #3D5AFE;\n}\n"
+    r = lint(tmp_path, "src/theme/tokens.css", code, "--allow-colors", "**/src/theme/**",
+             platform="web-vue")
+    assert r.returncode == 0, r.stdout
+    r = lint(tmp_path, "src/theme/tokens.css", code + ".x { margin-left: 1px; }\n",
+             "--allow-colors", "**/src/theme/**", platform="web-vue")
+    assert rules(r) == [(4, "physical-direction")]
+
+
+def test_vue_script_setup_color_hit_and_ts_string_near_miss(tmp_path):
+    code = "<script setup lang=\"ts\">\nconst c = '#fff';\n</script>\n"
+    r = lint(tmp_path, "a.vue", code, platform="web-vue")
+    assert rules(r) == [(2, "hardcoded-color")]
+    r = lint(tmp_path, "b.ts", "export const testId = 'login-button';\n", platform="web-vue")
+    assert r.returncode == 0, r.stdout
+    assert findings(r) == []

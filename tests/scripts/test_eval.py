@@ -150,7 +150,16 @@ def test_eval_skips_web_build_output(tmp_path, build_dir):
 
 def test_eval_create_platform_accepts_web():
     r = run_script("eval.py", "--help")
-    assert "web-react" in r.stdout and "web-html" in r.stdout
+    assert "web-react" in r.stdout and "web-vue" in r.stdout and "web-html" in r.stdout
+
+
+def test_eval_web_vue_fidelity_is_min_across_breakpoints(tmp_path):
+    results = make_web_result(tmp_path, (95.0, 92.0), platform="web-vue")
+    r = run_script("eval.py", "--results", str(results), "--fixtures", "flutter-bloc",
+                   "--builds-cmd", "true")
+    assert r.returncode == 0, r.stdout + r.stderr
+    cells = [c.strip() for c in rows(r.stdout)[0].strip("|").split("|")]
+    assert cells[3] == "✓" and cells[5] == "92.0" and cells[8] == "PASS", cells
 
 
 def test_eval_score_mode_table(tmp_path):
