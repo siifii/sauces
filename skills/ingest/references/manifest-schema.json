@@ -9,6 +9,11 @@
         1
       ]
     },
+    "mode": {
+      "type": "string",
+      "enum": ["design-system"],
+      "description": "Present only in design-system mode (cook --design-system): screens are components and states are variants. Absent means a normal screens manifest."
+    },
     "sources": {
       "type": "array",
       "items": {
@@ -110,6 +115,14 @@
                     "dark"
                   ],
                   "description": "The color scheme this frame shows. Dark frames of a state use id <state>-dark (see skills/plan/references/dark-mode.md). Missing means light."
+                },
+                "variant": {
+                  "type": "object",
+                  "description": "Design-system mode: the variant's properties as strings, e.g. {\"type\": \"primary\", \"size\": \"md\", \"state\": \"disabled\"}."
+                },
+                "inferred": {
+                  "type": "boolean",
+                  "description": "Design-system mode: true when the variant was read visually from a component sheet rather than from Figma variant properties."
                 }
               },
               "required": [

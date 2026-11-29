@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "mode": "design-system",
+  "sources": [{"ref": "design/button-sheet.png", "kind": "image", "status": "ok"}],
+  "screens": [
+    {"id": "button", "name": "Button", "states": [
+      {"id": "primary-default", "name": "default", "reference": ".sauces/references/button--primary-default.png", "source": 0,
+       "variant": {"type": "primary", "state": "default"}, "inferred": true},
+      {"id": "primary-disabled", "name": "other", "reference": ".sauces/references/button--primary-disabled.png", "source": 0,
+       "variant": {"type": "primary", "state": "disabled"}, "inferred": true},
+      {"id": "secondary-default", "name": "other", "reference": ".sauces/references/button--secondary-default.png", "source": 0,
+       "variant": {"type": "secondary", "state": "default"}, "inferred": true}
+    ]},
+    {"id": "text-field", "name": "Text field", "states": [
+      {"id": "default", "name": "default", "reference": ".sauces/references/text-field--default.png", "source": 0,
+       "variant": {}, "inferred": true}
+    ]}
+  ],
+  "tokens": {"colors": [{"name": "brand", "hex": "#6750A4", "origin": "extracted"}], "typography": [], "spacing": [], "radii": []},
+  "assets": []
+}
