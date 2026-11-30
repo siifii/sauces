@@ -1,4 +1,4 @@
-# Web capture (shared by web-react and web-html)
+# Web capture (shared by web-react, web-vue and web-html)
 
 Read this from the platform's verify reference. It defines the runner, how each state is seeded, the capture settings, the clip rule and the keyboard check.
 
@@ -22,7 +22,8 @@ Use the first that exists, per state:
 2. An existing fixture or test route the project already has.
 3. A **dev-only fixture page** Sauces generates. List it in the plan and record it with `sauces_state.py add-files generated`:
    - Next.js: `app/sauces-fixtures/<screen>/page.tsx` (or `pages/sauces-fixtures/<screen>.tsx`) that renders the `<Screen>View` with the state from `?state=`, and calls `notFound()` when `process.env.NODE_ENV !== "development"`, so production never serves it.
-   - Vite: an extra HTML entry `sauces-fixtures.html` mounting the view with the state from `?state=`. The dev server serves it; the build ignores it because `build.rollupOptions.input` lists only the real entries (add that list if the config has none, as part of the approved plan).
+   - Vite (React or Vue): an extra HTML entry `sauces-fixtures.html` mounting the view with the state from `?state=`. The dev server serves it; the build ignores it because `build.rollupOptions.input` lists only the real entries (add that list if the config has none, as part of the approved plan).
+   - Nuxt: a fixture route under `pages/sauces-fixtures/<screen>.vue` (file-based routing) that renders the `<Screen>View` with the state from `?state=`, guarded so it 404s outside development.
    - `web-html`: a page under `.sauces/verify/fixtures/<screen>--<state>.html` that links the site's real CSS and component scripts by relative path and sets the state's attributes. Serve the site root so those paths resolve.
 4. **Manual checklist**, said plainly: the state is not verified.
 

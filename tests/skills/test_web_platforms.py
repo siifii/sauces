@@ -81,6 +81,7 @@ def test_ingest_breakpoint_reference():
 def test_plan_skill_lists_web_and_breakpoints():
     text = (REPO / "skills/plan/SKILL.md").read_text()
     assert "web-react" in text and "web-html" in text and "breakpoints" in text
+    assert "`react-native`, `web-react`, `web-vue`, `web-html`" in text
 
 
 def lint_platform(platform, *paths):
@@ -156,7 +157,7 @@ def test_web_html_locales_match():
 def test_scan_web_detection_rules():
     skill = (REPO / "skills/scan-project/SKILL.md").read_text()
     assert "| `web-react` |" in skill and "| `web-html` |" in skill
-    assert "`react-native`, `web-react`, `web-html`" in skill
+    assert "`react-native`, `web-react`, `web-vue`, `web-html`" in skill
     react = (REPO / "skills/scan-project/references/web-react.md").read_text()
     for needle in ("react-dom", "next", "vite", "App Router", "Pages Router", "@theme",
                    "CSS Modules", "next-intl", "react-i18next", "without executing"):
@@ -167,6 +168,10 @@ def test_scan_web_detection_rules():
     for needle in ("Eleventy", "Astro", "custom elements", "data-i18n", "Django", "Rails",
                    "PHP", "WordPress", "unsupported"):
         assert needle in html, needle
+    vue = (REPO / "skills/scan-project/references/web-vue.md").read_text()
+    for needle in ("nuxt.config", "vite", "Vuetify", "PrimeVue", "Pinia", "never `web-html`",
+                   "react-native"):
+        assert needle in vue, needle
 
 
 @needs_claude
@@ -195,6 +200,9 @@ SECTIONS = ["## Tokens", "## Components", "## Responsive", "## Previews and test
 @pytest.mark.parametrize("platform,needles", [
     ("web-react", ["'use client'", "server-compatible", "ms-*", "@theme", "next/image",
                    "TODO(sauces)", "--platform web-react", "never invent a translation"]),
+    ("web-vue", ["<script setup", "defineProps", "defineEmits", "vue-i18n", "@nuxtjs/i18n",
+                 "pages/", "TODO(sauces)", "--platform web-vue", "never invent a translation",
+                 "ms-*"]),
     ("web-html", ["light DOM", "data-i18n-attr", "Intl.PluralRules", "<use href",
                   "no build step", "--platform web-html", "Eleventy", "Astro"]),
 ])
@@ -215,12 +223,15 @@ def test_web_capture_reference():
                    "Tab", "notFound()", "rollupOptions", ".sauces/verify/fixtures/",
                    "package.json", "```js"):
         assert needle in text, needle
-    for p in ("web-react", "web-html"):
+    for p in ("web-react", "web-vue", "web-html"):
         ref = (REPO / f"skills/verify/references/{p}.md").read_text()
         assert "web-capture.md" in ref
         assert "## Render test" in ref and "## Run" in ref
     skill = (REPO / "skills/verify/SKILL.md").read_text()
     assert "web-capture.md" in skill and "not designed, not verified" in skill
+    vue = (REPO / "skills/verify/references/web-vue.md").read_text()
+    for needle in ("Storybook", "fixture", "web-capture.md", "nuxt", "vite"):
+        assert needle in vue, needle
 
 
 def test_playwright_pin_matches_tests():
@@ -232,8 +243,9 @@ def test_playwright_pin_matches_tests():
 
 def test_scaffold_routes_web():
     skill = (REPO / "skills/scaffold/SKILL.md").read_text()
-    for needle in ("`react`", "`html`", "--next", "web-app/", "web-html/",
-                   "react → web-react → web-app/", "html → web-html → web-html/"):
+    for needle in ("`react`", "`html`", "`vue`", "--next", "--nuxt", "web-app/", "web-html/",
+                   "web-vue/", "react → web-react → web-app/", "html → web-html → web-html/",
+                   "vue → web-vue → web-vue/"):
         assert needle in skill, needle
     react = (REPO / "skills/scaffold/references/web-react.md").read_text()
     for needle in ("npm create vite@latest web-app", "react-ts", "react-i18next",
@@ -243,6 +255,10 @@ def test_scaffold_routes_web():
     for needle in ("index.html", "css/tokens.css", "i18n.js", "icons.svg", "no build step",
                    "README", "package.json"):
         assert needle in html, needle
+    vue = (REPO / "skills/scaffold/references/web-vue.md").read_text()
+    for needle in ("--nuxt", "vue-ts", "vue-i18n", "@nuxtjs/i18n", "Vitest", "Playwright",
+                   "confirm"):
+        assert needle in vue, needle
 
 
 def test_report_has_breakpoints_line():

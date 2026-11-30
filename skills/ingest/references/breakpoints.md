@@ -1,6 +1,6 @@
 # Viewports and breakpoints
 
-Read this when design sources show the same screen at more than one width (a phone frame and a desktop frame), or when the target platform is `web-react` or `web-html`.
+Read this when design sources show the same screen at more than one width (a phone frame and a desktop frame), or when the target platform is `web-react`, `web-vue` or `web-html`.
 
 ## 1. Fill each source's `viewport`
 
@@ -21,7 +21,7 @@ Frames of the same screen and state at different viewport widths are **not dupli
 
 Then decide by the target platform. Read it from `.sauces/project-profile.json` (`projects[].platform`), or from the scaffold choice (`--create-platform`, or the platform the user picked to create):
 
-- **`web-react` or `web-html`:** make one screen per width. Its `id` is `<base>@<width>` (e.g. `login@390`, `login@1440`); set `base` to the screen name without `@` and `breakpoint` to the width. State IDs stay `<screen-id>--<state>` (`login@1440--error`), and reference files follow them (`.sauces/references/login@1440--error.png`). A screen designed at one width only still gets the `@<width>` suffix.
+- **`web-react`, `web-vue` or `web-html`:** make one screen per width. Its `id` is `<base>@<width>` (e.g. `login@390`, `login@1440`); set `base` to the screen name without `@` and `breakpoint` to the width. State IDs stay `<screen-id>--<state>` (`login@1440--error`), and reference files follow them (`.sauces/references/login@1440--error.png`). A screen designed at one width only still gets the `@<width>` suffix.
 - **Every other platform:** keep one frame per state: the one closest to the target device width, which in practice is the **narrowest** frame (phone widths are under 500 CSS px). Never pick the 1440 frame because it has more pixels. Record the frames you dropped in the kept source's `reason` (e.g. `"also designed at 1440; mobile target keeps 390"`). Do not set `base` or `breakpoint`.
 
 **Lite run** (`.sauces/lite` exists): for web platforms too, keep only the narrowest frame per state (still named `<base>@<width>`) and record the dropped widths in the kept source's `reason`; report lists them as not verified.

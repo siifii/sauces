@@ -23,6 +23,7 @@ It handles JSON catalogs (i18next, next-intl, `locales/*.json`), Flutter ARB and
 Render the **default state of each screen once**, at the narrowest designed width, in the pseudo-locale. Never leave a pseudo catalog or locale in the user's project: load it in memory, or add it in a temporary copy, or delete it right after the capture and say so.
 
 - **web-react:** in the dev fixture page, load `.sauces/verify/pseudo/<file>` as an extra in-memory bundle (i18next `addResourceBundle("en-XA", …)` + `changeLanguage("en-XA")`; next-intl: pass it as `messages` to the provider for that render).
+- **web-vue:** in the dev fixture, load `.sauces/verify/pseudo/<file>` as an extra in-memory locale message set (vue-i18n `i18n.global.setLocaleMessage("en-XA", …)` + `i18n.global.locale.value = "en-XA"`; `@nuxtjs/i18n` the same through its composer).
 - **web-html:** write it to `locales/en-XA.json` in the served site, capture `?lang=en-XA`, then delete that file.
 - **react-native:** the same in-memory bundle as web-react, in the existing capture harness.
 - **flutter:** in a temporary copy of the project, add `app_en_XA.arb` (from `pseudo_locale.py`) next to the source ARB, run `flutter gen-l10n`, and pump the screen with `locale: Locale('en', 'XA')`. Delete the copy afterwards.
