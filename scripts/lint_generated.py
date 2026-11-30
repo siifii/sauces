@@ -62,8 +62,9 @@ and the HTML inside template literals; there is no JSX text check.
 
 web-vue lints Single File Components (.vue): the <template> block runs through the web-html
 markup linter after click handlers (@click / v-on:click) are rewritten to onclick so a11y-basic
-fires on div/span, and {{ }} interpolations are blanked like JSX; inline-style findings from
-that pass are dropped (web-vue has no inline-style rule). class/:class/v-bind:class and
+fires on div/span; a bound :for/v-bind:for matches a bound :id with the same expression (never a
+literal id), and a bound :aria-label/:aria-labelledby labels a field; {{ }} interpolations
+are blanked like JSX; inline-style findings from that pass are dropped (web-vue has no inline-style rule). class/:class/v-bind:class and
 :style/v-bind:style attribute values are additionally scanned for hardcoded-color and
 physical-direction the same way className is for web-react; a plain style="..." attribute is
 parsed as CSS declarations instead. The <script> block gets the colors-only JS scan (no JSX, so
@@ -754,6 +755,8 @@ def html_js_findings(src, skip_colors):
 VUE_CLICK = re.compile(r"(?:@click|v-on:click)(?:\.[\w-]+)*(?=\s*=)")
 VUE_CLASS_ATTR = re.compile(r'(?<![\w:@.-])(?:v-bind:class|:class|class)\s*=\s*(["\'])(.*?)\1')
 VUE_STYLE_BIND_ATTR = re.compile(r'(?<![\w:@.-])(?:v-bind:style|:style)\s*=\s*(["\'])(.*?)\1')
+VUE_BOUND_LABEL = re.compile(r'(?<![\w:@.-])(?::|v-bind:)(for|id)\s*=\s*(["\'])(.*?)\2')
+VUE_BOUND_ARIA = re.compile(r'(?<![\w:@.-])(?::|v-bind:)(aria-label|aria-labelledby)\s*=\s*(["\'])(.*?)\2')
 VUE_STYLE_ATTR = re.compile(r'(?<![\w:@.-])style\s*=\s*(["\'])(.*?)\1')
 
 
@@ -771,6 +774,10 @@ def vue_findings(path, src, skip_colors):
         block = src[start:end]
         line_offset = src.count("\n", 0, start)
         rewritten = VUE_CLICK.sub("onclick", block)
+        # Bound label pairs (:for="x" / :id="x") match only each other, never a literal id.
+        rewritten = VUE_BOUND_LABEL.sub(lambda m: f'{m.group(1)}={m.group(2)}{{bind}}{m.group(3)}{m.group(2)}', rewritten)
+        # A bound aria-label/aria-labelledby labels the field; its expression is not prose.
+        rewritten = VUE_BOUND_ARIA.sub(lambda m: f'{m.group(1)}={m.group(2)}{m.group(2)}', rewritten)
         found += [f for f in lint_html(path, rewritten, line_offset=line_offset, check_parse=False)
                   if f["rule"] != "inline-style"]
         for m in VUE_CLASS_ATTR.finditer(block):

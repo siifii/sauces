@@ -2,6 +2,13 @@
 
 All notable changes to Sauces. Versions follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+- **`web-vue` platform.** Vue 3 on Vite, and Nuxt 3 (detected, or scaffolded with `/sauces:scaffold vue --nuxt`). `<script setup lang="ts">` components with typed props, emits and slots, scoped styles with logical properties, vue-i18n or @nuxtjs/i18n catalogs. Scan, scaffold, build and verify references.
+- `lint_generated.py --platform web-vue` lints `.vue` files: the template through the markup linter (bound `:for`/`:id` label pairs and bound `:aria-label` count as labelled), class and style bindings, the script and style blocks.
+- Eval and schemas accept `web-vue`. Fixtures `web-vue-vite` and `web-vue-nuxt`, built in the `web` test suite. No live baseline recorded yet.
+
 ## [0.2.0] - 2026-11-27
 
 ### Added

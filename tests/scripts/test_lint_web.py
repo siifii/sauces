@@ -151,6 +151,8 @@ VUE_HITS = [
     ("img no alt", "<template><img src=\"a.png\"></template>\n", "a11y-basic"),
     ("click on div", "<template><div @click=\"go\">{{ t('x') }}</div></template>\n", "a11y-basic"),
     ("unlabelled input", "<template><input type=\"text\"></template>\n", "a11y-basic"),
+    ("bound label mismatch", "<template><label :for=\"a\">{{ t('x') }}</label><input :id=\"b\"></template>\n", "a11y-basic"),
+    ("bound for vs literal id", "<template><label :for=\"e\">{{ t('x') }}</label><input id=\"e\"></template>\n", "a11y-basic"),
 ]
 VUE_NEAR_MISSES = [
     "<template><h1>{{ t('login.title') }}</h1></template>\n",
@@ -158,6 +160,9 @@ VUE_NEAR_MISSES = [
     "<template><label for=\"e\">{{ t('a') }}</label><input id=\"e\" type=\"text\"></template>\n",
     "<template><button @click=\"go\">{{ t('a') }}</button></template>\n<style scoped>\n.a { color: var(--c); margin-inline-start: 8px; }\n</style>\n",
     "<template><img src=\"a.png\" alt=\"\"></template>\n",
+    "<template><label :for=\"inputId\">{{ label }}</label><input :id=\"inputId\" v-model=\"m\"></template>\n",
+    "<template><label v-bind:for=\"inputId\">{{ label }}</label><input v-bind:id=\"inputId\"></template>\n",
+    "<template><input :aria-label=\"t('a')\" type=\"search\"></template>\n",
 ]
 
 
@@ -172,6 +177,8 @@ VUE_HIT_LINES = {
     "img no alt": 1,
     "click on div": 1,
     "unlabelled input": 1,
+    "bound label mismatch": 1,
+    "bound for vs literal id": 1,
 }
 
 

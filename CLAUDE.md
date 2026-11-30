@@ -27,6 +27,7 @@ tests/                         pytest suite (default, -m web, -m mobile, -m skil
 | Flutter | Widgets | BLoC/Cubit, Riverpod, Provider; feature-first folders |
 | React Native | Expo or bare | Expo Router / React Navigation, hooks, Zustand, Redux Toolkit |
 | Web (React) | React 19: Next.js (App/Pages Router) or Vite | Tailwind v3/v4, CSS Modules, CSS-in-JS; next-intl, react-i18next; Vitest + Testing Library |
+| Web (Vue) | Vue 3 on Vite, or Nuxt 3 | `<script setup lang="ts">` SFCs, scoped styles, Pinia; vue-i18n, @nuxtjs/i18n; Vitest + Vue Test Utils |
 | Web (HTML) | Static HTML/CSS/JS, Eleventy, Astro | custom elements in light DOM, CSS custom-property tokens, `data-i18n` loader |
 
 ## Rules for writing this plugin
@@ -46,7 +47,7 @@ tests/                         pytest suite (default, -m web, -m mobile, -m skil
 - Keep each skill's `SKILL.md`, `references/` and skill-specific `assets/` together in `skills/<skill>/`.
 - Plugin-facing names are kebab-case (skills, agents, Markdown references); required names stay as they are (`SKILL.md`, `plugin.json`).
 - Code follows its language: Python modules `snake_case.py`, Dart `lowercase_with_underscores`, Kotlin and Swift types `PascalCase`, React components `PascalCase.tsx`.
-- Platform IDs are canonical everywhere (`flutter`, `ios-swiftui`, `android-compose`, `kmp-cmp`, `react-native`, `web-react`, `web-html`). A reference is `references/<platform-id>.md`; a fixture is `examples/targets/<platform-id>[-variant]/`.
+- Platform IDs are canonical everywhere (`flutter`, `ios-swiftui`, `android-compose`, `kmp-cmp`, `react-native`, `web-react`, `web-vue`, `web-html`). A reference is `references/<platform-id>.md`; a fixture is `examples/targets/<platform-id>[-variant]/`.
 - A sample design lives in `examples/designs/<design-id>/` with its `description.md` and `src/` together.
 - Target-project resources go where that framework expects them (Android `res/`, Flutter `lib/l10n/`, Xcode asset catalogs, Next `app/`, …). Where there is no official layout (React Native, plain web), follow the existing project.
 - Internal specs and plans stay local in `docs/superpowers/` (gitignored). Never commit them or link to them from shipped files.

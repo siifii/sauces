@@ -21,6 +21,8 @@ Give it a design. Get mobile or web UI that fits your app.
 [![React Native](https://img.shields.io/badge/React_Native-20232A?logo=react&logoColor=61DAFB)](#what-it-works-with)
 [![React](https://img.shields.io/badge/React-20232A?logo=react&logoColor=61DAFB)](#what-it-works-with)
 [![Next.js](https://img.shields.io/badge/Next.js-000000?logo=nextdotjs&logoColor=white)](#what-it-works-with)
+[![Vue](https://img.shields.io/badge/Vue-35495E?logo=vuedotjs&logoColor=4FC08D)](#what-it-works-with)
+[![Nuxt](https://img.shields.io/badge/Nuxt-002E3B?logo=nuxt&logoColor=00DC82)](#what-it-works-with)
 [![HTML/CSS](https://img.shields.io/badge/HTML%2FCSS-E34F26?logo=html5&logoColor=white)](#what-it-works-with)
 
 </div>
@@ -103,7 +105,7 @@ Most design-to-code tools expect a tidy Figma file and a brand new app. Most tea
 | `/sauces:cook <sources…>` | The whole thing, start to finish |
 | `/sauces:ingest <sources…>` | Read the designs into `.sauces/manifest.json` |
 | `/sauces:scan-project` | Study your project into `.sauces/project-profile.json` |
-| `/sauces:scaffold [flutter\|android\|ios\|kmp\|react-native\|react\|html]` | Create a new project in an empty folder |
+| `/sauces:scaffold [flutter\|android\|ios\|kmp\|react-native\|react\|vue\|html]` | Create a new project in an empty folder |
 | `/sauces:plan` | Make the plan and wait for your OK |
 | `/sauces:build` | Write the code from the approved plan |
 | `/sauces:verify` | Render, score and fix (3 rounds max) |
@@ -120,11 +122,12 @@ Most design-to-code tools expect a tidy Figma file and a brand new app. Most tea
 | Compose Multiplatform | Compose in `commonMain` | Shared vs platform UI, expect/actual | Capture from a mobile host | `kmp` |
 | React Native | Expo or bare | Expo Router, React Navigation, hooks, Zustand, Redux Toolkit | Maestro, Detox or device capture | `react-native` |
 | Web: React (`web-react`) | Next.js (App or Pages Router) or Vite | Tailwind, CSS Modules, CSS-in-JS, next-intl, react-i18next | Playwright in Chromium, at every designed width | `react` |
+| Web: Vue (`web-vue`) | Vue 3 on Vite, or Nuxt 3 | `<script setup>` SFCs, scoped styles, Pinia, vue-i18n, @nuxtjs/i18n | Playwright in Chromium, at every designed width | `vue` |
 | Web: HTML (`web-html`) | Plain HTML/CSS/JS, Eleventy, Astro | Custom elements, CSS custom-property tokens, `data-i18n` | Playwright in Chromium, at every designed width | `html` |
 
 Android XML Views and UIKit are recognized but not supported, and Sauces tells you so. For React Native, `/sauces:scaffold react-native` uses Expo; add `--bare` for the Community CLI. Both put the app in `react-native-app/`.
 
-For the web, `/sauces:scaffold react` creates a Vite + React + TypeScript app in `web-app/` (add `--next` for Next.js), and `/sauces:scaffold html` creates a static site with no build step in `web-html/`. Web designs often come at several widths (a phone frame and a desktop frame): Sauces builds one responsive screen and checks it at each width you designed. Widths you didn't design are listed as "not designed, not verified". Vue, Svelte, Angular, Django/Rails/PHP templates and WordPress are recognized but not supported yet.
+For the web, `/sauces:scaffold react` creates a Vite + React + TypeScript app in `web-app/` (add `--next` for Next.js), `/sauces:scaffold vue` creates a Vite + Vue + TypeScript app in `web-vue/` (add `--nuxt` for Nuxt), and `/sauces:scaffold html` creates a static site with no build step in `web-html/`. Web designs often come at several widths (a phone frame and a desktop frame): Sauces builds one responsive screen and checks it at each width you designed. Widths you didn't design are listed as "not designed, not verified". Svelte, Angular, Django/Rails/PHP templates and WordPress are recognized but not supported yet.
 
 You'll need the usual tools for your platform:
 
@@ -223,6 +226,7 @@ Latest web baseline (2026-11-27, design `examples/designs/login-web`, phone 390 
 | `web-html` | follow | ✓ | ✓ | ✓ | 98.1 | PASS |
 | `empty` → `web-react` | create | ✓ | ✓ | ✓ | 98.0 | PASS |
 | `empty` → `web-html` | create | ✓ | ✓ | ✓ | 97.9 | PASS |
+| `web-vue-vite`, `web-vue-nuxt`, `empty` → `web-vue` | | | | | | not yet recorded |
 
 Two of these needed a fix before passing, both now in main: verify result IDs didn't accept `@` (the Vite run), and eval linted Vite's `dist/` output (the create run). The `web-react-vite` and `empty → web-react` rows are re-scores of the same runs after those fixes. Mobile baselines aren't recorded here yet.
 
@@ -244,7 +248,7 @@ The live evaluator starts a fresh Claude Code pipeline. Run it once for each exi
   --require-captures
 ```
 
-**Web checks.** The `web` suite installs and builds the React fixtures (`web-react-vite`, `web-react-next`), loads the `web-html` fixture in Chromium in both directions, and checks the capture script verify uses. It needs Node and a network connection for `npm ci`.
+**Web checks.** The `web` suite installs and builds the React and Vue fixtures (`web-react-vite`, `web-react-next`, `web-vue-vite`, `web-vue-nuxt`), loads the `web-html` fixture in Chromium in both directions, and checks the capture script verify uses. It needs Node and a network connection for `npm ci`.
 
 ```bash
 .venv/bin/pytest -m web
@@ -252,6 +256,8 @@ The live evaluator starts a fresh Claude Code pipeline. Run it once for each exi
   --results /tmp/sauces-web-vite
 .venv/bin/python scripts/eval.py --run --fixtures empty --create-platform web-html \
   --design examples/designs/login-web --results /tmp/sauces-web-html-create
+.venv/bin/python scripts/eval.py --run --fixtures empty --create-platform web-vue \
+  --design examples/designs/login-web --results /tmp/sauces-web-vue-create
 ```
 
 Fixture results show that the sample code builds or renders. Live results show whether Sauces can scaffold or change it and match the design. A live run needs Claude usage credits, the platform SDKs and a working device or screenshot runner.

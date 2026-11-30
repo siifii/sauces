@@ -121,6 +121,67 @@ def test_react_fixture_other_sources_lint_clean(name, src):
     assert lint_platform("web-react", *files) == []
 
 
+VUE_FIXTURES = {
+    "web-vue-vite": ["package.json", "package-lock.json", "index.html", "vite.config.ts",
+                     "tsconfig.json", "tsconfig.app.json", "tsconfig.node.json", "src/main.ts",
+                     "src/App.vue", "src/i18n/index.ts", "src/i18n/locales/en.json",
+                     "src/i18n/locales/ar.json", "src/theme/tokens.css",
+                     "src/components/Button/Button.vue", "src/components/TextField/TextField.vue",
+                     "src/components/Card/Card.vue", "src/screens/HomeView.vue", "README.md"],
+    "web-vue-nuxt": ["package.json", "package-lock.json", "nuxt.config.ts", "app.vue",
+                     "pages/index.vue", "components/Button.vue", "components/TextField.vue",
+                     "components/Card.vue", "assets/css/tokens.css", "i18n/locales/en.json",
+                     "i18n/locales/ar.json", "README.md"],
+}
+
+
+@pytest.mark.parametrize("name", VUE_FIXTURES)
+def test_vue_fixture_layout(name):
+    root = REPO / "examples/targets" / name
+    for f in VUE_FIXTURES[name]:
+        assert (root / f).is_file(), f
+    for build_dir in ("node_modules", ".nuxt", ".output", "dist"):
+        assert not (root / build_dir).exists(), build_dir
+    pkg = json.loads((root / "package.json").read_text())
+    assert "build" in pkg["scripts"] and "typecheck" in pkg["scripts"]
+    assert "vue" in pkg["dependencies"]
+    assert ("nuxt" in pkg["dependencies"]) == (name == "web-vue-nuxt")
+
+
+def test_vue_fixture_rtl_setup():
+    vite = (REPO / "examples/targets/web-vue-vite/src/i18n/index.ts").read_text()
+    for needle in ("createI18n", "legacy: false", "RTL_LOCALES", ".dir =", ".lang ="):
+        assert needle in vite, needle
+    nuxt = REPO / "examples/targets/web-vue-nuxt"
+    config = (nuxt / "nuxt.config.ts").read_text()
+    assert "@nuxtjs/i18n" in config and "dir: 'rtl'" in config
+    assert "useLocaleHead" in (nuxt / "app.vue").read_text()
+    for root in ("web-vue-vite/src/i18n/locales", "web-vue-nuxt/i18n/locales"):
+        en = json.loads((REPO / "examples/targets" / root / "en.json").read_text())
+        ar = json.loads((REPO / "examples/targets" / root / "ar.json").read_text())
+        assert en["home"].keys() == ar["home"].keys()
+        assert ar["home"]["ordersBody"].count("|") == 5  # Arabic: six plural forms
+
+
+def test_vue_fixture_gaps_are_lint_findings():
+    vite = REPO / "examples/targets/web-vue-vite/src/components/Card/Card.vue"
+    assert sorted(lint_platform("web-vue", vite)) == [
+        ("Card.vue", "hardcoded-color"), ("Card.vue", "physical-direction")]
+    nuxt = REPO / "examples/targets/web-vue-nuxt/components/Card.vue"
+    assert lint_platform("web-vue", nuxt) == [("Card.vue", "physical-direction")]
+
+
+@pytest.mark.parametrize("name", VUE_FIXTURES)
+def test_vue_fixture_other_sources_lint_clean(name):
+    root = REPO / "examples/targets" / name
+    files = [root / f for f in VUE_FIXTURES[name]
+             if f.endswith((".vue", ".ts", ".css")) and not f.endswith("Card.vue")]
+    assert files
+    r = run_script("lint_generated.py", "--platform", "web-vue",
+                   "--allow-colors", "**/tokens.css", *map(str, files))
+    assert json.loads(r.stdout)["findings"] == [], r.stdout
+
+
 WEB_HTML = REPO / "examples/targets/web-html"
 
 
@@ -178,6 +239,8 @@ def test_scan_web_detection_rules():
 @pytest.mark.skill
 @pytest.mark.parametrize("name,platform", [("web-react-vite", "web-react"),
                                            ("web-react-next", "web-react"),
+                                           ("web-vue-vite", "web-vue"),
+                                           ("web-vue-nuxt", "web-vue"),
                                            ("web-html", "web-html")])
 def test_scan_profiles_web_fixture(name, platform, tmp_path):
     workdir = fixture_copy(name, tmp_path)

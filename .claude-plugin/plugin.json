@@ -1,7 +1,7 @@
 {
   "name": "sauces",
   "version": "0.2.0",
-  "description": "Turn design sources (Figma, PNG, PDF, SVG) into production UI that fits your existing mobile or web project (Flutter, Android Compose, SwiftUI, Compose Multiplatform, React Native, React/Next.js, plain HTML/CSS), verify it visually, and get a report. We make the sauce; you make the sandwich.",
+  "description": "Turn design sources (Figma, PNG, PDF, SVG) into production UI that fits your existing mobile or web project (Flutter, Android Compose, SwiftUI, Compose Multiplatform, React Native, React/Next.js, Vue/Nuxt, plain HTML/CSS), verify it visually, and get a report. We make the sauce; you make the sandwich.",
   "author": {
     "name": "Kareem Alsaifi (SiliconSage)"
   },
@@ -18,6 +18,8 @@
     "react-native",
     "react",
     "nextjs",
+    "vue",
+    "nuxt",
     "html",
     "css",
     "web",
