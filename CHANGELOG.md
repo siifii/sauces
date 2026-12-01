@@ -7,6 +7,9 @@ All notable changes to Sauces. Versions follow [Semantic Versioning](https://sem
 ### Added
 - First-run setup: `/sauces:cook` checks for Pillow and numpy and offers to install them in `~/.sauces-venv` (never the system Python). A SessionStart hook (`hooks/hooks.json`, `scripts/session_env.py`) puts that folder on PATH in every later session.
 - W3C Design Tokens (DTCG `.tokens.json` / `.tokens`) support in `ingest` via stdlib-only `scripts/parse_dtcg.py` (colors, sRGB objects, aliases with cycle detection, `px`/`rem` spacing & radii, typography composites, and dark-mode `$extensions`), with `origin: "dtcg"` provenance in `manifest-schema.json` and `.sauces/report.html`.
+- Rendered-DOM accessibility checks (`missing_names`, `low_contrast`, `focus_not_visible`) in Playwright web verification (`skills/verify/references/web-capture.md`).
+- CSF3 Storybook story guidance (`*.stories.tsx` / `*.stories.ts`) in `web-react` and `web-vue` build references when Storybook is already present.
+- Contributor check script (`scripts/dev/check.sh`) and GitHub issue templates (`.github/ISSUE_TEMPLATE/`).
 
 ### Changed
 - Marketplace and plugin descriptions list every platform and the design session; author shown as "Kareem Alsaifi".

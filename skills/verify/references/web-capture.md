@@ -76,20 +76,98 @@ const path = require("path");
     return els.length;
   });
   const reached = new Set();
+  const focusNotVisible = new Set();
   for (let i = 0; i < total + 5; i++) {
     await page.keyboard.press("Tab");
-    const idx = await page.evaluate(
-      () => document.activeElement?.closest("[data-sauces-tab]")?.getAttribute("data-sauces-tab"));
-    if (idx != null) reached.add(idx);
+    const info = await page.evaluate(() => {
+      const el = document.activeElement?.closest("[data-sauces-tab]");
+      if (!el) return null;
+      const idx = el.getAttribute("data-sauces-tab");
+      const cs = getComputedStyle(el);
+      const hasOutline = cs.outlineStyle !== "none" && parseFloat(cs.outlineWidth) > 0;
+      const hasShadow = cs.boxShadow && cs.boxShadow !== "none";
+      const focusVis = !el.matches(":focus-visible") || hasOutline || hasShadow;
+      return { idx, focusVis, snippet: el.outerHTML.slice(0, 120) };
+    });
+    if (info) {
+      reached.add(info.idx);
+      if (!info.focusVis) focusNotVisible.add(info.snippet);
+    }
   }
   const unreachable = await page.evaluate((seen) => [...document.querySelectorAll("[data-sauces-tab]")]
     .filter((e) => !seen.includes(e.getAttribute("data-sauces-tab")))
     .map((e) => e.outerHTML.slice(0, 120)), [...reached]);
+
+  // Rendered-DOM accessibility check: missing accessible names and low WCAG AA text contrast.
+  const a11yDom = await page.evaluate(() => {
+    const parseRgba = (s) => {
+      const m = s && s.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)/);
+      return m ? [+m[1], +m[2], +m[3], m[4] === undefined ? 1 : +m[4]] : null;
+    };
+    const lum = ([r, g, b]) => [r, g, b].map((v) => {
+      const c = v / 255;
+      return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+    }).reduce((acc, c, i) => acc + c * [0.2126, 0.7152, 0.0722][i], 0);
+    const ratio = (a, b) => {
+      const l1 = lum(a), l2 = lum(b);
+      return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+    };
+    const effectiveBg = (el) => {
+      let cur = el;
+      while (cur && cur.nodeType === 1) {
+        const bg = parseRgba(getComputedStyle(cur).backgroundColor);
+        if (bg && bg[3] > 0.01) return bg;
+        cur = cur.parentElement;
+      }
+      return [255, 255, 255, 1];
+    };
+    const visible = (el) => {
+      const cs = getComputedStyle(el);
+      return cs.display !== "none" && cs.visibility !== "hidden" && parseFloat(cs.opacity) > 0
+        && el.getClientRects().length > 0;
+    };
+    const hasName = (el) => {
+      if ((el.getAttribute("aria-label") || "").trim()) return true;
+      const lb = el.getAttribute("aria-labelledby");
+      if (lb && lb.split(/\s+/).some((id) => (document.getElementById(id)?.textContent || "").trim())) return true;
+      if ((el.getAttribute("title") || "").trim()) return true;
+      if (el.tagName === "IMG") return el.hasAttribute("alt");
+      if (el.id && document.querySelector(`label[for="${CSS.escape(el.id)}"]`)?.textContent?.trim()) return true;
+      if (el.closest("label")?.textContent?.trim()) return true;
+      if ((el.getAttribute("placeholder") || "").trim() && el.tagName === "INPUT") return false;
+      return (el.innerText || "").trim().length > 0;
+    };
+    const missing_names = [...document.querySelectorAll(
+      "a[href],button,input:not([type=hidden]),select,textarea,summary,img,[role=button],[role=link]")]
+      .filter((el) => visible(el) && el.getAttribute("aria-hidden") !== "true"
+        && el.getAttribute("role") !== "presentation" && !hasName(el))
+      .map((el) => el.outerHTML.slice(0, 120));
+    const low_contrast = [];
+    for (const el of document.querySelectorAll("body *")) {
+      if (!visible(el)) continue;
+      const directText = [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim().length > 0);
+      if (!directText) continue;
+      const cs = getComputedStyle(el);
+      const fg = parseRgba(cs.color);
+      if (!fg) continue;
+      const bg = effectiveBg(el);
+      const cr = ratio(fg, bg);
+      const size = parseFloat(cs.fontSize) || 16;
+      const weight = parseInt(cs.fontWeight, 10) || 400;
+      const min = (size >= 24 || (size >= 18.66 && weight >= 700)) ? 3.0 : 4.5;
+      if (cr < min) {
+        low_contrast.push({ text: el.textContent.trim().slice(0, 40), ratio: +cr.toFixed(2), min });
+      }
+    }
+    return { missing_names, low_contrast };
+  });
+
   await browser.close();
   console.log(JSON.stringify({
     console_errors: consoleErrors, failed_requests: failedRequests,
     content_height: contentHeight, frame_height: height,
     height_off: Math.abs(contentHeight - height) / height > 0.1, unreachable,
+    a11y: { ...a11yDom, focus_not_visible: [...focusNotVisible] },
   }));
 })();
 ```
@@ -109,6 +187,7 @@ Settings, per state of a `<screen>@<width>` screen:
 - The script also writes `full.png` (full page) beside it. It is for the report only, never scored. If `height_off` is true (content height differs from the frame height by more than 10%), add a non-blocking layout finding to the state's `remaining`.
 - `console_errors` and `failed_requests` must be empty; otherwise fix them like a failing build (they usually are missing assets or a broken import) and say what was fixed.
 - `unreachable` lists interactive elements that Tab never reached. Report each as one sentence in `remaining` (non-blocking); never claim keyboard access you did not check.
+- `a11y` reports rendered-DOM accessibility findings (`missing_names`, `low_contrast`, `focus_not_visible`). Report any non-empty findings as non-blocking items in `remaining`, or fix obvious missing labels/focus rings during the fix loop when they don't break visual fidelity.
 - Determinism: on iteration 1 capture each state twice (the verify SKILL `_render/a` and `_render/b` passes) with identical settings.
 
 ## RTL and breakpoints

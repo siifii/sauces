@@ -156,5 +156,33 @@ def test_render_design_session_direction(tmp_path):
                  f'node "{script}" "{page.as_uri()}" "{out}" 390 844 1')
     report = json.loads(stdout.decode().strip().splitlines()[-1])
     assert report["console_errors"] == [] and report["failed_requests"] == []
+    assert report["a11y"]["missing_names"] == []
     with Image.open(out) as im:
         assert im.size == (390, 844)
+
+
+def test_capture_reports_a11y_findings(tmp_path):
+    """capture.cjs flags unlabelled interactive controls and low-contrast text in rendered DOM."""
+    import json
+
+    page = tmp_path / "a11y.html"
+    page.write_text(
+        "<!doctype html><html lang='en'><head><style>"
+        "body{background:#ffffff;color:#111111;font-family:sans-serif;font-size:16px}"
+        ".muted{color:#cccccc}"
+        "button:focus-visible{outline:none}"
+        "</style></head><body>"
+        "<p class='muted'>Hard to read</p>"
+        "<button type='button'><svg width='16' height='16'></svg></button>"
+        "</body></html>"
+    )
+    script = capture_script(tmp_path)
+    out = tmp_path / "a11y.png"
+    stdout = run(tmp_path, "npx", "-y", "-p", PLAYWRIGHT, "-c",
+                 f'NODE_PATH="$(dirname "$(dirname "$(command -v playwright)")")" '
+                 f'node "{script}" "{page.as_uri()}" "{out}" 390 400 1')
+    report = json.loads(stdout.decode().strip().splitlines()[-1])
+    a11y = report["a11y"]
+    assert a11y["missing_names"], a11y
+    assert a11y["low_contrast"], a11y
+    assert a11y["focus_not_visible"], a11y

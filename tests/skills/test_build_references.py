@@ -28,3 +28,17 @@ def test_web_vue_build_reference_has_no_json_comment_todo():
     text = (REPO / "skills/build/references/web-vue.md").read_text()
     assert '" // TODO' not in text
     assert "JSON catalogs can't hold comments" in text
+
+
+@pytest.mark.parametrize("platform,ext", [("web-react", "*.stories.tsx"), ("web-vue", "*.stories.ts")])
+def test_web_build_references_specify_csf3_storybook(platform, ext):
+    text = (REPO / "skills/build/references" / f"{platform}.md").read_text()
+    assert ext in text
+    assert "CSF3" in text and "StoryObj" in text
+    assert "never install storybook" in text.lower()
+
+
+def test_web_capture_includes_rendered_dom_a11y_checks():
+    text = (REPO / "skills/verify/references/web-capture.md").read_text()
+    for needle in ("missing_names", "low_contrast", "focus_not_visible", "a11y"):
+        assert needle in text, needle
