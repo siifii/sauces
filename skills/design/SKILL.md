@@ -24,6 +24,7 @@ Design the app's look and voice with the person, then hand the approved screens 
 1. With `--screens` and an existing `.sauces/identity/identity.json`, go to **Later screens**.
 2. If `.sauces/identity/session.json` has `step` `approved` (or `.sauces/identity/identity.json` exists), this person already designed with Sauces. Name the approved direction and ask whether to add screens (go to **Later screens**) or start a new look. For a new look, first move `.sauces/identity/` contents except `archive/` to `.sauces/identity/archive/<YYYY-MM-DD-HHMM>/`, then continue at step 4. Never overwrite an approved session without asking. Eval mode: add screens only if `--screens` was given, else stop.
 3. If `.sauces/cook-sources.json` or `.sauces/manifest.json` exists and its sources are anything other than `.sauces/identity/approved` (our own output), the person already gave Sauces a design. Name it (the sources or the screens) and ask: "You already have a design (…). Design from scratch anyway?" Stop unless they say yes. In eval mode, continue only when `.sauces/eval-brief.md` exists.
+   Look for design files before interviewing: in the project root, `design/`, `designs/`, `assets/` and `docs/`, find `*.fig`, `*.pdf`, `*.svg`, screenshots (`*.png`, `*.jpg`) of screens, and `figma.com` links in `README*` and `*.md`. A logo or a photo of a shop is not a design. If any look like a design, name them and ask: "I found these designs (…). Build from them with `/sauces:cook`, or design from scratch anyway?" Stop unless they choose scratch. In eval mode, skip this check.
 4. If `.sauces/identity/session.json` exists and its `step` is not `approved`, resume: say where you stopped ("We'd picked your colors; next is the three directions.") and continue from that step with the saved answers. Never restart a session that has answers unless the person asks.
 5. Check Node: `command -v node && command -v npx`. Without them, say "Rendering the designs needs Node.js (https://nodejs.org). Install it and run `/sauces:design` again." and stop.
 
@@ -94,7 +95,7 @@ Approval is explicit: "that's it", "approve", "yes, this one". On approval:
 
 Summarize in chat: the direction's name, three lines on why it fits them, the colors, fonts and voice rules, and the files. Ask: "Build it now?" On yes (eval mode: always), invoke `sauces:cook .sauces/identity/approved`. Cook, ingest and build read `.sauces/identity/identity.json` for exact tokens, text and voice. On no, say that `/sauces:cook .sauces/identity/approved` builds it later.
 
-When no project exists yet and the interview named a platform, cook's scaffold step reads it from `session.json` `answers.platform`.
+When no project exists yet and the interview named a platform, cook's scaffold step reads it from `session.json` `answers.platform`, saved as a list of scaffold IDs, never the person's words: `"platform": ["flutter"]`.
 
 ## Later screens
 

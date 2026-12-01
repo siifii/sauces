@@ -168,6 +168,22 @@ def test_scaffold_prefills_platform_from_session():
     assert "identity/session.json" in read("skills/scaffold/SKILL.md")
 
 
+def test_design_notices_design_files_in_project():
+    text = SKILL.read_text()
+    assert "Look for design files before interviewing" in text
+    for needle in ("*.fig", "*.pdf", "figma.com", "design/"):
+        assert needle in text, needle
+
+
+def test_design_saves_platform_as_scaffold_ids():
+    text = SKILL.read_text()
+    assert "answers.platform" in text and '"platform": ["flutter"]' in text
+    interview = (REFS / "interview.md").read_text()
+    for needle in ("scaffold ID", "flutter", "ios", "android", "kmp", "react-native", "react", "vue", "html"):
+        assert needle in interview, needle
+    assert "scaffold argument" in read("skills/scaffold/SKILL.md")
+
+
 @pytest.mark.parametrize("rel", ["skills/ingest/SKILL.md", "skills/build/SKILL.md"])
 def test_long_skills_grow_by_a_pointer_only(rel):
     assert len(read(rel).split()) - head_words(rel) <= 40
