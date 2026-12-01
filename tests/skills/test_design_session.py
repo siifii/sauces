@@ -58,3 +58,67 @@ def test_bakery_brief():
     text = BRIEF.read_text().lower()
     for needle in ("beige", "minimal", "ar"):
         assert needle in text, needle
+
+
+SKILL = REPO / "skills/design/SKILL.md"
+REFS = REPO / "skills/design/references"
+RULE_IDS = ["gradient-text", "default-ai-gradient", "colored-glow", "glass-overuse", "emoji-text",
+            "tracked-uppercase", "all-pill", "decorative-animation", "low-contrast", "small-target",
+            "placeholder-text", "same-tokens", "same-layout"]
+
+
+def frontmatter_and_body(path):
+    text = path.read_text()
+    _, fm, body = text.split("---", 2)
+    return fm, body
+
+
+def test_design_skill_frontmatter():
+    fm, _ = frontmatter_and_body(SKILL)
+    assert "name: design" in fm
+    assert "description: This skill should be used when" in fm
+    for phrase in ('"design a new app"', '"I don\'t have a design"', '"help me design the UI"',
+                   '"design session"', '"/sauces:design"'):
+        assert phrase in fm, phrase
+    hint = next(line for line in fm.splitlines() if line.startswith("argument-hint:"))
+    for flag in ("--quick", "--deep", "--screens"):
+        assert flag in hint, flag
+
+
+def test_design_skill_length():
+    _, body = frontmatter_and_body(SKILL)
+    assert len(body.split()) <= 2000
+
+
+@pytest.mark.parametrize("needle", [
+    "only when there is no design", "cook-sources.json", "manifest.json",
+    "Design from scratch anyway?",                      # Review Focus 1
+    "session.json", "resume",                           # Review Focus 2
+    "rtl", "RTL render",                                # Review Focus 3
+    "design_check.py", "eval-approve", "eval-brief.md", "direction 1",
+    "npx", "Node", "logo", "extract_palette.py", "Build it now?",
+    "${CLAUDE_PLUGIN_ROOT}/skills/design/references/identity-schema.json",
+    "check_json.py", "--screens",
+])
+def test_design_skill_mentions(needle):
+    assert needle in SKILL.read_text(), needle
+
+
+@pytest.mark.parametrize("ref,needles", [
+    ("interview.md", ["one question", "quick", "deep", "5 questions", "three words",
+                      "never copied", "play back"]),
+    ("directions.md", ["3 directions", "cite the brief", "390", "1440", "web-capture.md",
+                       "playwright@1.61.1", "lorem", "round-", "index.html", "--directions"]),
+    ("anti-generic.md", RULE_IDS + ["trace back to the brief", "nearest passing",
+                                    "the person decides", "memorable"]),
+])
+def test_design_references(ref, needles):
+    text = (REFS / ref).read_text()
+    for needle in needles:
+        assert needle in text, (ref, needle)
+
+
+def test_design_skill_paths_use_plugin_root():
+    for path in [SKILL, *REFS.glob("*.md")]:
+        text = path.read_text()
+        assert "/Users/" not in text and "docs/superpowers" not in text, path
