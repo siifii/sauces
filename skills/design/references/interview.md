@@ -34,6 +34,10 @@ Not a script. Cover what's missing, skip what they've already said.
 
 Cover all the ground above, playing back every 2–3 answers. Expect 10–15 questions. Design up to 4 screens.
 
+## When they answer with features
+
+People often answer a feeling or color question with what the app should do ("every evening they say if the child is absent, a daily report, a notification at pickup"). That's valuable: thank them, save each feature in `answers.features` as a short line in their words, and treat them as screens to design later (the first session designs 1–4 screens; the rest come with `--screens`). Then return to the question they skipped, or offer your proposal for it ("For the feeling, my proposal is calm, safe, on time"). When a feature is part of the screen you're designing (a daily question that belongs on the home screen), work it into that screen.
+
 ## When they're unsure
 
 - "I don't know what I like": show, don't ask. Go to directions sooner with three clearly different takes, and learn from their reactions.

@@ -93,7 +93,7 @@ Approval is explicit: "that's it", "approve", "yes, this one". On approval:
 
 ## 7. Hand-off
 
-Summarize in chat: the direction's name, three lines on why it fits them, the colors, fonts and voice rules, and the files. Ask: "Build it now?" On yes (eval mode: always), invoke `sauces:cook .sauces/identity/approved`. Cook, ingest and build read `.sauces/identity/identity.json` for exact tokens, text and voice. On no, say that `/sauces:cook .sauces/identity/approved` builds it later.
+Summarize in chat: the direction's name, three lines on why it fits them, the colors, fonts and voice rules, and the files. If `answers.features` lists things not yet designed, name them as next screens with the command: `/sauces:design --screens "<screen>, <screen>"`. Ask: "Build it now?" On yes (eval mode: always), invoke `sauces:cook .sauces/identity/approved`. Cook, ingest and build read `.sauces/identity/identity.json` for exact tokens, text and voice. On no, say that `/sauces:cook .sauces/identity/approved` builds it later.
 
 When no project exists yet and the interview named a platform, cook's scaffold step reads it from `session.json` `answers.platform`, saved as a list of scaffold IDs, never the person's words: `"platform": ["flutter"]`.
 

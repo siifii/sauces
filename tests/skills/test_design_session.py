@@ -295,3 +295,11 @@ def test_build_bundles_session_fonts_as_assets():  # live run: fonts missing cos
     assert "approved in the design session" in ref
     assert "asset, not a package" in ref
     assert "github.com/google/fonts" in ref
+
+
+def test_features_become_later_screens():  # found in a live trial: answers came as features
+    interview = (REFS / "interview.md").read_text()
+    assert "answers.features" in interview and "screens to design later" in interview
+    skill = SKILL.read_text()
+    hand_off = section_text(skill, "## 7. Hand-off")
+    assert "answers.features" in hand_off and "--screens" in hand_off

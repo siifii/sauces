@@ -6,6 +6,7 @@ All notable changes to Sauces. Versions follow [Semantic Versioning](https://sem
 
 ### Changed
 - `/sauces:design` looks for design files already in the project (Figma files and links, PDFs, SVGs, screen screenshots) before interviewing, and offers to build from them instead.
+- When someone answers the interview with features ("a daily report", "a notification at pickup"), the design session saves them in `answers.features`, works the ones that belong on the current screen into it, and offers the rest as next screens (`--screens`) at hand-off.
 - The design session saves the platform answer as scaffold IDs (`["flutter"]`), so scaffold preselects it without guessing from the person's words.
 
 ## [0.4.0] - 2026-12-01
