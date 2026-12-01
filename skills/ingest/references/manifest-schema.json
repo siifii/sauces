@@ -173,7 +173,7 @@
                 "type": "string",
                 "enum": [
                   "figma",
-                  "extracted"
+                  "extracted", "identity"
                 ]
               },
               "modes": {
@@ -250,7 +250,7 @@
                 "type": "string",
                 "enum": [
                   "figma",
-                  "extracted"
+                  "extracted", "identity"
                 ]
               },
               "source": {
@@ -308,7 +308,7 @@
                 "type": "string",
                 "enum": [
                   "figma",
-                  "extracted"
+                  "extracted", "identity"
                 ]
               },
               "source": {
@@ -365,7 +365,7 @@
                 "type": "string",
                 "enum": [
                   "figma",
-                  "extracted"
+                  "extracted", "identity"
                 ]
               },
               "source": {

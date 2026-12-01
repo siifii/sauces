@@ -122,3 +122,113 @@ def test_design_skill_paths_use_plugin_root():
     for path in [SKILL, *REFS.glob("*.md")]:
         text = path.read_text()
         assert "/Users/" not in text and "docs/superpowers" not in text, path
+
+
+# ------------------------------------------------------------------ pipeline wiring
+
+import shutil
+import subprocess
+
+
+def read(rel):
+    return (REPO / rel).read_text()
+
+
+def head_words(rel):
+    old = subprocess.run(["git", "show", f"main:{rel}"], cwd=REPO, capture_output=True, text=True).stdout
+    return len(old.split())
+
+
+def test_cook_offers_design_session_and_uses_approved_screens():
+    cook = read("skills/cook/SKILL.md")
+    assert "Give me the design: `/sauces:cook <figma-url | file | folder>...`" in cook
+    assert "/sauces:design" in cook
+    assert ".sauces/identity/approved" in cook
+
+
+def test_ingest_reads_identity_exactly():
+    ingest = read("skills/ingest/SKILL.md")
+    assert "${CLAUDE_PLUGIN_ROOT}/skills/ingest/references/identity.md" in ingest
+    ref = read("skills/ingest/references/identity.md")
+    for needle in ("identity.json", "exactly", ".html", "not estimated from pixels"):
+        assert needle in ref, needle
+
+
+def test_build_uses_voice_and_fonts():
+    build = read("skills/build/SKILL.md")
+    assert "${CLAUDE_PLUGIN_ROOT}/skills/build/references/identity.md" in build
+    ref = read("skills/build/references/identity.md")
+    for needle in ("voice", "license", "pubspec.yaml", "res/font", "Info.plist",
+                   "composeResources/font", "expo-font", "next/font", "@font-face"):
+        assert needle in ref, needle
+
+
+def test_scaffold_prefills_platform_from_session():
+    assert "identity/session.json" in read("skills/scaffold/SKILL.md")
+
+
+@pytest.mark.parametrize("rel", ["skills/ingest/SKILL.md", "skills/build/SKILL.md"])
+def test_long_skills_grow_by_a_pointer_only(rel):
+    assert len(read(rel).split()) - head_words(rel) <= 40
+
+
+def sample_with_identity(tmp_path):
+    d = tmp_path / "s"
+    shutil.copytree(REPO / "tests/data/sauces_sample", d)
+    (d / "identity").mkdir()
+    shutil.copy(SAMPLE, d / "identity" / "identity.json")
+    (d / "identity" / "brief.md").write_text("# Brief\n\n- Feeling: \"warm, homemade, unhurried\"\n")
+    return d
+
+
+def render_report(d, tmp_path):
+    out = tmp_path / "r.html"
+    r = run_script("report_render.py", "--sauces-dir", str(d), "-o", str(out))
+    assert r.returncode == 0, r.stdout + r.stderr
+    return out.read_text()
+
+
+def test_report_identity_section(tmp_path):
+    html = render_report(sample_with_identity(tmp_path), tmp_path)
+    assert 'id="identity"' in html and '<a href="#identity">Identity</a>' in html
+    section = html.split('id="identity"', 1)[1].split("</section>", 1)[0]
+    for needle in ("Bakery paper", "warm, homemade, unhurried", "#8A4B2A", "brand", "Fraunces",
+                   "OFL-1.1", "Talk like the person behind the counter.",
+                   "Bread is out of the oven at seven.", "class=\"swatch\""):
+        assert needle in section, needle
+
+
+def test_report_identity_escapes_html(tmp_path):
+    d = sample_with_identity(tmp_path)
+    data = json.loads((d / "identity/identity.json").read_text())
+    data["name"] = "<script>x</script>"
+    (d / "identity/identity.json").write_text(json.dumps(data))
+    html = render_report(d, tmp_path)
+    assert "<script>x</script>" not in html and "&lt;script&gt;" in html
+
+
+def test_report_without_identity_has_no_identity_section(tmp_path):
+    html = render_report(REPO / "tests/data/sauces_sample", tmp_path)
+    assert 'id="identity"' not in html
+
+
+def test_manifest_accepts_identity_origin(tmp_path):
+    manifest = json.loads((REPO / "tests/data/sauces_sample/manifest.json").read_text())
+    manifest["tokens"]["colors"] = [{"hex": "#8A4B2A", "name": "brand", "origin": "identity",
+                                     "modes": {"dark": "#D9A27E"}}]
+    path = tmp_path / "manifest.json"
+    path.write_text(json.dumps(manifest))
+    schema = REPO / "skills/ingest/references/manifest-schema.json"
+    r = run_script("check_json.py", str(schema), str(path))
+    assert r.returncode == 0, r.stdout
+
+
+def test_report_palette_counts_identity_colors(tmp_path):
+    d = sample_with_identity(tmp_path)
+    manifest = json.loads((d / "manifest.json").read_text())
+    manifest["tokens"]["colors"] = [{"hex": "#8A4B2A", "name": "brand", "origin": "identity"},
+                                    {"hex": "#F6EFE6", "name": "surface", "origin": "identity"}]
+    (d / "manifest.json").write_text(json.dumps(manifest))
+    html = render_report(d, tmp_path)
+    assert "2 of 2 colors from the design session" in html
+    assert "sampled from pixels" not in html

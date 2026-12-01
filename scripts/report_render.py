@@ -106,6 +106,9 @@ class Inputs:
         self.verify = self._load("verify/summary.json", dict)
         self.lint = self._load("lint.json", dict)
         self.design_diff = self._load("design-diff.json", dict)
+        self.identity = self._load("identity/identity.json", dict)
+        brief = sauces / "identity" / "brief.md"
+        self.brief = brief.read_text(encoding="utf-8", errors="replace") if brief.is_file() else None
         plan_md = sauces / "plan.md"
         self.plan_md = plan_md.read_text(encoding="utf-8", errors="replace") if plan_md.is_file() else None
 
@@ -698,14 +701,20 @@ def section_audit(inputs) -> str:
         colors = list_of((inputs.manifest.get("tokens") or {}).get("colors"))
         if colors:
             figma = sum(1 for c in colors if c.get("origin") == "figma")
+            session = sum(1 for c in colors if c.get("origin") == "identity")
             def label(c):
                 src = c.get("source") if isinstance(c.get("source"), dict) else {}
                 name = e(c.get("name") or "unnamed")
                 return f"{name} ← {e(src['name'])}" if src.get("name") else name
             sw = "".join(f'<div class="swatch">{chip(c.get("hex"))}<div><strong>{e(c.get("hex"))}</strong>'
                          f'<div class="muted">{label(c)}</div></div></div>' for c in colors)
-            parts.append(f'<h3>Palette</h3><p class="muted">{figma} of {len(colors)} colors from Figma, '
-                         f'{len(colors) - figma} sampled from pixels.</p><div class="swatches">{sw}</div>')
+            sampled = len(colors) - figma - session
+            counts = [f"{n} of {len(colors)} colors from {src}" for n, src in
+                      ((figma, "Figma"), (session, "the design session")) if n]
+            if sampled or not counts:
+                counts.append(f"{sampled} sampled from pixels")
+            parts.append(f'<h3>Palette</h3><p class="muted">{", ".join(counts)}.</p>'
+                         f'<div class="swatches">{sw}</div>')
     parts.append("<h3>Measured findings</h3>")
     if not isinstance(inputs.audit, dict):
         parts.append(not_run("design-audit.json", "plan"))
@@ -782,6 +791,38 @@ def section_changes(inputs) -> str:
                   and any(list_of(v.get(x)) for x in ("added", "removed", "changed"))]
     if token_bits:
         html += "<h3>Token changes</h3><ul>" + "".join(f"<li>{e(b)}</li>" for b in token_bits) + "</ul>"
+    return html
+
+
+def section_identity(inputs) -> str:
+    """The design-session panel; empty (so the section is omitted) without identity.json."""
+    data = inputs.identity
+    if not isinstance(data, dict):
+        return ""
+    html = f"<h3>{e(data.get('name', 'Identity'))}</h3>"
+    reasons = [r for r in list_of(data.get("reasons")) if isinstance(r, str)]
+    if reasons:
+        html += "<ul>" + "".join(f"<li>{e(r)}</li>" for r in reasons) + "</ul>"
+    colors = data.get("colors") if isinstance(data.get("colors"), dict) else {}
+    sw = "".join(
+        f'<div class="swatch">{chip(v.get("light"))}<div><strong>{e(role)}</strong>'
+        f'<div class="muted">{e(v.get("light"))} · dark {e(v.get("dark"))}</div>'
+        f'<div class="muted">{e(v.get("reason", ""))}</div></div></div>'
+        for role, v in colors.items() if isinstance(v, dict))
+    if sw:
+        html += f'<h3>Colors</h3><div class="swatches">{sw}</div>'
+    type_ = data.get("type") if isinstance(data.get("type"), dict) else {}
+    fonts = [f"{e(k)}: {e(v.get('family'))} ({e(v.get('license'))})"
+             for k in ("heading", "body") if isinstance(v := type_.get(k), dict)]
+    if fonts:
+        html += "<h3>Type</h3><p>" + "<br>".join(fonts) + "</p>"
+    voice = data.get("voice") if isinstance(data.get("voice"), dict) else {}
+    rows = [[e(r.get("rule")), e(r.get("do")), e(r.get("dont"))]
+            for r in list_of(voice.get("rules")) if isinstance(r, dict)]
+    if rows:
+        html += "<h3>Voice</h3>" + table(["Rule", "Say", "Not"], rows)
+    if inputs.brief:
+        html += f"<h3>Brief</h3><pre>{e(inputs.brief)}</pre>"
     return html
 
 
@@ -1005,6 +1046,13 @@ def render(inputs, template: str, allow_cdn: bool = False) -> str:
         f"and built; every state was verified again.</p>{changes}</section>" if changes else ""
     )
     changes_nav = '<a href="#changes">What changed</a>' if changes else ""
+    identity = section_identity(inputs)
+    identity_section = (
+        '<section id="identity"><h2>Identity</h2>'
+        '<p class="lead">The look and voice designed with you in the design session, '
+        f"in your words and the reasons behind each choice.</p>{identity}</section>" if identity else ""
+    )
+    identity_nav = '<a href="#identity">Identity</a>' if identity else ""
     components = section_components(inputs)
     components_section = (
         '<section id="components"><h2>Component library</h2>'
@@ -1019,6 +1067,8 @@ def render(inputs, template: str, allow_cdn: bool = False) -> str:
         "changes_section": changes_section,
         "changes_nav": changes_nav,
         "components_section": components_section,
+        "identity_section": identity_section,
+        "identity_nav": identity_nav,
         "components_nav": components_nav,
         "summary": section_summary(inputs),
         "fidelity": section_fidelity(inputs),
