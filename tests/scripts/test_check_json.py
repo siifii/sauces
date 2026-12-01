@@ -343,3 +343,21 @@ def test_if_then_conditional(tmp_path):
         d = tmp_path / "d.json"
         d.write_text(json.dumps(data))
         assert run_script("check_json.py", str(s), str(d)).returncode == code, data
+
+
+@pytest.mark.parametrize("schema,good,bad", [
+    ({"type": "string", "minLength": 1}, "x", ""),
+    ({"type": "array", "minItems": 3}, [1, 2, 3], [1, 2]),
+    ({"type": "array", "maxItems": 5}, [1, 2, 3, 4, 5], [1, 2, 3, 4, 5, 6]),
+])
+def test_length_and_count_keywords(tmp_path, schema, good, bad):
+    assert check(tmp_path, schema, good).returncode == 0
+    r = check(tmp_path, schema, bad)
+    assert r.returncode == 1, r.stdout
+    assert "$:" in r.stdout
+
+
+def test_length_keywords_must_be_non_negative_integers(tmp_path):
+    for kw in ("minLength", "minItems", "maxItems"):
+        assert check(tmp_path, {kw: -1}, []).returncode == 2
+        assert check(tmp_path, {kw: 1.5}, []).returncode == 2

@@ -1,0 +1,132 @@
+{
+  "name": "Bakery paper",
+  "reasons": [
+    "You said the shop should feel 'warm, homemade, unhurried': cream paper surfaces and a serif heading like a hand-lettered menu board.",
+    "You asked for minimal: one accent colour, thin outline icons, lots of space."
+  ],
+  "colors": {
+    "brand": {
+      "light": "#8A4B2A",
+      "dark": "#D9A27E",
+      "reason": "Crust brown from your shop sign photo."
+    },
+    "on-brand": {
+      "light": "#FFF8EF",
+      "dark": "#2B1A10",
+      "reason": "Cream text on the crust brown, AA contrast."
+    },
+    "surface": {
+      "light": "#F6EFE6",
+      "dark": "#1E1813",
+      "reason": "The creamy beige you love."
+    },
+    "surface-variant": {
+      "light": "#EADFD0",
+      "dark": "#2A221B",
+      "reason": "A darker cream for cards, like baking paper."
+    },
+    "text": {
+      "light": "#2B211A",
+      "dark": "#F3EADF",
+      "reason": "Dark roast brown instead of black, softer on cream."
+    },
+    "text-variant": {
+      "light": "#5C4A3C",
+      "dark": "#CDBFAF",
+      "reason": "Secondary text that still passes AA on cream."
+    },
+    "outline": {
+      "light": "#B9A58F",
+      "dark": "#5E5045",
+      "reason": "Thin dividers like the lines on a paper menu."
+    },
+    "error": {
+      "light": "#A3271E",
+      "dark": "#F2A097",
+      "reason": "A brick red that sits with the browns."
+    },
+    "success": {
+      "light": "#3F6B3A",
+      "dark": "#A8D3A0",
+      "reason": "Herb green for 'ready for pickup'."
+    }
+  },
+  "type": {
+    "heading": {
+      "family": "Fraunces",
+      "source_url": "https://fonts.google.com/specimen/Fraunces",
+      "license": "OFL-1.1"
+    },
+    "body": {
+      "family": "Work Sans",
+      "source_url": "https://fonts.google.com/specimen/Work+Sans",
+      "license": "OFL-1.1"
+    },
+    "scale": [
+      13,
+      15,
+      16,
+      20,
+      30
+    ]
+  },
+  "shape": {
+    "radius": {
+      "s": 4,
+      "m": 8,
+      "l": 16
+    },
+    "spacing": [
+      4,
+      8,
+      16,
+      24,
+      32
+    ],
+    "elevation": "border"
+  },
+  "icons": {
+    "style": "outline",
+    "stroke": 1.5,
+    "set": "Lucide"
+  },
+  "imagery": "Close, natural-light photos of real bread on wood and linen; no people, no stock smiles.",
+  "motion": {
+    "feel": "calm",
+    "duration_ms": 200
+  },
+  "voice": {
+    "rules": [
+      {
+        "rule": "Talk like the person behind the counter.",
+        "do": "Bread is out of the oven at seven.",
+        "dont": "Discover our artisanal selection."
+      },
+      {
+        "rule": "Short sentences, no exclamation marks.",
+        "do": "Your order is ready.",
+        "dont": "Yay! Your order is ready!!"
+      },
+      {
+        "rule": "Name the food plainly.",
+        "do": "Cardamom bun",
+        "dont": "Spiced delight"
+      }
+    ],
+    "examples": {
+      "greeting": "Good morning",
+      "empty": "Nothing in your bag yet. Today's loaves are on the counter.",
+      "error": "We couldn't place that order. Try again, or call the shop."
+    }
+  },
+  "anti": [
+    "no purple",
+    "no busy patterns",
+    "no cartoon food"
+  ],
+  "locales": [
+    "en",
+    "ar"
+  ],
+  "rtl": true
+}

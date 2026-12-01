@@ -2,7 +2,8 @@
 """Validate a JSON file against a small JSON-Schema subset (Sauces).
 
 Stdlib only. Supported keywords: type (string or list), properties, required,
-items, enum, pattern, minimum, maximum, additionalProperties (false only), and
+items, enum, pattern, minimum, maximum, minLength, minItems, maxItems,
+additionalProperties (false only), and
 if/then/else (when DATA is valid against `if`, it must be valid against `then`, else
 against `else`).
 Annotation keys $schema, title, description are ignored. Any other keyword is
@@ -18,7 +19,8 @@ import sys
 
 ANNOTATIONS = {"$schema", "title", "description"}
 SUPPORTED = {"type", "properties", "required", "items", "enum", "pattern",
-             "minimum", "maximum", "additionalProperties", "if", "then", "else"}
+             "minimum", "maximum", "additionalProperties", "if", "then", "else",
+             "minLength", "minItems", "maxItems"}
 
 
 class SchemaError(Exception):
@@ -80,6 +82,10 @@ def check_schema(schema, path="schema"):
     for kw in ("minimum", "maximum"):
         if kw in schema and (isinstance(schema[kw], bool) or not isinstance(schema[kw], (int, float))):
             raise SchemaError(f"{path}: {kw} must be a number")
+    for kw in ("minLength", "minItems", "maxItems"):
+        v = schema.get(kw)
+        if kw in schema and (isinstance(v, bool) or not isinstance(v, int) or v < 0):
+            raise SchemaError(f"{path}: {kw} must be a non-negative integer")
     if "properties" in schema:
         props = schema["properties"]
         if not isinstance(props, dict):
@@ -114,6 +120,13 @@ def validate(schema: dict, data: object, path: str = "") -> list[str]:
         errors.append(f"{here}: {json.dumps(data)} not in enum {json.dumps(schema['enum'])}")
     if "pattern" in schema and isinstance(data, str) and not re.search(schema["pattern"], data):
         errors.append(f"{here}: {json.dumps(data)} does not match pattern {schema['pattern']}")
+    if isinstance(data, str) and "minLength" in schema and len(data) < schema["minLength"]:
+        errors.append(f"{here}: {json.dumps(data)} is shorter than minLength {schema['minLength']}")
+    if isinstance(data, list):
+        if "minItems" in schema and len(data) < schema["minItems"]:
+            errors.append(f"{here}: {len(data)} items, fewer than minItems {schema['minItems']}")
+        if "maxItems" in schema and len(data) > schema["maxItems"]:
+            errors.append(f"{here}: {len(data)} items, more than maxItems {schema['maxItems']}")
     if isinstance(data, (int, float)) and not isinstance(data, bool):
         if "minimum" in schema and data < schema["minimum"]:
             errors.append(f"{here}: {data} is below minimum {schema['minimum']}")
