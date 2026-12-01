@@ -10,7 +10,7 @@ Give it a design. Get mobile or web UI that fits your app.
 
 [![Claude Code plugin](https://img.shields.io/badge/Claude_Code-plugin-D97757?logo=claude&logoColor=white)](https://code.claude.com/docs/en/plugins)
 [![CI](https://github.com/siifii/sauces/actions/workflows/ci.yml/badge.svg)](https://github.com/siifii/sauces/actions/workflows/ci.yml)
-[![Version](https://img.shields.io/badge/version-0.2.0-orange)](.claude-plugin/plugin.json)
+[![Version](https://img.shields.io/badge/version-0.3.0-orange)](.claude-plugin/plugin.json)
 [![Status](https://img.shields.io/badge/status-alpha-yellow)](#status)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
@@ -226,9 +226,16 @@ Latest web baseline (2026-11-27, design `examples/designs/login-web`, phone 390 
 | `web-html` | follow | ✓ | ✓ | ✓ | 98.1 | PASS |
 | `empty` → `web-react` | create | ✓ | ✓ | ✓ | 98.0 | PASS |
 | `empty` → `web-html` | create | ✓ | ✓ | ✓ | 97.9 | PASS |
-| `web-vue-vite`, `web-vue-nuxt`, `empty` → `web-vue` | | | | | | not yet recorded |
 
-Two of these needed a fix before passing, both now in main: verify result IDs didn't accept `@` (the Vite run), and eval linted Vite's `dist/` output (the create run). The `web-react-vite` and `empty → web-react` rows are re-scores of the same runs after those fixes. Mobile baselines aren't recorded here yet.
+Vue baseline (2026-12-01, same design and widths):
+
+| Fixture | Mode | Builds | Rendered | Lint | Fidelity | Result |
+|---|---|---|---|---|---|---|
+| `web-vue-vite` | follow | ✓ | ✓ | ✓ | 97.9 | PASS |
+| `web-vue-nuxt` | follow | ✓ | ✓ | ✓ | 97.7 | PASS |
+| `empty` → `web-vue` | create | ✓ | ✓ | ✓ | 98.0 | PASS |
+
+In the React and HTML baseline, two runs needed a fix before passing, both now in main: verify result IDs didn't accept `@` (the Vite run), and eval linted Vite's `dist/` output (the create run). The `web-react-vite` and `empty → web-react` rows are re-scores of the same runs after those fixes. Mobile baselines aren't recorded here yet.
 
 The default tests include a Flutter render check when Flutter and the fixture's dependencies are installed. Run `flutter pub get` in `examples/targets/flutter-bloc` to turn it on.
 

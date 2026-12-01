@@ -2,12 +2,16 @@
 
 All notable changes to Sauces. Versions follow [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [0.3.0] - 2026-12-01
 
 ### Added
 - **`web-vue` platform.** Vue 3 on Vite, and Nuxt 3 (detected, or scaffolded with `/sauces:scaffold vue --nuxt`). `<script setup lang="ts">` components with typed props, emits and slots, scoped styles with logical properties, vue-i18n or @nuxtjs/i18n catalogs. Scan, scaffold, build and verify references.
 - `lint_generated.py --platform web-vue` lints `.vue` files: the template through the markup linter (bound `:for`/`:id` label pairs and bound `:aria-label` count as labelled), class and style bindings, the script and style blocks.
-- Eval and schemas accept `web-vue`. Fixtures `web-vue-vite` and `web-vue-nuxt`, built in the `web` test suite. No live baseline recorded yet.
+- Eval and schemas accept `web-vue`. Fixtures `web-vue-vite` and `web-vue-nuxt`, built in the `web` test suite. Recorded Vue baseline: 3/3 PASS (fidelity 97.7–98.0).
+- Build references for every platform keep always-left-to-right values (email, URL, phone, password, codes) left to right inside right-to-left layouts.
+
+### Fixed
+- The web-vue build reference no longer suggests a `// TODO` comment inside a JSON catalog (invalid JSON); untranslated keys go in `.sauces/todos.json`.
 
 ## [0.2.0] - 2026-11-27
 
