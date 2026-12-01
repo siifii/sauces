@@ -31,8 +31,8 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: "22"
-      - name: Validate the plugin manifest
-        run: npx -y @anthropic-ai/claude-code plugin validate .claude-plugin/plugin.json
+      - name: Validate the plugin and directory checks
+        run: npx -y @anthropic-ai/claude-code plugin validate --profile directory .
 
   changes:
     name: Detect web changes

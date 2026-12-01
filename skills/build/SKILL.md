@@ -75,27 +75,20 @@ Read each item's `notes` first: kept-theme fidelity differences (leave them; ver
 
 ## 5. Check and fix
 
-For a platform other than Flutter, run the platform reference's Checks. Run step 5.1 on the changed UI source files (Kotlin, Swift, or JavaScript/TypeScript) with the selected platform ID, including the same token-file allowances, scope and JSON output. Apply the extend self-check in step 5.5 and report unavailable tooling and any checks it prevented.
+Run these from the project root and fix every problem, then rerun until they pass. Never silence a check (no `// ignore:` comments, no `sauces-lint-ignore`, no removed tests) unless the finding is a false positive you can explain in the summary.
 
-For Flutter, run the following from the project root and fix every problem, then run the checks again until they pass. Never silence a check (no `// ignore:` comments, no `sauces-lint-ignore`, no removed tests) unless the finding is a false positive you can explain in the summary.
-
-1. Lint every Dart file you created or changed, tests included:
+1. Lint every UI source file you created or changed (Dart, Kotlin, Swift, JS/TS, Vue, HTML/CSS), tests included:
 
    ```bash
-   python3 -I "${CLAUDE_PLUGIN_ROOT}/scripts/lint_generated.py" --platform flutter \
+   python3 -I "${CLAUDE_PLUGIN_ROOT}/scripts/lint_generated.py" --platform <platform> \
      --allow-colors "<theme.tokens_source>" --allow-colors "<chosen pattern's tokens folder>/**" <files...>
    ```
 
-   Run it from the project root with relative paths. The files are everything you created or changed: your list, plus any path `git status --porcelain` shows now that was not in the step 1.5 list. `--allow-colors` lets color literals stand in the project's token files (the profile's token source, dedicated token files listed in the approved plan, or the chosen pattern's tokens folder) while string rules still apply there; leave out one that does not apply. The `theme/`, `l10n/` and `*_strings.dart` defaults are built in. Exit 0 is clean. Exit 1 prints JSON findings (`file`, `line`, `rule`, `text`): move each color to a token and each string to the localization system. In an existing file you changed, fix only findings on lines you wrote; a finding on a line that was already there (`git diff -U0`; files dirty before step 1.5 are the user's work in progress) is the user's code: leave it and list it in the summary. Without git, lint new files whole and, in changed files, only the lines of the symbols the plan told you to add. Exit 2 is a usage error (a missing file): fix the paths.
+   Use relative paths from the project root: your created/changed list plus any new path in `git status --porcelain` not in step 1.5. `--allow-colors` exempts token files from the color rule only (leave out flags that don't apply; default token/l10n paths are built in). Exit 0 is clean; exit 1 prints JSON findings (`file`, `line`, `rule`, `text`) — move colors to tokens and strings to localization. In changed user files, fix only lines you wrote (`git diff -U0`; without git, only added symbols) and leave pre-existing user lines (list them in the summary). Exit 2 is a path/usage error.
 
-   Once lint passes (or only the user's own lines are left), run it one last time with the same arguments and save its JSON output to `.sauces/lint.json` at the target root (append `> "<target root>/.sauces/lint.json"`; from the target root itself that is `> .sauces/lint.json`). The report reads it; a non-zero exit there is expected when user lines remain.
-2. `flutter gen-l10n` again if you touched ARB files since step 4.
-3. `dart format` the files you created (not the existing files you extended; see the reference's Extend rules).
-4. `flutter analyze --no-fatal-infos`: fix every error and warning in files you touched. Report pre-existing issues in other files without fixing them.
-5. Extend self-check: `git diff` each file you extended. Only added lines plus the few lines the new parameter must touch (the constructor, the expression that uses it) may differ; anything else (reformatting, reordering, a changed default) means: restore the file (`git checkout -- <file>` when it was clean before step 1.5) and redo the extension.
-6. `flutter test`: every test passes, the project's existing tests included. A failing existing test means your change broke behavior: fix your code, not the test.
-
-If a tool is missing (`flutter` not on `PATH`), skip the steps that need it, say so plainly in the summary, and never claim the code was analyzed or tested.
+   Once clean (or only user lines remain), rerun with the same arguments and save JSON output to `<target root>/.sauces/lint.json` (`> .sauces/lint.json` from target root). A non-zero exit there is expected when user lines remain.
+2. Run the platform reference's `## Checks` section (l10n codegen, formatting, static analysis/typecheck, unit/widget tests). If a platform tool is missing, skip only the steps that need it, say so plainly in the summary, and never claim the code was analyzed or tested.
+3. Extend self-check: `git diff` each file you extended. Only added lines plus the few lines the new parameter must touch (the constructor, the expression that uses it) may differ; anything else (reformatting, reordering, a changed default) means: restore the file (`git checkout -- <file>` when clean before step 1.5) and redo the extension.
 
 ## 6. TODOs
 

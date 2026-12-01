@@ -247,6 +247,17 @@ Every pattern needs the same contract as the Cubit: **each design state can be s
 - Never write outside the project root or into `build/`, `.dart_tool/` or the platform host folders.
 - **A project Sauces scaffolded** (its `root` is in `state.json` `generated_files`, and `lib/app.dart` has `home: const HomePage()` from the starter): point `home:` at the first `screen` item you build, and in `test/app_test.dart` replace `HomePage` (and its import) with that screen in both tests, providing whatever the screen needs the way its own screen test does. Leave the starter `home_page.dart` and its `homePlaceholder` strings in place, and mention in the summary that they can be deleted.
 
+## Checks
+
+Run from the project root and fix every problem until all checks pass:
+
+1. `flutter gen-l10n` again if you touched ARB files since step 4.
+2. `dart format` the files you created (not the existing files you extended; see Extend rules).
+3. `flutter analyze --no-fatal-infos`: fix every error and warning in files you touched. Report pre-existing issues in other files without fixing them.
+4. `flutter test`: every test passes, the project's existing tests included. A failing existing test means your change broke behavior: fix your code, not the test.
+
+If `flutter` is not on `PATH`, skip the steps that need it, say so plainly in the summary, and never claim the code was analyzed or tested.
+
 ## Don't
 
 - Hard-code colors (`Colors.*`, `Color(0x…)`) or user-facing strings in widget code, tests included.

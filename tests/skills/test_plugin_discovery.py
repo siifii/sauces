@@ -38,3 +38,16 @@ def test_version_is_consistent():
     assert f"badge/version-{version}-" in (REPO / "README.md").read_text()
     changelog = (REPO / "CHANGELOG.md").read_text()
     assert re.search(r"^## \[?(\d+\.\d+\.\d+)", changelog, re.M).group(1) == version
+
+
+def test_skill_word_budgets():
+    """CLAUDE.md rule: every SKILL.md body stays under ~2,000 words."""
+    over = []
+    for skill_md in sorted((REPO / "skills").glob("*/SKILL.md")):
+        text = skill_md.read_text()
+        parts = text.split("---", 2)
+        body = parts[2] if len(parts) == 3 else text
+        words = len(body.split())
+        if words > 2000:
+            over.append((skill_md.relative_to(REPO).as_posix(), words))
+    assert not over, f"SKILL.md bodies over 2,000 words: {over}"

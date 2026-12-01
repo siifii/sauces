@@ -44,13 +44,7 @@ Supplementary context: if a `description.md` (or `README.md`) sits in a design f
 
 ### Images
 
-Use them as-is. Derive a screen id and state from the file name (step 3). Opaque PNG files are copied unchanged to their reference path in step 4. Convert JPG/WebP, and any PNG with transparency, to an opaque PNG while copying (alpha is composited onto white):
-
-```bash
-python3 -I -c "import sys; from PIL import Image; im = Image.open(sys.argv[1]); im = im.convert('RGBA') if 'A' in im.getbands() or 'transparency' in im.info else im.convert('RGB'); bg = Image.new('RGB', im.size, (255, 255, 255)); bg.paste(im, mask=im.getchannel('A')) if im.mode == 'RGBA' else bg.paste(im); bg.save(sys.argv[2])" "<src>" ".sauces/references/<screen>--<state>.png"
-```
-
-A file Pillow cannot open (decode error, corrupt file) is `unreadable` with the error as `reason`. A missing-module error is a dependency problem, not an unreadable file (hard rules).
+Use them as-is. Derive a screen id and state from the file name (step 3). Opaque PNG files are copied unchanged in step 4; convert JPG/WebP and transparent PNGs to opaque PNG composited on white per `${CLAUDE_PLUGIN_ROOT}/skills/ingest/references/images.md`. A file Pillow cannot open (decode error, corrupt file) is `unreadable` with the error as `reason`. A missing-module error is a dependency problem, not an unreadable file (hard rules).
 
 ### PDFs
 
@@ -104,13 +98,7 @@ Distinct file-name states are never merged, even when they look almost identical
 
 Frames of one screen at different widths are not duplicates: follow `${CLAUDE_PLUGIN_ROOT}/skills/ingest/references/breakpoints.md` for them and for each source's `viewport`. Light and dark frames of one state are not duplicates either: pair them per `${CLAUDE_PLUGIN_ROOT}/skills/plan/references/dark-mode.md`.
 
-Before adding a state from a candidate image, compare it with every existing state reference, at the reference's size:
-
-```bash
-python3 -I "${CLAUDE_PLUGIN_ROOT}/scripts/visual_diff.py" "<candidate.png>" "<reference.png>" --out-dir ".sauces/references/_diff" --threshold 97
-```
-
-It prints a 0–100 score; exit 1 only means it is under 97. A score ≥ 97 makes the candidate only a **possible** duplicate: the score cannot tell states apart (default and loading can score 99.8). For each state scoring ≥ 97, open both images and compare the state-distinguishing elements: spinner or progress, error text or error-colored borders, empty-state placeholder, dark vs light theme, overlays (dialogs, sheets, toasts), selected/disabled controls. It duplicates only a state where none differ (several qualify: best score, then page order); if every match differs, it is a new state of that screen (rule 2 names it). Once confirmed, keep the higher-resolution image (larger width) as that state's reference, with `source` pointing at whichever source supplied it, and record the duplicate in the candidate's `reason` with `status: ok` (e.g. `"pages 1–3 duplicate login default/error/loading"`). Two files naming the same screen and state are duplicates too: keep the higher-resolution one. Delete `.sauces/references/_diff/` when grouping is done.
+For every candidate image, run the duplicate-detection procedure in `${CLAUDE_PLUGIN_ROOT}/skills/ingest/references/images.md` (`visual_diff.py --threshold 97`, then visual confirmation of state-distinguishing elements so default/loading/error states are never collapsed). Keep the higher-resolution image, record duplicates in the candidate's `reason` with `status: ok`, and delete `.sauces/references/_diff/` when done.
 
 When the sources are `.sauces/identity/approved` and `.sauces/identity/identity.json` exists, take tokens and text from the session per `${CLAUDE_PLUGIN_ROOT}/skills/ingest/references/identity.md`.
 
