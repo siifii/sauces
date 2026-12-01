@@ -12,6 +12,7 @@ All notable changes to Sauces. Versions follow [Semantic Versioning](https://sem
 - Contributor check script (`scripts/dev/check.sh`) and GitHub issue templates (`.github/ISSUE_TEMPLATE/`).
 
 ### Changed
+- Plugin directory: CI publishes a plugin-only build to the `directory` branch (`scripts/dev/build_directory.py`). The SessionStart hook now runs `hooks/session-start.sh`, and the icon moved to `.claude-plugin/icon.png`.
 - Marketplace and plugin descriptions list every platform and the design session; author shown as "Kareem Alsaifi".
 - `/sauces:design` looks for design files already in the project (Figma files and links, PDFs, SVGs, screen screenshots) before interviewing, and offers to build from them instead.
 - When someone answers the interview with features ("a daily report", "a notification at pickup"), the design session saves them in `answers.features`, works the ones that belong on the current screen into it, and offers the rest as next screens (`--screens`) at hand-off.
