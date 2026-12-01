@@ -10,7 +10,7 @@ Give it a design. Get mobile or web UI that fits your app.
 
 [![Claude Code plugin](https://img.shields.io/badge/Claude_Code-plugin-D97757?logo=claude&logoColor=white)](https://code.claude.com/docs/en/plugins)
 [![CI](https://github.com/siifii/sauces/actions/workflows/ci.yml/badge.svg)](https://github.com/siifii/sauces/actions/workflows/ci.yml)
-[![Version](https://img.shields.io/badge/version-0.3.0-orange)](.claude-plugin/plugin.json)
+[![Version](https://img.shields.io/badge/version-0.4.0-orange)](.claude-plugin/plugin.json)
 [![Status](https://img.shields.io/badge/status-alpha-yellow)](#status)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
@@ -241,6 +241,12 @@ Vue baseline (2026-12-01, same design and widths):
 | `web-vue-vite` | follow | ✓ | ✓ | ✓ | 97.9 | PASS |
 | `web-vue-nuxt` | follow | ✓ | ✓ | ✓ | 97.7 | PASS |
 | `empty` → `web-vue` | create | ✓ | ✓ | ✓ | 98.0 | PASS |
+
+Design-session baseline (2026-12-01, brief `examples/briefs/bakery`, no design given, phone 390 px):
+
+| Fixture | Mode | Builds | Rendered | Lint | Fidelity | Design check | Result |
+|---|---|---|---|---|---|---|---|
+| `empty` → `/sauces:design` → `web-vue` | create | ✓ | ✓ | ✓ | 97.8 | ✓ | PASS |
 
 In the React and HTML baseline, two runs needed a fix before passing, both now in main: verify result IDs didn't accept `@` (the Vite run), and eval linted Vite's `dist/` output (the create run). The `web-react-vite` and `empty → web-react` rows are re-scores of the same runs after those fixes. Mobile baselines aren't recorded here yet.
 
