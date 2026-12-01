@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crumb &amp; Co. detail</title>
+<style>
+:root {
+  --color-brand: #8A4B2A;
+  --color-on-brand: #FFF8EF;
+  --color-surface: #F6EFE6;
+  --color-surface-variant: #EADFD0;
+  --color-text: #2B211A;
+  --color-text-variant: #5C4A3C;
+  --color-outline: #B9A58F;
+  --color-error: #A3271E;
+  --radius-s: 4px;
+  --radius-m: 8px;
+  --space-2: 8px;
+  --space-4: 16px;
+  --space-6: 24px;
+}
+* { box-sizing: border-box; }
+body { margin: 0; inline-size: 390px; min-block-size: 844px; background: var(--color-surface); color: var(--color-text); font: 16px/1.5 Georgia, "Times New Roman", serif; }
+header { padding: var(--space-6) var(--space-4) var(--space-2); }
+h1 { margin: 0; font-size: 30px; font-weight: 400; }
+.lede { margin: 4px 0 0; color: var(--color-text-variant); font-family: system-ui, sans-serif; font-size: 15px; }
+.today { margin: var(--space-4); padding: var(--space-4); border: 1px solid var(--color-outline); border-radius: var(--radius-m); background: var(--color-surface-variant); }
+.today h2 { margin: 0 0 var(--space-2); font-size: 20px; font-weight: 400; }
+.photo { block-size: 160px; border-radius: var(--radius-s); background: var(--color-outline); display: grid; place-items: center; color: var(--color-text); font: 13px system-ui, sans-serif; }
+ul { list-style: none; margin: 0; padding: 0 var(--space-4); }
+li { display: flex; justify-content: space-between; padding-block: 12px; border-block-end: 1px solid var(--color-outline); font-family: system-ui, sans-serif; }
+.price { color: var(--color-text-variant); }
+.order { display: block; margin: var(--space-6) var(--space-4); min-block-size: 48px; inline-size: calc(100% - 32px); border: 0; border-radius: var(--radius-m); background: var(--color-brand); color: var(--color-on-brand); font: 600 16px system-ui, sans-serif; }
+.order svg { vertical-align: middle; margin-inline-start: 8px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Country sourdough</h1>
+  <p class="lede">Slow-fermented for two days, baked every morning.</p>
+</header>
+<section class="today">
+  <h2>On the counter today</h2>
+  <div class="photo">Photo: sourdough loaves cooling on a wooden board</div>
+</section>
+<ul>
+  <li><span>Country sourdough</span><span class="price">6.50</span></li>
+  <li><span>Cardamom bun</span><span class="price">3.20</span></li>
+  <li><span>Rye with seeds</span><span class="price">5.80</span></li>
+</ul>
+<button class="order" type="button">Order for pickup<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+</body>
+</html>
