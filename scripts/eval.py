@@ -19,8 +19,15 @@ a markdown table:
                      screens (login@390, login@1440, ...)
   reuse decisions    plan items by decision (reuse / extend / new)
   todos              entries in .sauces/todos.json
-  PASS               builds and rendered and lint and fidelity >= 90;
-                     --run also requires cook to exit successfully
+  design             only when a result has .sauces/identity/approved/ (a design
+                     session ran): design_check.py is clean on approved/*.html
+  PASS               builds and rendered and lint and fidelity >= 90 (and design
+                     when shown); --run also requires cook to exit successfully
+
+--design-session BRIEF_DIR (with --run --fixtures empty, never with --design) copies
+BRIEF_DIR/brief.md to .sauces/eval-brief.md and runs `claude -p "/sauces:design"`
+instead of cook: the design skill answers its interview from the brief, approves
+direction 1 and then runs cook on the approved screens itself.
 
 --run first copies each fixture from examples/targets/ to <results>/<fixture>/,
 git-inits it, writes .sauces/eval-approve (no questions: the plan is
@@ -324,7 +331,17 @@ def git(dest, *args):
     subprocess.run(["git", *args], cwd=dest, check=True, capture_output=True)
 
 
-def run_fixture(name, dest, design, timeout, create_platform=None, bare=False):
+def design_cell(root):
+    """'✓' when design_check.py is clean on the approved session screens, else '✗'."""
+    pages = sorted((Path(root) / ".sauces" / "identity" / "approved").glob("*.html"))
+    if not pages:
+        return "✗"
+    r = subprocess.run([sys.executable, "-I", str(REPO / "scripts" / "design_check.py"),
+                        *map(str, pages)], capture_output=True, text=True)
+    return "✓" if r.returncode == 0 else "✗"
+
+
+def run_fixture(name, dest, design, timeout, create_platform=None, bare=False, brief=None):
     src = REPO / "examples" / "targets" / name
     shutil.copytree(src, dest, ignore=shutil.ignore_patterns(
         ".git", ".sauces", ".dart_tool", ".gradle", ".kotlin", ".expo", "node_modules",
@@ -341,7 +358,10 @@ def run_fixture(name, dest, design, timeout, create_platform=None, bare=False):
     if create_platform:
         (dest / ".sauces" / "eval-scaffold.json").write_text(
             json.dumps({"platform": create_platform, "bare": bare}))
-    cmd = ["claude", "-p", f'/sauces:cook "{design}"', "--plugin-dir", str(REPO),
+    if brief:
+        shutil.copyfile(brief, dest / ".sauces" / "eval-brief.md")
+    prompt = "/sauces:design" if brief else f'/sauces:cook "{design}"'
+    cmd = ["claude", "-p", prompt, "--plugin-dir", str(REPO),
            "--permission-mode", "bypassPermissions",
            "--strict-mcp-config", "--mcp-config", json.dumps({"mcpServers": {}})]
     env = dict(os.environ)
@@ -349,7 +369,7 @@ def run_fixture(name, dest, design, timeout, create_platform=None, bare=False):
     if venv_bin.is_dir():
         env["PATH"] = f"{venv_bin}{os.pathsep}{env.get('PATH', '')}"
     log = dest.parent / f"{name}.log"
-    print(f"▸ {name}: running /sauces:cook (log: {log})", file=sys.stderr)
+    print(f"▸ {name}: running {prompt.split()[0]} (log: {log})", file=sys.stderr)
     proc = subprocess.Popen(cmd, cwd=dest, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                             text=True, env=env, start_new_session=True)
     try:
@@ -376,8 +396,10 @@ def main(argv=None):
                    help="run /sauces:cook on fresh fixture copies first (costs tokens)")
     p.add_argument("--fixtures", default="flutter-bloc,empty",
                    help="comma-separated names under examples/targets/ (default: %(default)s)")
-    p.add_argument("--design", default="examples/designs/login",
-                   help="design input for --run (default: %(default)s)")
+    p.add_argument("--design", help="design input for --run (default: examples/designs/login)")
+    p.add_argument("--design-session", metavar="BRIEF_DIR",
+                   help="run /sauces:design with BRIEF_DIR/brief.md as the interview answers "
+                        "(needs --run --fixtures empty; never with --design)")
     p.add_argument("--results", help="folder holding one <fixture>/ result each; "
                                      "with --run it must be new or empty (default: a temp folder)")
     p.add_argument("--builds-cmd", help="verification command run in the selected project; "
@@ -401,6 +423,16 @@ def main(argv=None):
         p.error("--create-platform requires --run --fixtures empty")
     if args.bare and args.create_platform != "react-native":
         p.error("--bare requires --create-platform react-native")
+    brief = None
+    if args.design_session:
+        if not args.run or fixtures != ["empty"]:
+            p.error("--design-session requires --run --fixtures empty")
+        if args.design:
+            p.error("--design-session is for runs with no design; drop --design")
+        brief = Path(args.design_session) / "brief.md"
+        brief = (brief if brief.is_absolute() else REPO / brief).resolve()
+        if not brief.is_file():
+            p.error(f"brief not found: {brief}")
 
     run_status = {}
     if args.run:
@@ -411,9 +443,9 @@ def main(argv=None):
         if unknown:
             print(f"unknown fixture(s): {', '.join(unknown)}", file=sys.stderr)
             return 2
-        design = Path(args.design)
+        design = Path(args.design or "examples/designs/login")
         design = (design if design.is_absolute() else REPO / design).resolve()
-        if not design.exists():
+        if not brief and not design.exists():
             print(f"design not found: {design}", file=sys.stderr)
             return 2
         results = Path(args.results) if args.results else Path(tempfile.mkdtemp(prefix="sauces-eval-"))
@@ -424,7 +456,8 @@ def main(argv=None):
         print("Note: --run calls claude once per fixture. It costs tokens, needs network "
               f"and can take a long time. Results go to {results}", file=sys.stderr)
         for name in fixtures:
-            run_status[name] = run_fixture(name, results / name, design, args.timeout, args.create_platform, args.bare)
+            run_status[name] = run_fixture(name, results / name, design, args.timeout,
+                                           args.create_platform, args.bare, brief)
     else:
         if not args.results:
             print("--results is required without --run", file=sys.stderr)
@@ -434,10 +467,20 @@ def main(argv=None):
             print(f"results folder not found: {results}", file=sys.stderr)
             return 2
 
-    lines = [HEADER, RULE]
+    show_design = bool(brief) or any(
+        (results / n / ".sauces" / "identity" / "approved").is_dir() for n in fixtures)
+    header, rule = HEADER, RULE
+    if show_design:
+        header = HEADER.replace("| PASS |", "| design | PASS |")
+        rule = RULE + "---|"
+    lines = [header, rule]
     all_passed = True
     for name in fixtures:
         cells, passed = score_fixture(results / name, name, args.builds_cmd, args.require_captures)
+        if show_design:
+            design_ok = design_cell(results / name)
+            cells.insert(-1, design_ok)
+            passed &= design_ok == "✓"
         if args.create_platform:
             sauces = results / name / ".sauces"
             plan = load(sauces / "plan.json") or {}

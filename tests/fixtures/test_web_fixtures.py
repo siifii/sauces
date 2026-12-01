@@ -141,3 +141,20 @@ def test_vite_template_builds(tmp_path):
     run(tmp_path, "npx", "-y", CREATE_VITE, "web-app", "--template", "react-ts", "--no-interactive")
     run(tmp_path / "web-app", "npm", "install", "--no-audit", "--no-fund")
     run(tmp_path / "web-app", "npm", "run", "build")
+
+
+def test_render_design_session_direction(tmp_path):
+    """A design-session screen renders through the verify capture script from a file:// URL."""
+    import json
+    from PIL import Image
+
+    page = REPO / "tests" / "data" / "design_check" / "clean" / "home.html"
+    script = capture_script(tmp_path)
+    out = tmp_path / "home@390.png"
+    stdout = run(tmp_path, "npx", "-y", "-p", PLAYWRIGHT, "-c",
+                 f'NODE_PATH="$(dirname "$(dirname "$(command -v playwright)")")" '
+                 f'node "{script}" "{page.as_uri()}" "{out}" 390 844 1')
+    report = json.loads(stdout.decode().strip().splitlines()[-1])
+    assert report["console_errors"] == [] and report["failed_requests"] == []
+    with Image.open(out) as im:
+        assert im.size == (390, 844)

@@ -66,6 +66,12 @@ You can mix sources in one go: `https://figma.com/design/...`, `./designs/*.png`
 
 Sauces pauses once to show you the plan. Nothing gets written until you approve it. If you stop halfway, run the same command again and it picks up where it left off. If nothing changed, it does nothing.
 
+### No design yet?
+
+Run `/sauces:design`. Sauces works like a designer on a first call: a **quick** session (about five questions, then you pick) or a **deep** one (your brand first: who it's for, the feeling, colors you love and hate, your tone of voice). It shows three really different directions as real screens in your browser, each tied to what you said, and revises them with you until you approve one. Before you see anything, a check rejects the generic AI look (gradient text, the default purple, neon glows, emoji icons, pills everywhere) along with hard-to-read colors and small buttons. If your app ships in Arabic or another right-to-left language, you see it that way too. Then it builds the approved screens like any other design.
+
+It only runs when there is no design: give Sauces a Figma link, screenshots or a PDF and it builds from those. It designs the app's look and voice, not logos or brand names.
+
 ## What happens when you run it
 
 ```text
@@ -110,6 +116,7 @@ Most design-to-code tools expect a tidy Figma file and a brand new app. Most tea
 | `/sauces:build` | Write the code from the approved plan |
 | `/sauces:verify` | Render, score and fix (3 rounds max) |
 | `/sauces:report` | Write `.sauces/report.html` |
+| `/sauces:design [--quick\|--deep]` | No design yet? Design it with Sauces first, then build it |
 | `/sauces:translate [locale…]` | Fill the translation TODOs as machine translations marked for review |
 
 ## What it works with

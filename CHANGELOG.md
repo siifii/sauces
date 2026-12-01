@@ -2,6 +2,15 @@
 
 All notable changes to Sauces. Versions follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+- **`/sauces:design`, a design session for people with no design.** Quick or deep identity interview, three distinct screen directions cited to the person's words, feedback rounds until approval, an RTL render, then the approved screens and identity go through the normal pipeline. Only runs when there is no design.
+- `scripts/design_check.py` flags generic-AI design tells (gradient text, indigo/violet gradients, colored glows, glass everywhere, emoji, tracked uppercase, all-pill, looping animation, lorem ipsum), low contrast with the nearest passing shade, small targets, and directions that are the same tokens or the same layout.
+- Identity schema (`skills/design/references/identity-schema.json`); ingest takes session tokens and text exactly; build applies the voice and fonts; the report gets an Identity section.
+- `eval.py --design-session BRIEF_DIR` and a `design` column; sample brief `examples/briefs/bakery`.
+- `check_json.py` supports `minLength`, `minItems` and `maxItems`.
+
 ## [0.3.0] - 2026-12-01
 
 ### Added

@@ -452,3 +452,88 @@ def test_eval_allows_color_literals_in_planned_token_file(tmp_path):
     result = run_script("eval.py", "--results", str(results), "--fixtures", "flutter-bloc",
                         "--builds-cmd", "true")
     assert result.returncode == 0, result.stdout + result.stderr
+
+
+# ------------------------------------------------------------------ design session
+
+CLEAN_DIRECTION = REPO / "tests/data/design_check/clean"
+BRIEF_DIR = REPO / "examples/briefs/bakery"
+
+
+def add_approved(results, html_name="home.html", text=None):
+    approved = results / "flutter-bloc" / ".sauces" / "identity" / "approved"
+    approved.mkdir(parents=True)
+    src = (CLEAN_DIRECTION / html_name).read_text()
+    (approved / "home@390--default.html").write_text(text if text is not None else src)
+    (approved / "home@390--default.png").write_bytes(b"")
+    return results
+
+
+def test_eval_help_mentions_design_session():
+    assert "--design-session" in run_script("eval.py", "--help").stdout
+
+
+@pytest.mark.parametrize("args", [
+    ["--design-session", str(BRIEF_DIR), "--results", "x"],                       # no --run
+    ["--run", "--fixtures", "empty", "--design-session", "/no/such/brief"],       # no brief.md
+    ["--run", "--fixtures", "empty", "--design-session", str(BRIEF_DIR),
+     "--design", "examples/designs/login"],                                         # has a design
+    ["--run", "--fixtures", "flutter-bloc", "--design-session", str(BRIEF_DIR)],  # not empty
+])
+def test_eval_design_session_usage_errors(tmp_path, args):
+    r = run_script("eval.py", *args, env={**os.environ, "PATH": str(tmp_path)})
+    assert r.returncode == 2, r.stdout + r.stderr
+
+
+def test_eval_design_column_passes_with_clean_approved_screens(tmp_path):
+    results = add_approved(make_result(tmp_path))
+    r = run_script("eval.py", "--results", str(results), "--fixtures", "flutter-bloc",
+                   "--builds-cmd", "true")
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert "| design | PASS |" in r.stdout
+    cells = [c.strip() for c in rows(r.stdout)[0].strip("|").split("|")]
+    assert cells[8] == "✓" and cells[9] == "PASS", cells
+
+
+def test_eval_design_column_fails_on_generic_design(tmp_path):
+    results = add_approved(make_result(tmp_path),
+                           text="<html><body><p>Lorem ipsum dolor</p></body></html>")
+    r = run_script("eval.py", "--results", str(results), "--fixtures", "flutter-bloc",
+                   "--builds-cmd", "true")
+    assert r.returncode == 1, r.stdout + r.stderr
+    cells = [c.strip() for c in rows(r.stdout)[0].strip("|").split("|")]
+    assert cells[8] == "✗" and cells[9] == "FAIL", cells
+
+
+def test_eval_without_session_keeps_the_old_table(tmp_path):
+    r = run_script("eval.py", "--results", str(make_result(tmp_path)), "--fixtures", "flutter-bloc",
+                   "--builds-cmd", "true")
+    assert HEADER in r.stdout and "| design |" not in r.stdout
+
+
+def test_eval_design_session_runs_design_with_the_brief(tmp_path):
+    bin_dir = tmp_path / "bin"
+    bin_dir.mkdir()
+    claude = bin_dir / "claude"
+    claude.write_text(
+        """#!/usr/bin/env python3
+import json, os, sys
+from pathlib import Path
+root = Path.cwd()
+(root / "argv.json").write_text(json.dumps(sys.argv[1:]))
+brief = root / ".sauces" / "eval-brief.md"
+(root / "brief-seen.txt").write_text(str(brief.is_file() and "beige" in brief.read_text()))
+sys.exit(1)
+"""
+    )
+    claude.chmod(0o755)
+    env = {**os.environ, "PATH": f"{bin_dir}{os.pathsep}{os.environ.get('PATH', '')}"}
+    run_dir = tmp_path / "run"
+    r = run_script("eval.py", "--run", "--fixtures", "empty", "--create-platform", "web-vue",
+                   "--design-session", str(BRIEF_DIR), "--results", str(run_dir),
+                   "--builds-cmd", "true", "--timeout", "30", env=env)
+    assert r.returncode == 1, r.stdout + r.stderr
+    argv = json.loads((run_dir / "empty" / "argv.json").read_text())
+    assert argv[:2] == ["-p", "/sauces:design"], argv
+    assert (run_dir / "empty" / "brief-seen.txt").read_text() == "True"
+    assert "| design |" in r.stdout and "✗" in r.stdout
