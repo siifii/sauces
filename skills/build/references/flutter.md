@@ -108,6 +108,7 @@ Flutter has no stable, project-wide preview convention. Follow the project:
 - `Row` children follow the text direction automatically; don't reverse them by hand.
 - Directional icons (back/forward arrows, chevrons, "next") mirror: `Icon(Icons.arrow_forward, matchTextDirection: true)` or the `Icons.adaptive.*`/`*_ios` variants the project uses. Non-directional icons (eye, search, check, close) never mirror.
 - A "right-aligned" element in the design is end-aligned in code.
+- Values that are always written left to right (email, URL, phone number, password, codes) stay left to right inside an RTL layout, while their label and placeholder stay localized and the field keeps the layout's start alignment. Give those `TextField`s `textDirection: TextDirection.ltr` and `textAlign: Directionality.of(context) == TextDirection.rtl ? TextAlign.right : TextAlign.left`.
 
 ## Assets
 
