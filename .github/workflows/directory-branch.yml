@@ -1,0 +1,41 @@
+name: Directory branch
+
+# Publishes the plugin-only build (no examples/, tests/, CLAUDE.md, dev tools)
+# to the `directory` branch. Point the Claude plugin directory portal at that branch.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: directory-branch
+  cancel-in-progress: true
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: python3 -I scripts/dev/build_directory.py --out "$RUNNER_TEMP/directory"
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+      - name: Validate with directory checks
+        run: npx -y @anthropic-ai/claude-code plugin validate --profile directory "$RUNNER_TEMP/directory"
+      - name: Push to the directory branch
+        env:
+          SRC_SHA: ${{ github.sha }}
+        run: |
+          cd "$RUNNER_TEMP/directory"
+          git init -q -b directory
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Directory build of ${SRC_SHA}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" directory

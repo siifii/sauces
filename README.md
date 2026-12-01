@@ -286,7 +286,7 @@ Fixture results show that the sample code builds or renders. Live results show w
 
 ## Contributing
 
-Issues and pull requests are welcome. Read [`CLAUDE.md`](CLAUDE.md) for the rules the skills follow. Skills are written as instructions for Claude, so keep them that way. Run the tests and `claude plugin validate .` before you open a PR.
+Issues and pull requests are welcome. Read [`CLAUDE.md`](https://github.com/siifii/sauces/blob/main/CLAUDE.md) for the rules the skills follow. Skills are written as instructions for Claude, so keep them that way. Run the tests and `claude plugin validate .` before you open a PR.
 
 ## License
 
