@@ -174,7 +174,7 @@ Sauces runs inside your Claude Code session. It doesn't bundle any MCP server an
 
 ## Status
 
-This is an alpha (v0.2). See the [changelog](CHANGELOG.md). All seven platforms have scan, scaffold, build and verify, and Flutter has had the most use. The web platforms are the newest. Full end-to-end runs on the native platforms haven't been validated yet, so expect some rough edges. If something breaks, please [open an issue](https://github.com/siifii/sauces/issues).
+This is an alpha (v0.4). See the [changelog](CHANGELOG.md). All eight platforms have scan, scaffold, build and verify, and Flutter and the web platforms have had the most use. Full end-to-end runs on the native mobile platforms haven't been validated yet, so expect some rough edges. If something breaks, please [open an issue](https://github.com/siifii/sauces/issues).
 
 Sauces isn't in the Claude plugin directory. Install it from this repo with the two commands above.
 

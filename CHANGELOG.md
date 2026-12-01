@@ -54,5 +54,8 @@ All notable changes to Sauces. Versions follow [Semantic Versioning](https://sem
 - Localization and right-to-left as first-class: strings in the project's catalogs in every locale, RTL renders checked.
 - Visual verification scored 0-100 with up to three fix rounds, and a self-contained HTML report.
 
+[Unreleased]: https://github.com/siifii/sauces/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/siifii/sauces/compare/v0.3.0...v0.4.0
+[0.3.0]: https://github.com/siifii/sauces/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/siifii/sauces/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/siifii/sauces/releases/tag/v0.1.0

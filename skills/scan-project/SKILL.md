@@ -1,6 +1,6 @@
 ---
 name: scan-project
-description: This skill should be used when the user asks to "scan the project", "detect the architecture", "inventory components", "find the theme and design tokens", "what UI toolkit does this app use", or runs "/sauces:scan-project". Profiles an Android Compose, iOS SwiftUI, KMP/CMP, React Native or Flutter project into .sauces/project-profile.json.
+description: This skill should be used when the user asks to "scan the project", "detect the architecture", "inventory components", "find the theme and design tokens", "what UI toolkit does this app use", or runs "/sauces:scan-project". Profiles an Android Compose, iOS SwiftUI, KMP/CMP, React Native, Flutter, React/Next.js, Vue/Nuxt, or HTML/CSS project into .sauces/project-profile.json.
 ---
 
 # Scan project
