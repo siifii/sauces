@@ -20,7 +20,8 @@ a markdown table:
   reuse decisions    plan items by decision (reuse / extend / new)
   todos              entries in .sauces/todos.json
   design             only when a result has .sauces/identity/approved/ (a design
-                     session ran): design_check.py is clean on approved/*.html
+                     session ran): design_check.py is clean on approved/*.html, with
+                     identity.json accepted_contrast pairs passed as --accept
   PASS               builds and rendered and lint and fidelity >= 90 (and design
                      when shown); --run also requires cook to exit successfully
 
@@ -333,11 +334,15 @@ def git(dest, *args):
 
 def design_cell(root):
     """'✓' when design_check.py is clean on the approved session screens, else '✗'."""
-    pages = sorted((Path(root) / ".sauces" / "identity" / "approved").glob("*.html"))
+    identity_dir = Path(root) / ".sauces" / "identity"
+    pages = sorted((identity_dir / "approved").glob("*.html"))
     if not pages:
         return "✗"
+    identity = load(identity_dir / "identity.json") or {}
+    accept = [a for a in identity.get("accepted_contrast", []) if isinstance(a, str)]
     r = subprocess.run([sys.executable, "-I", str(REPO / "scripts" / "design_check.py"),
-                        *map(str, pages)], capture_output=True, text=True)
+                        *(arg for a in accept for arg in ("--accept", a)), *map(str, pages)],
+                       capture_output=True, text=True)
     return "✓" if r.returncode == 0 else "✗"
 
 

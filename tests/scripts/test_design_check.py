@@ -149,6 +149,107 @@ def test_help_lists_rules_and_defaults():
     assert r.returncode == 0
     for rule in ("gradient-text", "default-ai-gradient", "colored-glow", "glass-overuse",
                  "emoji-text", "tracked-uppercase", "all-pill", "decorative-animation",
-                 "low-contrast", "small-target", "placeholder-text", "same-tokens", "same-layout"):
+                 "low-contrast", "small-target", "placeholder-text", "same-tokens", "same-layout",
+                 "unparsed-token", "physical-direction"):
         assert rule in r.stdout, rule
     assert "44" in r.stdout and "3" in r.stdout
+
+
+# ------------------------------------------------------------------ final-review fixes
+
+DARK = ("@media (prefers-color-scheme: dark) { :root { --color-surface: #1C1610; "
+        "--color-text-variant: #CDBFAF; } }")
+
+
+def test_dark_media_tokens_do_not_overwrite_light_ones(tmp_path):  # I-1
+    light = ":root { --color-text-variant: #6B5A48; --color-surface: #F5ECD9; }"
+    r = check(tmp_path, page(light + DARK))
+    assert r.returncode == 0, r.stdout
+
+
+def test_dark_pairs_are_checked_on_their_own(tmp_path):  # I-1
+    light = ":root { --color-text: #2B211A; --color-surface: #F5ECD9; }"
+    dark = "@media (prefers-color-scheme: dark) { :root { --color-text: #3A3028; --color-surface: #1C1610; } }"
+    [f] = json.loads(check(tmp_path, page(light + dark)).stdout)["findings"]
+    assert f["rule"] == "low-contrast" and f["text"].startswith("dark: --color-text on --color-surface")
+
+
+@pytest.mark.parametrize("prefix", ["@import url(x.css);", "@charset \"utf-8\";", "@layer base;"])
+def test_statement_at_rules_do_not_hide_tokens(tmp_path, prefix):  # I-2
+    r = check(tmp_path, page(prefix + " :root { --color-text: #BBBBBB; --color-surface: #FFFFFF; }"))
+    assert "low-contrast" in rules(r), r.stdout
+
+
+def test_root_in_a_selector_list_counts(tmp_path):  # I-2
+    r = check(tmp_path, page(":root, [data-theme=light] { --color-text: #BBBBBB; --color-surface: #FFFFFF; }"))
+    assert "low-contrast" in rules(r), r.stdout
+
+
+def test_hsl_and_alias_tokens_are_resolved(tmp_path):  # I-2, I-3
+    css = (":root { --cream: hsl(36, 50%, 94%); --color-surface: var(--cream); "
+           "--color-text: #BBBBBB; }")
+    assert "low-contrast" in rules(check(tmp_path, page(css)))
+
+
+def test_unparsable_required_token_is_reported(tmp_path):  # I-2
+    css = ":root { --color-text: oklch(0.3 0.02 60); --color-surface: #FFFFFF; }"
+    assert rules(check(tmp_path, page(css))) == ["unparsed-token"]
+
+
+@pytest.mark.parametrize("rule,css", [  # I-3
+    ("all-pill", ":root { --radius-pill: 999px; } button { border-radius: var(--radius-pill); } "
+                 ".btn-ghost { border-radius: var(--radius-pill); }"),
+    ("small-target", ":root { --tap: 36px; } button { min-block-size: var(--tap); }"),
+    ("colored-glow", ":root { --color-brand: #8B5CF6; } .card { box-shadow: 0 8px 40px var(--color-brand); }"),
+    ("default-ai-gradient", ":root { --a: #6366F1; --b: #8B5CF6; } .hero { background: linear-gradient(var(--a), var(--b)); }"),
+])
+def test_var_values_are_resolved(tmp_path, rule, css):
+    assert rule in rules(check(tmp_path, page(css)))
+
+
+@pytest.mark.parametrize("css", [  # I-4
+    "button svg { height: 20px; }",
+    ".btn .icon { height: 16px; }",
+    "nav a::after { height: 2px; }",
+    ".btn-row { height: 20px; }",
+    "input[type=checkbox] { height: 20px; }",
+])
+def test_small_target_only_on_the_interactive_element(tmp_path, css):
+    r = check(tmp_path, page(css))
+    assert "small-target" not in rules(r), r.stdout
+
+
+@pytest.mark.parametrize("css", [  # I-5
+    ".spinner { animation: spin 1s linear infinite; }",
+    ".loader { animation: spin 1s linear infinite; }",
+    "[role=progressbar] { animation: bar 2s infinite; }",
+])
+def test_loading_indicators_may_loop(tmp_path, css):
+    assert "decorative-animation" not in rules(check(tmp_path, page(css)))
+
+
+def test_accepted_contrast_pair_is_a_note_not_a_failure(tmp_path):  # I-9
+    css = ":root { --color-text: #C9B8A0; --color-surface: #F6EFE6; }"
+    r = check(tmp_path, page(css), "--accept", "text/surface")
+    assert r.returncode == 0, r.stdout
+    out = json.loads(r.stdout)
+    assert out["findings"] == []
+    assert out["accepted"][0]["text"].startswith("--color-text on --color-surface")
+
+
+def test_accept_rejects_unknown_pairs(tmp_path):
+    r = check(tmp_path, page(""), "--accept", "brand/text")
+    assert r.returncode == 2
+
+
+@pytest.mark.parametrize("css", [  # I-8
+    ".a { margin-left: 8px; }", ".a { padding-right: 4px; }", ".a { left: 0; }",
+    ".a { float: right; }", ".a { text-align: left; }", ".a { border-left: 1px solid; }",
+])
+def test_physical_direction(tmp_path, css):
+    assert "physical-direction" in rules(check(tmp_path, page(css)))
+
+
+def test_logical_properties_pass(tmp_path):
+    css = ".a { margin-inline-start: 8px; padding-inline-end: 4px; inset-inline-start: 0; text-align: start; }"
+    assert rules(check(tmp_path, page(css))) == []

@@ -490,6 +490,19 @@
     },
     "rtl": {
       "type": "boolean"
+    },
+    "accepted_contrast": {
+      "type": "array",
+      "description": "Contrast pairs under WCAG AA the person chose to keep after seeing the nearest passing shade; passed to design_check.py --accept.",
+      "items": {
+        "enum": [
+          "text/surface",
+          "text-variant/surface",
+          "text/surface-variant",
+          "on-brand/brand",
+          "error/surface"
+        ]
+      }
     }
   }
 }

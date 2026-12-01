@@ -64,7 +64,8 @@ SKILL = REPO / "skills/design/SKILL.md"
 REFS = REPO / "skills/design/references"
 RULE_IDS = ["gradient-text", "default-ai-gradient", "colored-glow", "glass-overuse", "emoji-text",
             "tracked-uppercase", "all-pill", "decorative-animation", "low-contrast", "small-target",
-            "placeholder-text", "same-tokens", "same-layout"]
+            "placeholder-text", "same-tokens", "same-layout", "physical-direction",
+            "unparsed-token"]
 
 
 def frontmatter_and_body(path):
@@ -232,3 +233,42 @@ def test_report_palette_counts_identity_colors(tmp_path):
     html = render_report(d, tmp_path)
     assert "2 of 2 colors from the design session" in html
     assert "sampled from pixels" not in html
+
+
+# ------------------------------------------------------------------ final-review fixes
+
+def test_identity_accepts_kept_contrast_pairs(tmp_path):  # I-9
+    ok = mutate(lambda d: d.update(accepted_contrast=["text/surface"]))
+    assert validate(ok, tmp_path).returncode == 0
+    bad = mutate(lambda d: d.update(accepted_contrast=["brand/text"]))
+    assert validate(bad, tmp_path).returncode == 1
+
+
+def section_text(text, heading):
+    return text.split(heading, 1)[1].split("\n## ", 1)[0]
+
+
+def test_screens_branch_runs_before_the_existing_design_question():  # I-6
+    step0 = section_text(SKILL.read_text(), "## 0. Existing design and resume")
+    assert step0.index("--screens") < step0.index("Design from scratch anyway?")
+    assert ".sauces/identity/approved" in step0  # our own output is not "a design"
+
+
+def test_rerun_after_approval_asks_and_archives():  # I-7
+    step0 = section_text(SKILL.read_text(), "## 0. Existing design and resume")
+    assert "`approved`" in step0 and ".sauces/identity/archive/" in step0
+    assert "add screens" in step0
+
+
+def test_rtl_render_has_a_defined_name_and_is_checked():  # I-8
+    skill = SKILL.read_text()
+    assert "<screen>@<width>--<state>.rtl.png" in skill
+    ingest = read("skills/ingest/references/identity.md")
+    assert ".rtl.png" in ingest and "RTL reference" in ingest
+
+
+def test_kept_low_contrast_is_recorded_and_passed_to_the_check():  # I-9
+    skill = SKILL.read_text()
+    assert "accepted_contrast" in skill and "--accept" in skill
+    hard_rules = section_text(skill, "## Hard rules")
+    assert "accepted_contrast" in hard_rules

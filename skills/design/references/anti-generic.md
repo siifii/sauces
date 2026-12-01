@@ -18,11 +18,13 @@ The person asked for a design that is theirs, not one that looks like every AI-g
 | `decorative-animation` | things that pulse or loop forever | no looping motion; motion only in response to an action |
 | `low-contrast` | a text color too faint on its background | the nearest passing shade the finding names |
 | `small-target` | buttons under 44 px | 44 px minimum (48 on Android-first) |
+| `physical-direction` | left/right properties that break the RTL render | logical properties (`margin-inline-start`, `inset-inline-end`, `text-align: start`) |
+| `unparsed-token` | a color token the check can't read (e.g. `oklch()`) | write it as hex, `rgb()` or `hsl()` so contrast can be checked |
 | `placeholder-text` | lorem ipsum | real content in their voice |
 | `same-tokens` | two directions with identical tokens | make them really different (see `directions.md`) |
 | `same-layout` | two directions that are one layout recolored | change what leads, grouping, type and shape |
 
-**The exception: their colors.** When a `low-contrast` finding is on a color the person asked for, explain it plainly and show the nearest passing shade next to theirs. the person decides. If they keep theirs, keep it, record it in `brief.md`, and note it in the summary.
+**The exception: their colors.** When a `low-contrast` finding is on a color the person asked for, explain it plainly and show the nearest passing shade next to theirs. the person decides. If they keep theirs, keep it, add the pair to `accepted_contrast` in `identity.json`, pass `--accept <fg>/<bg>` on every later check, record it in `brief.md`, and note it in the summary.
 
 ## What only you can judge
 

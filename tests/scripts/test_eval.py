@@ -537,3 +537,15 @@ sys.exit(1)
     assert argv[:2] == ["-p", "/sauces:design"], argv
     assert (run_dir / "empty" / "brief-seen.txt").read_text() == "True"
     assert "| design |" in r.stdout and "✗" in r.stdout
+
+
+def test_eval_design_column_honours_accepted_contrast(tmp_path):  # I-9
+    css = ":root { --color-text: #C9B8A0; --color-surface: #F6EFE6; }"
+    results = add_approved(make_result(tmp_path),
+                           text=f"<html><head><style>{css}</style></head><body><p>Bread</p></body></html>")
+    identity = results / "flutter-bloc" / ".sauces" / "identity" / "identity.json"
+    identity.write_text(json.dumps({"accepted_contrast": ["text/surface"]}))
+    r = run_script("eval.py", "--results", str(results), "--fixtures", "flutter-bloc",
+                   "--builds-cmd", "true")
+    cells = [c.strip() for c in rows(r.stdout)[0].strip("|").split("|")]
+    assert cells[8] == "✓", r.stdout
