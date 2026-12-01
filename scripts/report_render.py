@@ -701,6 +701,7 @@ def section_audit(inputs) -> str:
         colors = list_of((inputs.manifest.get("tokens") or {}).get("colors"))
         if colors:
             figma = sum(1 for c in colors if c.get("origin") == "figma")
+            dtcg = sum(1 for c in colors if c.get("origin") == "dtcg")
             session = sum(1 for c in colors if c.get("origin") == "identity")
             def label(c):
                 src = c.get("source") if isinstance(c.get("source"), dict) else {}
@@ -708,9 +709,9 @@ def section_audit(inputs) -> str:
                 return f"{name} ← {e(src['name'])}" if src.get("name") else name
             sw = "".join(f'<div class="swatch">{chip(c.get("hex"))}<div><strong>{e(c.get("hex"))}</strong>'
                          f'<div class="muted">{label(c)}</div></div></div>' for c in colors)
-            sampled = len(colors) - figma - session
+            sampled = len(colors) - figma - dtcg - session
             counts = [f"{n} of {len(colors)} colors from {src}" for n, src in
-                      ((figma, "Figma"), (session, "the design session")) if n]
+                      ((figma, "Figma"), (dtcg, "design tokens"), (session, "the design session")) if n]
             if sampled or not counts:
                 counts.append(f"{sampled} sampled from pixels")
             parts.append(f'<h3>Palette</h3><p class="muted">{", ".join(counts)}.</p>'

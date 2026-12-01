@@ -32,11 +32,11 @@ If it fails, stop: read `${CLAUDE_PLUGIN_ROOT}/skills/ingest/references/python-d
 Split `$ARGUMENTS` into items (respect quotes). Expand each item:
 
 - **URL** containing `figma.com/`: one source, `kind: figma`, `ref` = the URL as given.
-- **Folder**: walk it recursively and take files ending in `.png`, `.jpg`, `.jpeg`, `.webp`, `.pdf`, `.svg` (case-insensitive). Skip folders named `src`, `node_modules`, `build`, `.sauces`, and every hidden folder (name starts with `.`). Ignore all other files (`.md`, `.html`, `.css`, `.ttf`, `.txt`, …): they are not design sources.
+- **Folder**: walk it recursively and take files ending in `.png`, `.jpg`, `.jpeg`, `.webp`, `.pdf`, `.svg`, `.tokens.json`, `.tokens` (case-insensitive). Skip folders named `src`, `node_modules`, `build`, `.sauces`, and every hidden folder (name starts with `.`). Ignore all other files (`.md`, `.html`, `.css`, `.ttf`, `.txt`, …): they are not design sources.
 - **Glob**: expand it and keep only the extensions above.
 - **File**: take it if the extension is supported. A missing file gets a source entry (kind from its extension) with `status: unreadable`, `reason: "File not found"`. An unsupported file type is not a source: mention it in the summary only.
 
-Kinds: `.png/.jpg/.jpeg/.webp` → `image`, `.pdf` → `pdf`, `.svg` → `svg`. Set `ref` to the path relative to the project root when the file is inside the project, otherwise to its absolute path. Order sources as the arguments were given, files within a folder sorted by path. A state's `source` is the index of its entry in this list.
+Kinds: `.png/.jpg/.jpeg/.webp` → `image`, `.pdf` → `pdf`, `.svg` → `svg`, `.tokens.json/.tokens` → `dtcg`. Set `ref` to the path relative to the project root when the file is inside the project, otherwise to its absolute path. Order sources as the arguments were given, files within a folder sorted by path. A state's `source` is the index of its entry in this list.
 
 Supplementary context: if a `description.md` (or `README.md`) sits in a design folder you walked, read it for screen names, state names and the spelling of copy. It is never a source: do not take measurements, colors or fonts from it, and never let it override what the images show.
 
@@ -64,6 +64,10 @@ Read the file and classify it:
 - `illustration`: everything else.
 
 Copy it unchanged to `.sauces/assets/<name>.svg`, where `<name>` is the file stem in lowercase kebab-case (add `-2`, `-3` on a clash). Record `assets[] {path: ".sauces/assets/<name>.svg", kind, name}` and a source entry with `status: ok`. SVGs never become screen states.
+
+### Design tokens (DTCG)
+
+For `.tokens.json` and `.tokens` files, follow `${CLAUDE_PLUGIN_ROOT}/skills/ingest/references/dtcg.md` (`parse_dtcg.py`). They feed `tokens` only and never become screen states.
 
 ### Figma
 

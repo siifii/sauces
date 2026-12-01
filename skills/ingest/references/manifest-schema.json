@@ -28,7 +28,8 @@
               "figma",
               "image",
               "pdf",
-              "svg"
+              "svg",
+              "dtcg"
             ]
           },
           "status": {
@@ -173,7 +174,7 @@
                 "type": "string",
                 "enum": [
                   "figma",
-                  "extracted", "identity"
+                  "extracted", "identity", "dtcg"
                 ]
               },
               "modes": {
@@ -194,7 +195,8 @@
                     "type": "string",
                     "enum": [
                       "variable",
-                      "style"
+                      "style",
+                      "dtcg"
                     ]
                   },
                   "name": {
@@ -250,7 +252,7 @@
                 "type": "string",
                 "enum": [
                   "figma",
-                  "extracted", "identity"
+                  "extracted", "identity", "dtcg"
                 ]
               },
               "source": {
@@ -260,7 +262,8 @@
                     "type": "string",
                     "enum": [
                       "variable",
-                      "style"
+                      "style",
+                      "dtcg"
                     ]
                   },
                   "name": {
@@ -308,7 +311,7 @@
                 "type": "string",
                 "enum": [
                   "figma",
-                  "extracted", "identity"
+                  "extracted", "identity", "dtcg"
                 ]
               },
               "source": {
@@ -318,7 +321,8 @@
                     "type": "string",
                     "enum": [
                       "variable",
-                      "style"
+                      "style",
+                      "dtcg"
                     ]
                   },
                   "name": {
@@ -365,7 +369,7 @@
                 "type": "string",
                 "enum": [
                   "figma",
-                  "extracted", "identity"
+                  "extracted", "identity", "dtcg"
                 ]
               },
               "source": {
@@ -375,7 +379,8 @@
                     "type": "string",
                     "enum": [
                       "variable",
-                      "style"
+                      "style",
+                      "dtcg"
                     ]
                   },
                   "name": {

@@ -4,6 +4,9 @@ All notable changes to Sauces. Versions follow [Semantic Versioning](https://sem
 
 ## [Unreleased]
 
+### Added
+- W3C Design Tokens (DTCG `.tokens.json` / `.tokens`) support in `ingest` via stdlib-only `scripts/parse_dtcg.py` (colors, sRGB objects, aliases with cycle detection, `px`/`rem` spacing & radii, typography composites, and dark-mode `$extensions`), with `origin: "dtcg"` provenance in `manifest-schema.json` and `.sauces/report.html`.
+
 ### Changed
 - `/sauces:design` looks for design files already in the project (Figma files and links, PDFs, SVGs, screen screenshots) before interviewing, and offers to build from them instead.
 - When someone answers the interview with features ("a daily report", "a notification at pickup"), the design session saves them in `answers.features`, works the ones that belong on the current screen into it, and offers the rest as next screens (`--screens`) at hand-off.
