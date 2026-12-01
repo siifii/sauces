@@ -27,5 +27,5 @@
     "design-system"
   ],
   "repository": "https://github.com/siifii/sauces",
-  "icon": "assets/icon.png"
+  "icon": ".claude-plugin/icon.png"
 }

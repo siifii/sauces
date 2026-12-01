@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/icon.png" alt="Sauces" width="120" height="120" />
+<img src=".claude-plugin/icon.png" alt="Sauces" width="120" height="120" />
 
 # Sauces
 

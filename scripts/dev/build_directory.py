@@ -19,6 +19,7 @@ ROOT = Path(__file__).resolve().parents[2]
 # Whole folders and files the installed plugin needs.
 INCLUDE = [
     ".claude-plugin/plugin.json",
+    ".claude-plugin/icon.png",
     "skills",
     "agents",
     "hooks",
