@@ -8,7 +8,7 @@ Any copy build has to write that the design didn't show (empty states, error mes
 
 ## Fonts
 
-Use `type.heading` and `type.body`. System fonts need nothing. For an OFL font, download it from its `source_url` (Google Fonts) only when the plan's dependency list includes it, keep its license file next to the font, and register it the platform's way:
+Use `type.heading` and `type.body`. System fonts need nothing. An OFL font was approved in the design session together with the screens, and verify scores against screens drawn in it, so bundle it: the font files are an asset, not a package dependency, and need no separate plan approval. Download the files from the font's folder in https://github.com/google/fonts (`ofl/<family lowercase, no spaces>/`; read the folder listing for the real file names, often a variable font like `Family[wght].ttf`, instead of guessing), save the `OFL.txt` license next to them, and register them the platform's way:
 
 | Platform | Where fonts go |
 |---|---|
@@ -21,7 +21,7 @@ Use `type.heading` and `type.body`. System fonts need nothing. For an OFL font, 
 | `web-vue` | `@font-face` with self-hosted files in Vite; `@nuxt/fonts` only if the project already uses it, else `@font-face` |
 | `web-html` | `@font-face` with self-hosted files under the site's fonts folder |
 
-Without the dependency in the plan, use the platform's closest system font, leave a `TODO(sauces): add <family> (<license>)` and say so in the summary. Never add a font with an unknown or non-open license.
+A package (the `google_fonts` package, `@nuxt/fonts`) is still a dependency: use one only when the project already has it or the plan lists it; otherwise self-host the files as above. If the download fails (no network), use the platform's closest system font, leave a `TODO(sauces): add <family> (<license>)` and say so in the summary. Never add a font with an unknown or non-open license.
 
 ## Icons and motion
 

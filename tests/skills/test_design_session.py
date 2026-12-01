@@ -272,3 +272,10 @@ def test_kept_low_contrast_is_recorded_and_passed_to_the_check():  # I-9
     assert "accepted_contrast" in skill and "--accept" in skill
     hard_rules = section_text(skill, "## Hard rules")
     assert "accepted_contrast" in hard_rules
+
+
+def test_build_bundles_session_fonts_as_assets():  # live run: fonts missing cost fidelity
+    ref = read("skills/build/references/identity.md")
+    assert "approved in the design session" in ref
+    assert "asset, not a package" in ref
+    assert "github.com/google/fonts" in ref

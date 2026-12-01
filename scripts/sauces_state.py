@@ -12,6 +12,7 @@ Stdlib only. Subcommands:
   reset-from <stage>               set that stage and all later ones to pending
   add-files generated|changed <paths...>
                                    append to generated_files / changed_files
+                                   (an argument holding several lines is split)
 
 Hash keys: a folder argument contributes `<folder basename>/<posix relative
 path>` per file, a file argument contributes its basename. Keys do not depend
@@ -155,7 +156,9 @@ def cmd_reset(args):
 def cmd_add(args):
     st = load(args.root)
     key = f"{args.kind}_files"
-    for p in args.paths:
+    # One path per argument; a newline-joined argument is split so each path is recorded.
+    paths = [line.strip() for a in args.paths for line in a.splitlines() if line.strip()]
+    for p in paths:
         if p not in st[key]:
             st[key].append(p)
     save(args.root, st)

@@ -143,3 +143,11 @@ def test_corrupt_state_exits_2(tmp_path):
     r = mark(tmp_path, "scan")
     assert r.returncode == 2
     assert "state.json is not valid JSON" in r.stderr
+
+
+def test_add_files_splits_newline_joined_paths(tmp_path):
+    r = run_script("sauces_state.py", "add-files", "generated", "a/One.vue\nb/Two.vue\n\n",
+                   "c/Three.vue", "--root", str(tmp_path))
+    assert r.returncode == 0, r.stderr
+    st = json.loads((tmp_path / ".sauces" / "state.json").read_text())
+    assert st["generated_files"] == ["a/One.vue", "b/Two.vue", "c/Three.vue"]
