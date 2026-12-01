@@ -5,9 +5,11 @@ All notable changes to Sauces. Versions follow [Semantic Versioning](https://sem
 ## [Unreleased]
 
 ### Added
+- First-run setup: `/sauces:cook` checks for Pillow and numpy and offers to install them in `~/.sauces-venv` (never the system Python). A SessionStart hook (`hooks/hooks.json`, `scripts/session_env.py`) puts that folder on PATH in every later session.
 - W3C Design Tokens (DTCG `.tokens.json` / `.tokens`) support in `ingest` via stdlib-only `scripts/parse_dtcg.py` (colors, sRGB objects, aliases with cycle detection, `px`/`rem` spacing & radii, typography composites, and dark-mode `$extensions`), with `origin: "dtcg"` provenance in `manifest-schema.json` and `.sauces/report.html`.
 
 ### Changed
+- Marketplace and plugin descriptions list every platform and the design session; author shown as "Kareem Alsaifi".
 - `/sauces:design` looks for design files already in the project (Figma files and links, PDFs, SVGs, screen screenshots) before interviewing, and offers to build from them instead.
 - When someone answers the interview with features ("a daily report", "a notification at pickup"), the design session saves them in `answers.features`, works the ones that belong on the current screen into it, and offers the rest as next screens (`--screens`) at hand-off.
 - The design session saves the platform answer as scaffold IDs (`["flutter"]`), so scaffold preselects it without guessing from the person's words.

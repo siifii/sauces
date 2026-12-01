@@ -1,14 +1,14 @@
 {
   "name": "sauces",
   "owner": {
-    "name": "Kareem Alsaifi (SiliconSage)"
+    "name": "Kareem Alsaifi"
   },
-  "description": "Marketplace for the Sauces plugin: design sources to mobile and web UI that fits your project.",
+  "description": "Marketplace for the Sauces plugin: turn designs into UI that fits your mobile or web project, or design it with Sauces first when you have none.",
   "plugins": [
     {
       "name": "sauces",
       "source": "./",
-      "description": "Turn design sources (Figma, PNG, PDF, SVG) into production UI that fits your existing mobile or web project."
+      "description": "Turn design sources (Figma, PNG, PDF, SVG) into production UI that fits your existing project: Flutter, Android Compose, SwiftUI, Compose Multiplatform, React Native, React/Next.js, Vue/Nuxt, plain HTML/CSS. No design yet? /sauces:design designs it with you first. Verified visually, localized, with a report."
     }
   ]
 }

@@ -46,10 +46,10 @@ Run these two lines inside Claude Code:
 /plugin install sauces@sauces
 ```
 
-You also need Python 3 with Pillow and numpy:
+Sauces also needs Python 3 with two image libraries, Pillow and numpy. You don't have to set them up: the first `/sauces:cook` checks, and if they're missing it offers to install them in their own folder (`~/.sauces-venv`), without touching your system Python. Restart Claude Code once afterwards; from then on Sauces finds them by itself. To do it by hand:
 
 ```bash
-python3 -m pip install pillow numpy
+python3 -m venv ~/.sauces-venv && ~/.sauces-venv/bin/pip install pillow numpy
 ```
 
 ## Use it

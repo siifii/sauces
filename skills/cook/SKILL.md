@@ -17,6 +17,8 @@ Run the whole pipeline on the design sources in `$ARGUMENTS`: ingest → scan-pr
 - Never skip an unreadable source silently. Name each one at the end with its reason.
 - Eval mode (`.sauces/eval-approve` exists): never ask. The stage skills know what to do in eval mode; let them. The file is single-use: delete it as the very last action of this cook run, whether cook finished, found nothing to do or stopped at a failed stage, and never earlier (scan, scaffold, plan, verify and report all read it). When plan ran in eval mode, say "Eval mode: the plan was approved automatically." in the final reply.
 
+Before anything else, check the Python libraries per `${CLAUDE_PLUGIN_ROOT}/skills/cook/references/python-setup.md`.
+
 ## 1. Sources and resume point
 
 0. **Lite run.** If `$ARGUMENTS` contains `--lite`, remove it from the arguments and create `.sauces/lite` (empty). It makes this run cheaper: web screens keep only their narrowest frame, and verify skips the determinism pass, the pseudo-locale pass and all but one fix round. Like `eval-approve`, the file is for this run only: delete it with `rm -f .sauces/lite` as the very last action of this cook run, whatever the outcome, and say "Lite run" in the final reply with what was skipped.
