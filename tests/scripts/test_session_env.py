@@ -52,11 +52,8 @@ def test_plugin_hooks_file():
     data = json.loads((REPO / "hooks/hooks.json").read_text())
     [entry] = data["hooks"]["SessionStart"]
     [hook] = entry["hooks"]
-    assert hook["type"] == "command" and "args" not in hook
-    assert hook["command"] == "\"${CLAUDE_PLUGIN_ROOT}/hooks/session-start.sh\""
-    script = REPO / "hooks/session-start.sh"
-    assert os.access(script, os.X_OK)
-    assert 'python3 -I "${CLAUDE_PLUGIN_ROOT}/scripts/session_env.py"' in script.read_text()
+    assert hook["type"] == "command" and hook["command"] == "python3"
+    assert hook["args"] == ["-I", "${CLAUDE_PLUGIN_ROOT}/scripts/session_env.py"]
 
 
 def test_cook_checks_python_libraries_first():
