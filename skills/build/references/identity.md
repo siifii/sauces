@@ -19,6 +19,7 @@ Use `type.heading` and `type.body`. System fonts need nothing. An OFL font was a
 | `react-native` | `expo-font` (`useFonts` or the config plugin) in Expo; `react-native.config.js` assets in bare |
 | `web-react` | `next/font/google` or `next/font/local` in Next.js; `@font-face` with self-hosted files in Vite |
 | `web-vue` | `@font-face` with self-hosted files in Vite; `@nuxt/fonts` only if the project already uses it, else `@font-face` |
+| `web-svelte` | `@font-face` with self-hosted files (Vite and SvelteKit) |
 | `web-html` | `@font-face` with self-hosted files under the site's fonts folder |
 
 A package (the `google_fonts` package, `@nuxt/fonts`) is still a dependency: use one only when the project already has it or the plan lists it; otherwise self-host the files as above. If the download fails (no network), use the platform's closest system font, leave a `TODO(sauces): add <family> (<license>)` and say so in the summary. Never add a font with an unknown or non-open license.

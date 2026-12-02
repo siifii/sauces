@@ -135,7 +135,7 @@ Most design-to-code tools expect a tidy Figma file and a brand new app. Most tea
 
 Android XML Views and UIKit are recognized but not supported, and Sauces tells you so. For React Native, `/sauces:scaffold react-native` uses Expo; add `--bare` for the Community CLI. Both put the app in `react-native-app/`.
 
-For the web, `/sauces:scaffold react` creates a Vite + React + TypeScript app in `web-app/` (add `--next` for Next.js), `/sauces:scaffold vue` creates a Vite + Vue + TypeScript app in `web-vue/` (add `--nuxt` for Nuxt), `/sauces:scaffold svelte` creates a Vite + Svelte + TypeScript app in `web-svelte/`, and `/sauces:scaffold html` creates a static site with no build step in `web-html/`. Web designs often come at several widths (a phone frame and a desktop frame): Sauces builds one responsive screen and checks it at each width you designed. Widths you didn't design are listed as "not designed, not verified". Angular, Django/Rails/PHP templates and WordPress are recognized but not supported yet.
+For the web, `/sauces:scaffold react` creates a Vite + React + TypeScript app in `web-app/` (add `--next` for Next.js), `/sauces:scaffold vue` creates a Vite + Vue + TypeScript app in `web-vue/` (add `--nuxt` for Nuxt), `/sauces:scaffold svelte` creates a Vite + Svelte + TypeScript app in `web-svelte/` (add `--sveltekit` for SvelteKit), and `/sauces:scaffold html` creates a static site with no build step in `web-html/`. Web designs often come at several widths (a phone frame and a desktop frame): Sauces builds one responsive screen and checks it at each width you designed. Widths you didn't design are listed as "not designed, not verified". Angular, Django/Rails/PHP templates and WordPress are recognized but not supported yet.
 
 You'll need the usual tools for your platform:
 
@@ -269,7 +269,7 @@ The live evaluator starts a fresh Claude Code pipeline. Run it once for each exi
   --require-captures
 ```
 
-**Web checks.** The `web` suite installs and builds the React and Vue fixtures (`web-react-vite`, `web-react-next`, `web-vue-vite`, `web-vue-nuxt`), loads the `web-html` fixture in Chromium in both directions, and checks the capture script verify uses. It needs Node and a network connection for `npm ci`.
+**Web checks.** The `web` suite installs and builds the React, Vue and Svelte fixtures (`web-react-vite`, `web-react-next`, `web-vue-vite`, `web-vue-nuxt`), loads the `web-html` fixture in Chromium in both directions, and checks the capture script verify uses. It needs Node and a network connection for `npm ci`.
 
 ```bash
 .venv/bin/pytest -m web

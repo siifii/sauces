@@ -1,4 +1,4 @@
-"""Web platforms (web-react, web-vue, web-html): schemas, references, fixtures and wiring."""
+"""Web platforms (web-react, web-vue, web-svelte, web-html): schemas, references, fixtures and wiring."""
 
 import copy
 import re
@@ -461,3 +461,13 @@ def test_svelte_references_exist_and_cover_svelte5():
         text = (REPO / f"skills/{skill}/references/web-svelte.md").read_text()
         for w in words:
             assert w.lower() in text.lower(), (skill, w)
+
+
+def test_svelte_final_review_wiring():
+    read = lambda p: (REPO / p).read_text()
+    scaffold = read("skills/scaffold/SKILL.md")
+    assert scaffold.count("--sveltekit") >= 3 and "--sveltekit" in scaffold.split("---")[1]
+    assert "typecheck" in read("skills/scaffold/references/web-svelte.md")
+    assert "`svelte`" in read("skills/design/references/interview.md")
+    for p in ("skills/build/references/design-system-mode.md", "skills/build/references/identity.md"):
+        assert "web-svelte" in read(p), p
