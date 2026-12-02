@@ -192,7 +192,20 @@ SVELTE_FIXTURES = {
                         "src/components/TextField/TextField.svelte",
                         "src/components/Card/Card.svelte", "src/screens/HomeView.svelte",
                         "README.md"],
+    "web-svelte-kit": ["package.json", "package-lock.json", "svelte.config.js", "vite.config.ts",
+                       "tsconfig.json", "src/app.html", "src/lib/styles/tokens.css",
+                       "src/lib/i18n/index.svelte.ts", "src/lib/i18n/locales/en.json",
+                       "src/lib/i18n/locales/ar.json", "src/lib/components/Button.svelte",
+                       "src/lib/components/TextField.svelte", "src/lib/components/Card.svelte",
+                       "src/routes/+layout.svelte", "src/routes/+page.svelte", "README.md"],
 }
+
+SVELTE_I18N = {"web-svelte-vite": "src/i18n", "web-svelte-kit": "src/lib/i18n"}
+SVELTE_CARD = {"web-svelte-vite": ("src/components/Card/Card.svelte",
+                                   [("Card.svelte", "hardcoded-color"),
+                                    ("Card.svelte", "physical-direction")]),
+               "web-svelte-kit": ("src/lib/components/Card.svelte",
+                                  [("Card.svelte", "physical-direction")])}
 
 
 @pytest.mark.parametrize("name", SVELTE_FIXTURES)
@@ -207,8 +220,9 @@ def test_svelte_fixture_layout(name):
     assert "svelte" in pkg["devDependencies"] or "svelte" in pkg["dependencies"]
 
 
-def test_svelte_fixture_rtl_setup():
-    root = REPO / "examples/targets/web-svelte-vite/src/i18n"
+@pytest.mark.parametrize("name", SVELTE_I18N)
+def test_svelte_fixture_rtl_setup(name):
+    root = REPO / "examples/targets" / name / SVELTE_I18N[name]
     text = (root / "index.svelte.ts").read_text()
     for needle in ("RTL_LOCALES", ".dir =", ".lang =", "$state"):
         assert needle in text, needle
@@ -217,10 +231,10 @@ def test_svelte_fixture_rtl_setup():
     assert en["home"].keys() == ar["home"].keys()
 
 
-def test_svelte_fixture_gaps_are_lint_findings():
-    card = REPO / "examples/targets/web-svelte-vite/src/components/Card/Card.svelte"
-    assert sorted(lint_platform("web-svelte", card)) == [
-        ("Card.svelte", "hardcoded-color"), ("Card.svelte", "physical-direction")]
+@pytest.mark.parametrize("name", SVELTE_CARD)
+def test_svelte_fixture_gaps_are_lint_findings(name):
+    rel, expected = SVELTE_CARD[name]
+    assert sorted(lint_platform("web-svelte", REPO / "examples/targets" / name / rel)) == expected
 
 
 @pytest.mark.parametrize("name", SVELTE_FIXTURES)

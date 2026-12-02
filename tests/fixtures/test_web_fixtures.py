@@ -56,13 +56,14 @@ def test_vue_fixture_builds(name, tmp_path):
         run(app, "npm", "test")
 
 
-@pytest.mark.parametrize("name", ["web-svelte-vite"])
+@pytest.mark.parametrize("name", ["web-svelte-vite", "web-svelte-kit"])
 def test_svelte_fixture_builds(name, tmp_path):
     app = copy_web(name, tmp_path)
     run(app, "npm", "ci", "--no-audit", "--no-fund")
     run(app, "npm", "run", "typecheck")
     run(app, "npm", "run", "build")
-    run(app, "npm", "test")
+    if name == "web-svelte-vite":
+        run(app, "npm", "test")
 
 
 PLAYWRIGHT = "playwright@1.61.1"

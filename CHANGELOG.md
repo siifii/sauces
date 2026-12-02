@@ -5,6 +5,7 @@ All notable changes to Sauces. Versions follow [Semantic Versioning](https://sem
 ## [Unreleased]
 
 ### Added
+- `web-svelte` platform: Svelte 5 (runes, snippets, scoped styles) on SvelteKit or Vite, with a single-file-component linter (`lint_generated.py --platform web-svelte`), four skill references (scan-project, scaffold, build, verify) and two example targets (`web-svelte-vite`, `web-svelte-kit`).
 - First-run setup: `/sauces:cook` checks for Pillow and numpy and offers to install them in `~/.sauces-venv` (never the system Python). A SessionStart hook (`hooks/hooks.json`, `scripts/session_env.py`) puts that folder on PATH in every later session.
 - W3C Design Tokens (DTCG `.tokens.json` / `.tokens`) support in `ingest` via stdlib-only `scripts/parse_dtcg.py` (colors, sRGB objects, aliases with cycle detection, `px`/`rem` spacing & radii, typography composites, and dark-mode `$extensions`), with `origin: "dtcg"` provenance in `manifest-schema.json` and `.sauces/report.html`.
 - Rendered-DOM accessibility checks (`missing_names`, `low_contrast`, `focus_not_visible`) in Playwright web verification (`skills/verify/references/web-capture.md`).
