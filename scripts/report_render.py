@@ -4,12 +4,16 @@
 Fills skills/report/assets/report-template.html with the manifest, project
 profile, plan, design audit, build outputs (todos, deviations, state) and
 verify results. The page is self-contained and makes no network requests: inline
-CSS, screenshots embedded as data URIs, the component graph as inline SVG with
+CSS and script, screenshots embedded as data URIs, the component graph as inline SVG with
 its source as plain text. `--allow-cdn` additionally loads mermaid from a CDN
 (exact pinned version, SRI hash) for a richer graph; it is off by default.
 
 A missing input makes its section say "not run"; an unreadable or wrong-shaped one
 is listed under "Unreadable inputs". All text from the inputs is HTML-escaped.
+
+The "Design vs built" section has one compare view per rendered state: the design and
+every fix round's render (up to --compare-width px wide), the measured regions of each
+round's score.json as numbered markers, and the sentences verify saved for them.
 
 Exit codes: 0 written, 2 usage error (missing .sauces dir or template),
 3 missing dependency.
@@ -26,6 +30,12 @@ from pathlib import Path
 
 DEFAULT_TEMPLATE = Path(__file__).resolve().parent.parent / "skills" / "report" / "assets" / "report-template.html"
 THUMB_WIDTH = 240
+COMPARE_WIDTH = 720            # widest embedded compare image
+COMPARE_EARLY_WIDTH = 360      # earlier rounds, when the compare section is over budget
+COMPARE_BUDGET_BYTES = 5_000_000
+COMPARE_WIDTH_RANGE = (240, 1440)
+SAFE_ID = re.compile(r"[A-Za-z0-9_-]+(?:@[0-9]+--[A-Za-z0-9_-]+)?")
+OUTCOME_LABELS = {"fixed": "fixed", "left": "left as is", "rejected": "not applied"}
 LEVELS = ("token", "atom", "molecule", "organism", "screen")
 DECISIONS = ("reuse", "extend", "new", "token")
 SEVERITY_ORDER = {"high": 0, "medium": 1, "low": 2}
@@ -79,7 +89,21 @@ def parse_args(argv=None):
     p.add_argument("--allow-cdn", action="store_true",
                    help="also load mermaid from jsdelivr (pinned version + SRI) for a richer graph; "
                         "off by default so the report makes no network requests")
+    p.add_argument("--compare-width", type=compare_width_arg, default=COMPARE_WIDTH, metavar="PX",
+                   help=f"widest image in the design-vs-built compare view, "
+                        f"{COMPARE_WIDTH_RANGE[0]}-{COMPARE_WIDTH_RANGE[1]} (default: {COMPARE_WIDTH})")
     return p.parse_args(argv)
+
+
+def compare_width_arg(value: str) -> int:
+    try:
+        width = int(value)
+    except ValueError:
+        raise argparse.ArgumentTypeError(f"not a whole number: {value!r}")
+    if not COMPARE_WIDTH_RANGE[0] <= width <= COMPARE_WIDTH_RANGE[1]:
+        raise argparse.ArgumentTypeError(
+            f"must be between {COMPARE_WIDTH_RANGE[0]} and {COMPARE_WIDTH_RANGE[1]}")
+    return width
 
 
 # ---------- helpers ----------
@@ -193,22 +217,27 @@ def chip(hex_color) -> str:
     return f'<span class="chip" style="background:{hex_color}"></span>'
 
 
-def thumbnail(path: Path):
-    """A PNG data URI of the image scaled to THUMB_WIDTH, or None if it can't be read."""
+def compare_image(path: Path, width: int):
+    """A PNG data URI of the image scaled down to `width` (never up), or None if it can't be read."""
     from PIL import Image
 
     try:
         with Image.open(path) as img:
             img.load()
             img = img.convert("RGBA")
-            if img.width > THUMB_WIDTH:
-                img = img.resize((THUMB_WIDTH, max(1, round(img.height * THUMB_WIDTH / img.width))),
+            if img.width > width:
+                img = img.resize((width, max(1, round(img.height * width / img.width))),
                                  Image.LANCZOS)
             buf = io.BytesIO()
             img.save(buf, format="PNG", optimize=True)
     except (OSError, ValueError):
         return None
     return "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode("ascii")
+
+
+def thumbnail(path: Path):
+    """A PNG data URI of the image scaled to THUMB_WIDTH, or None if it can't be read."""
+    return compare_image(path, THUMB_WIDTH)
 
 
 def figure(path: Path, caption: str) -> str:
@@ -359,6 +388,208 @@ def section_summary(inputs) -> str:
     return "".join(parts)
 
 
+def is_number(value) -> bool:
+    return isinstance(value, (int, float)) and not isinstance(value, bool)
+
+
+def clean_regions(raw, size) -> list:
+    """The well-formed regions of a score.json, boxes clamped to the image `size` [w, h].
+    Without a usable size there is nothing to position a marker against, so no regions."""
+    if not (isinstance(size, list) and len(size) == 2 and all(is_number(v) and v > 0 for v in size)):
+        return []
+    width, height = size
+    out, seen = [], set()
+    for item in raw if isinstance(raw, list) else []:
+        if not isinstance(item, dict):
+            continue
+        rid, box = item.get("id"), item.get("box")
+        if not (isinstance(rid, int) and not isinstance(rid, bool) and rid > 0 and rid not in seen):
+            continue
+        if not (isinstance(box, list) and len(box) == 4 and all(is_number(v) for v in box)):
+            continue
+        x0, y0 = max(0, box[0]), max(0, box[1])
+        x1, y1 = min(width, box[0] + box[2]), min(height, box[1] + box[3])
+        if x1 <= x0 or y1 <= y0:
+            continue
+        seen.add(rid)
+        out.append({"id": rid, "box": [x0, y0, x1 - x0, y1 - y0]})
+    return out
+
+
+def load_rounds(inputs, result: dict) -> list:
+    """One dict per fix round of a result that has a rendered.png, oldest first:
+    {"n", "score", "rendered", "diff", "size", "regions"}. Empty when the result has no
+    compare view (not rendered, an unsafe id, or no design image)."""
+    rid = str(result.get("id", ""))
+    if not result.get("rendered") or not SAFE_ID.fullmatch(rid):
+        return []
+    if not inputs.resolve(result.get("reference")).is_file():
+        return []
+    last = result.get("iterations")
+    last = last if isinstance(last, int) and not isinstance(last, bool) and last >= 1 else 1
+    scores = result.get("scores") if isinstance(result.get("scores"), list) else []
+    rounds = []
+    for n in range(1, last + 1):
+        folder = inputs.dir / "verify" / rid / f"iter-{n}"
+        if not (folder / "rendered.png").is_file():
+            continue
+        try:
+            data = json.loads((folder / "score.json").read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            data = {}
+        data = data if isinstance(data, dict) else {}
+        score = scores[n - 1] if n <= len(scores) and is_number(scores[n - 1]) else data.get("score")
+        if n == last and is_number(result.get("score")):
+            score = result["score"]
+        size = data.get("size")
+        diff = folder / "diff.png"
+        rounds.append({"n": n, "score": score if is_number(score) else None,
+                       "rendered": folder / "rendered.png", "diff": diff if diff.is_file() else None,
+                       "size": size, "regions": clean_regions(data.get("regions"), size)})
+    return rounds
+
+
+def round_differences(result: dict, n: int) -> list:
+    """The result's well-formed `differences` entries for round n, as (regions, text, outcome label)."""
+    out = []
+    for d in result.get("differences") if isinstance(result.get("differences"), list) else []:
+        if not isinstance(d, dict) or d.get("round") != n or isinstance(d.get("round"), bool):
+            continue
+        text = d.get("text")
+        if not isinstance(text, str) or not text.strip():
+            continue
+        regions = [r for r in d.get("regions") if isinstance(r, int) and not isinstance(r, bool)] \
+            if isinstance(d.get("regions"), list) else []
+        out.append((regions, text.strip(), OUTCOME_LABELS.get(d.get("outcome"), "left as is")))
+    return out
+
+
+def compare_notes(result: dict, rnd: dict, final: bool):
+    """(marker label by region id, the round's note lines as HTML)."""
+    known = [r["id"] for r in rnd["regions"]]
+    labels, lines, told = {}, [], set()
+    for regions, text, outcome in round_differences(result, rnd["n"]):
+        regions = [r for r in regions if r in known]
+        told.add(text)
+        for r in regions:
+            labels.setdefault(r, f"{text} ({outcome})")
+        nums = "".join(f'<span class="cmp-num">{r}</span>' for r in regions)
+        attr = f' data-regions="{" ".join(str(r) for r in regions)}"' if regions else ""
+        lines.append(f'<li{attr}>{nums}<span class="cmp-outcome">{e(outcome)}</span> {e(text)}</li>')
+    for r in known:
+        if r not in labels:
+            labels[r] = "not explained"
+            lines.append(f'<li data-regions="{r}"><span class="cmp-num">{r}</span>'
+                         '<span class="cmp-outcome">not explained</span></li>')
+    if final:
+        for text in string_list(result.get("remaining")):
+            if text.strip() not in told:
+                lines.append(f'<li><span class="cmp-outcome">left as is</span> {e(text)}</li>')
+    if not lines:
+        lines.append('<li class="cmp-none">No measured differences in this round.</li>')
+    return labels, "".join(lines)
+
+
+def compare_viewer(inputs, result: dict, width: int, early_width: int) -> str:
+    rounds = load_rounds(inputs, result)
+    if not rounds:
+        return ""
+    rid = str(result.get("id", ""))
+    design = compare_image(inputs.resolve(result.get("reference")), width)
+    if design is None:
+        return ""
+    last = rounds[-1]["n"]
+    threshold = inputs.verify.get("threshold") if isinstance(inputs.verify, dict) else None
+    threshold = threshold if is_number(threshold) else 90
+    panels, notes, shown = [], [], []
+    for rnd in rounds:
+        final = rnd["n"] == last
+        w = width if final else early_width
+        built = compare_image(rnd["rendered"], w)
+        if built is None:
+            continue
+        diff = compare_image(rnd["diff"], w) if rnd["diff"] else None
+        labels, note_html = compare_notes(result, rnd, final)
+        markers = []
+        for region in rnd["regions"]:
+            x, y, bw, bh = region["box"]
+            sw, sh = rnd["size"]
+            style = (f"left:{100 * x / sw:.2f}%;top:{100 * y / sh:.2f}%;"
+                     f"width:{100 * bw / sw:.2f}%;height:{100 * bh / sh:.2f}%")
+            label = e(f"Difference {region['id']}: {labels[region['id']]}")
+            markers.append(f'<button type="button" class="cmp-marker" data-region="{region["id"]}" '
+                           f'style="{style}" aria-label="{label}" title="{label}">'
+                           f'<span>{region["id"]}</span></button>')
+        diff_img = (f'<span class="cmp-cap">difference</span><img class="cmp-diff" src="{diff}" '
+                    f'alt="Where round {rnd["n"]} differs from the design">' if diff else "")
+        if final:
+            round_passed = bool(result.get("passed"))
+        else:
+            round_passed = rnd["score"] is not None and rnd["score"] >= threshold
+        round_verdict = "passed" if round_passed else "below threshold"
+        panels.append([rnd["n"], f' data-score="{e(fmt_score(rnd["score"]))}" data-verdict="{round_verdict}">'
+                       f'<span class="cmp-cap">built</span><img class="cmp-built" src="{built}" '
+                       f'alt="Built screen, round {rnd["n"]}">{diff_img}{"".join(markers)}</div>'])
+        notes.append([rnd["n"], f'>{note_html}</ul>'])
+        shown.append(rnd)
+    if not panels:
+        return ""
+    final_n = panels[-1][0]
+    panel_html = "".join(f'<div class="cmp-round-panel" data-round="{n}"{"" if n == final_n else " hidden"}{rest}'
+                         for n, rest in panels)
+    notes_html = "".join(f'<ul class="cmp-notes" data-round="{n}"{"" if n == final_n else " hidden"}{rest}'
+                         for n, rest in notes)
+    count = len(panels)
+    size = shown[-1]["size"]
+    ratio = f' style="--cmp-max:{width}px"'
+    if isinstance(size, list) and len(size) == 2 and all(is_number(v) and v > 0 for v in size):
+        ratio = (f' style="aspect-ratio:{size[0]:g}/{size[1]:g};--cmp-ratio:{size[0] / size[1]:.4f};'
+                 f'--cmp-max:{width}px"')
+    cls = "pass" if result.get("passed") else "fail"
+    verdict = "passed" if result.get("passed") else "below threshold"
+    at = re.search(r"@(\d+)--", rid)
+    width_note = f'<span class="muted">{at.group(1)} px wide</span>' if at else ""
+    modes = "".join(
+        f'<button type="button" data-mode="{mode}" aria-pressed="{"true" if mode == "slide" else "false"}">'
+        f'{label}</button>'
+        for mode, label in (("slide", "Slide"), ("fade", "Fade"), ("blink", "Blink"), ("diff", "Difference")))
+    round_slider = (
+        f'<label class="cmp-field">Fix round <input type="range" class="cmp-round" min="1" max="{count}" '
+        f'value="{count}" step="1"> <output class="cmp-round-out">{count} of {count}</output></label>'
+        if count > 1 else "")
+    has_markers = any(r["regions"] for r in shown)
+    return (
+        f'<article class="cmp" data-state="{e(rid)}" data-rounds="{count}">'
+        f'<header><strong>{e(rid)}</strong>{width_note}'
+        f'<span class="cmp-result"><span class="score {cls} cmp-score">{e(fmt_score(shown[-1]["score"]))}</span> '
+        f'<span class="muted cmp-verdict">{verdict}</span></span></header>'
+        f'<div class="cmp-bar"><div class="cmp-modes" role="group" aria-label="How to compare">{modes}</div>'
+        '<label class="cmp-field cmp-pos-field"><span class="cmp-pos-name">Divider</span> '
+        '<input type="range" class="cmp-pos" min="0" max="100" value="50"></label>'
+        f'{round_slider}'
+        f'<label class="cmp-field"{"" if has_markers else " hidden"}><input type="checkbox" '
+        'class="cmp-markers-toggle" checked> Markers</label>'
+        '<span class="cmp-showing muted" aria-live="polite"></span></div>'
+        f'<div class="cmp-body"><div class="cmp-stage"{ratio}><span class="cmp-cap">design</span>'
+        f'<img class="cmp-design" src="{design}" alt="Design reference">'
+        f'{panel_html}<span class="cmp-divider" aria-hidden="true"></span>'
+        '<span class="cmp-tag cmp-tag-design" aria-hidden="true">Design</span>'
+        '<span class="cmp-tag cmp-tag-built" aria-hidden="true">Built</span></div>'
+        f'{notes_html}</div></article>')
+
+
+def section_compare(inputs, width: int = COMPARE_WIDTH) -> str:
+    """One compare view per rendered state, or "" when there is none. Earlier rounds are
+    embedded smaller when the section would pass COMPARE_BUDGET_BYTES."""
+    if not isinstance(inputs.verify, dict):
+        return ""
+    html = "".join(compare_viewer(inputs, r, width, width) for r in results(inputs))
+    if len(html) > COMPARE_BUDGET_BYTES:
+        early = min(width, COMPARE_EARLY_WIDTH)
+        html = "".join(compare_viewer(inputs, r, width, early) for r in results(inputs))
+    return html
+
+
 def section_fidelity(inputs) -> str:
     if not isinstance(inputs.verify, dict):
         return not_run("verify/summary.json", "verify")
@@ -374,8 +605,12 @@ def section_fidelity(inputs) -> str:
             ref = inputs.resolve(r.get("reference"))
             rtl_png = inputs.dir / "verify" / safe_id / "rtl.png"
             rtl_fig = figure(rtl_png, "RTL") if rtl_png.is_file() else ""
-            images = ('<div class="triptych">' + figure(ref, "design") + figure(it / "rendered.png", "built")
-                      + figure(it / "diff.png", "difference") + rtl_fig + "</div>")
+            if load_rounds(inputs, r) and compare_image(ref, 1) is not None:
+                images = ('<p><a href="#compare">Compare with the design</a></p>'
+                          + (f'<div class="triptych">{rtl_fig}</div>' if rtl_fig else ""))
+            else:
+                images = ('<div class="triptych">' + figure(ref, "design") + figure(it / "rendered.png", "built")
+                          + figure(it / "diff.png", "difference") + rtl_fig + "</div>")
             cls = "pass" if r.get("passed") else "fail"
             score = f'<span class="score {cls}">{e(fmt_score(r.get("score")))}</span>'
             history = " → ".join(fmt_score(s) for s in r.get("scores") or [])
@@ -1037,7 +1272,7 @@ def mermaid_script() -> str:
             "matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'default' }); }</script>")
 
 
-def render(inputs, template: str, allow_cdn: bool = False) -> str:
+def render(inputs, template: str, allow_cdn: bool = False, compare_width: int = COMPARE_WIDTH) -> str:
     title, sub = heading(inputs)
     generated = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
     changes = section_changes(inputs)
@@ -1061,6 +1296,14 @@ def render(inputs, template: str, allow_cdn: bool = False) -> str:
         f"fidelity score.</p>{components}</section>" if components else ""
     )
     components_nav = '<a href="#components">Component library</a>' if components else ""
+    compare = section_compare(inputs, compare_width)
+    compare_section = (
+        '<section id="compare"><h2>Design vs built</h2>'
+        '<p class="lead">The design and what was built, one over the other. Slide, fade or blink '
+        'between them, step through the fix rounds, and read what each numbered area is.</p>'
+        f'<div class="cmps">{compare}</div></section>' if compare else ""
+    )
+    compare_nav = '<a href="#compare">Design vs built</a>' if compare else ""
     values = {
         "title": e(f"Sauces report: {title}"),
         "heading": e(title),
@@ -1071,6 +1314,8 @@ def render(inputs, template: str, allow_cdn: bool = False) -> str:
         "identity_section": identity_section,
         "identity_nav": identity_nav,
         "components_nav": components_nav,
+        "compare_section": compare_section,
+        "compare_nav": compare_nav,
         "summary": section_summary(inputs),
         "fidelity": section_fidelity(inputs),
         "design_system": section_design_system(inputs),
@@ -1100,7 +1345,7 @@ def main(argv=None):
         return 2
     require_deps()
     inputs = Inputs(sauces)
-    html = render(inputs, template_path.read_text(encoding="utf-8"), args.allow_cdn)
+    html = render(inputs, template_path.read_text(encoding="utf-8"), args.allow_cdn, args.compare_width)
     out = Path(args.output) if args.output else sauces / "report.html"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(html, encoding="utf-8")

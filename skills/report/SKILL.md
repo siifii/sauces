@@ -1,6 +1,6 @@
 ---
 name: report
-description: This skill should be used when the user asks to "generate the report", "show the design audit", "summarize what was built", "component graph", "reuse stats", or runs "/sauces:report". Produces a self-contained .sauces/report.html with a component graph, reuse stats, fidelity scores, localization status, the design audit, TODOs, best practices and next steps.
+description: This skill should be used when the user asks to "generate the report", "show the design audit", "summarize what was built", "component graph", "reuse stats", or runs "/sauces:report". Produces a self-contained .sauces/report.html with a design-versus-built compare view, a component graph, reuse stats, fidelity scores, localization status, the design audit, TODOs, best practices and next steps.
 ---
 
 # Report
@@ -27,6 +27,8 @@ python3 -I "${CLAUDE_PLUGIN_ROOT}/scripts/report_render.py" --sauces-dir .sauces
 - Exit 0: the report is at `.sauces/report.html`.
 - Exit 3 (missing Pillow/numpy): show the install command from the error and stop.
 - Any other failure: show the error output verbatim and stop. Do not write a report by hand.
+
+The report opens with **Design vs built**: one compare view per rendered state (slide, fade, blink, difference, a slider over the fix rounds, numbered markers on the areas that differ). Point the user to it first.
 
 Pass `--allow-cdn` only if the user asks for the mermaid-drawn graph; it loads one pinned, SRI-checked script from a CDN and stays off by default.
 

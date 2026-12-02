@@ -26,6 +26,10 @@
       "remaining": [
         "Field values are placeholder content",
         "Surface is the kept seeded theme tint, not #FFFFFF (rec-1 kept)"
+      ],
+      "differences": [
+        {"round": 1, "regions": [1], "text": "Content column started 16 dp too low", "outcome": "fixed"},
+        {"round": 2, "regions": [], "text": "Field values are placeholder content", "outcome": "left"}
       ]
     },
     {

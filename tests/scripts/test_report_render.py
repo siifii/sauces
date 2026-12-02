@@ -358,3 +358,222 @@ def test_lite_run_says_what_was_skipped(tmp_path):
 
 def test_full_run_has_no_lite_note(sample_html):
     assert "Lite run" not in sample_html
+
+
+# ---------- compare view ----------
+
+def viewer(html, state):
+    m = re.search(rf'<article class="cmp" data-state="{re.escape(state)}".*?</article>', html, re.S)
+    assert m, state
+    return m.group(0)
+
+
+def edit_json(path, fn):
+    data = json.loads(path.read_text())
+    data = fn(data) or data
+    path.write_text(json.dumps(data))
+
+
+def sample_copy(tmp_path):
+    dst = tmp_path / "s"
+    shutil.copytree(SAMPLE, dst)
+    return dst
+
+
+def test_compare_section_follows_summary(sample_html):
+    assert sample_html.index('id="summary"') < sample_html.index('id="compare"') < sample_html.index('id="fidelity"')
+    assert 'href="#compare"' in sample_html
+
+
+def test_compare_viewer_per_rendered_state(sample_html):
+    cmp_html = section(sample_html, "compare")
+    summary = json.loads((SAMPLE / "verify" / "summary.json").read_text())
+    rendered = [r for r in summary["results"] if r["rendered"]]
+    assert cmp_html.count('<article class="cmp"') == len(rendered) == 3
+    for r in rendered:
+        art = viewer(sample_html, r["id"])
+        for mode in ("slide", "fade", "blink", "diff"):
+            assert f'data-mode="{mode}"' in art
+        assert 'data-mode="slide" aria-pressed="true"' in art
+        assert art.count('class="cmp-design"') == 1
+        assert 'class="cmp-pos"' in art and 'class="cmp-markers-toggle" checked' in art
+
+
+def test_compare_rounds_and_default_round(sample_html):
+    art = viewer(sample_html, "login--default")       # 2 iterations in the sample
+    assert 'data-rounds="2"' in art and 'class="cmp-round" min="1" max="2" value="2"' in art
+    panels = re.findall(r'<div class="cmp-round-panel" data-round="(\d)"( hidden)? data-score="([\d.]+)"', art)
+    assert panels == [("1", " hidden", "88.4"), ("2", "", "93.1")]
+    # each round carries its own verdict against the threshold (90): round 1 did not pass
+    assert re.findall(r'data-score="[\d.]+" data-verdict="([^"]+)"', art) == ["below threshold", "passed"]
+    notes = re.findall(r'<ul class="cmp-notes" data-round="(\d)"( hidden)?>', art)
+    assert notes == [("1", " hidden"), ("2", "")]
+    assert art.count('class="cmp-built"') == 2 and art.count('class="cmp-diff"') == 2
+
+
+def test_compare_single_round_has_no_round_slider(sample_html):
+    art = viewer(sample_html, "login--error")
+    assert 'data-rounds="1"' in art and 'class="cmp-round"' not in art
+
+
+def test_compare_markers_and_notes(sample_html):
+    art = viewer(sample_html, "login--default")
+    # region 1 of round 1 is box [0, 16, 78, 72] in a 78 x 169 image
+    assert ('class="cmp-marker" data-region="1" style="left:0.00%;top:9.47%;width:100.00%;height:42.60%"'
+            in art)
+    assert '<li data-regions="1"><span class="cmp-num">1</span><span class="cmp-outcome">fixed</span> ' \
+           'Content column started 16 dp too low</li>' in art
+    assert 'aria-label="Difference 1: Content column started 16 dp too low (fixed)"' in art
+
+
+def test_compare_final_round_lists_remaining_once(sample_html):
+    art = viewer(sample_html, "login--default")
+    final = re.search(r'<ul class="cmp-notes" data-round="2">(.*?)</ul>', art, re.S).group(1)
+    assert final.count("Field values are placeholder content") == 1      # an entry and a remaining line
+    assert "Surface is the kept seeded theme tint" in final
+    assert '<span class="cmp-outcome">left as is</span>' in final
+
+
+def test_compare_round_without_differences_says_so(sample_html):
+    art = viewer(sample_html, "login--loading")
+    assert 'class="cmp-marker"' not in art
+
+
+def test_fidelity_keeps_rtl_drops_strip(sample_html):
+    fid = section(sample_html, "fidelity")
+    assert ">difference<" not in fid and ">built<" not in fid
+    assert ">RTL<" in fid and 'href="#compare"' in fid
+
+
+def test_report_has_no_network_references(sample_html):
+    assert not re.search(r'(?:src|href)="(?:https?:)?//', sample_html)
+    assert "<script src" not in sample_html
+
+
+def test_compare_unexplained_region(tmp_path):
+    s = sample_copy(tmp_path)
+    edit_json(s / "verify" / "login--loading" / "iter-1" / "score.json",
+              lambda d: d.update(regions=[{"id": 1, "box": [10, 20, 30, 40], "share": 1.0}]))
+    art = viewer(render(s, tmp_path), "login--loading")
+    assert 'class="cmp-marker" data-region="1"' in art
+    assert '<li data-regions="1"><span class="cmp-num">1</span><span class="cmp-outcome">not explained</span></li>' in art
+    assert 'aria-label="Difference 1: not explained"' in art
+
+
+def test_compare_old_run(tmp_path):
+    s = sample_copy(tmp_path)
+    for path in (s / "verify").glob("*/iter-*/score.json"):
+        edit_json(path, lambda d: d.pop("regions", None) and None)
+
+    def strip(d):
+        for r in d["results"]:
+            r.pop("differences", None)
+    edit_json(s / "verify" / "summary.json", strip)
+    html = render(s, tmp_path)
+    assert section(html, "compare").count('<article class="cmp"') == 3
+    assert 'class="cmp-marker"' not in html
+    assert "Field values are placeholder content" in viewer(html, "login--default")
+
+
+def test_compare_no_verify(tmp_path):
+    s = sample_copy(tmp_path)
+    shutil.rmtree(s / "verify")
+    html = render(s, tmp_path)
+    assert 'id="compare"' not in html and 'href="#compare"' not in html
+
+
+def test_compare_unknown_region_number(tmp_path):
+    s = sample_copy(tmp_path)
+
+    def add(d):
+        d["results"][0]["differences"].append(
+            {"round": 1, "regions": [7], "text": "Stray note", "outcome": "left"})
+    edit_json(s / "verify" / "summary.json", add)
+    art = viewer(render(s, tmp_path), "login--default")
+    assert "Stray note" in art and 'data-region="7"' not in art and 'data-regions="7"' not in art
+
+
+def test_compare_malformed_regions(tmp_path):
+    s = sample_copy(tmp_path)
+    edit_json(s / "verify" / "login--error" / "iter-1" / "score.json", lambda d: d.update(regions="oops"))
+    edit_json(s / "verify" / "login--loading" / "iter-1" / "score.json",
+              lambda d: d.update(regions=[{"id": 1, "box": [-50, 10, 99999, 20]}, {"id": 2}, 5,
+                                          {"id": 3, "box": [500, 500, 10, 10]}, {"id": True, "box": [1, 1, 5, 5]}]))
+    edit_json(s / "verify" / "login--default" / "iter-1" / "score.json", lambda d: d.pop("size") and None)
+    html = render(s, tmp_path)
+    assert 'class="cmp-marker"' not in viewer(html, "login--error")
+    assert 'class="cmp-marker"' not in viewer(html, "login--default")       # no size, so no positions
+    art = viewer(html, "login--loading")
+    assert 'data-region="1" style="left:0.00%;top:5.92%;width:100.00%;height:11.83%"' in art
+    assert art.count('class="cmp-marker"') == 1
+
+
+def test_compare_escapes_text(tmp_path):
+    s = sample_copy(tmp_path)
+
+    def evil(d):
+        d["results"][0]["differences"][0]["text"] = '<script>alert(1)</script> "q" \'s'
+        d["results"][0]["remaining"].append("<img src=x onerror=alert(2)>")
+    edit_json(s / "verify" / "summary.json", evil)
+    html = render(s, tmp_path)
+    assert "<script>alert(1)" not in html and "<img src=x" not in html
+    art = viewer(html, "login--default")
+    assert "&lt;script&gt;alert(1)" in art
+    for label in re.findall(r'aria-label="([^"]*)"', art):
+        assert "<" not in label
+    assert 'aria-label="Difference 1: &lt;script&gt;alert(1)&lt;/script&gt; &quot;q&quot; &#x27;s (fixed)"' in art
+
+
+def test_compare_missing_round_image(tmp_path):
+    s = sample_copy(tmp_path)
+    (s / "verify" / "login--default" / "iter-1" / "rendered.png").unlink()
+    art = viewer(render(s, tmp_path), "login--default")
+    assert 'data-rounds="1"' in art and 'class="cmp-round"' not in art
+    assert 'data-round="2" data-score="93.1"' in art
+
+
+def test_compare_missing_design_keeps_old_strip(tmp_path):
+    s = sample_copy(tmp_path)
+    (s / "references" / "login--error.png").unlink()
+    html = render(s, tmp_path)
+    assert section(html, "compare").count('<article class="cmp"') == 2
+    assert "design missing" in section(html, "fidelity")
+
+
+def _image_widths(html_part):
+    import base64
+    import io
+    from PIL import Image
+    return [Image.open(io.BytesIO(base64.b64decode(uri))).width
+            for uri in re.findall(r'src="data:image/png;base64,([^"]+)"', html_part)]
+
+
+def test_compare_size_budget(tmp_path, monkeypatch):
+    import sys
+    from PIL import Image
+    sys.path.insert(0, str(REPO / "scripts"))
+    import report_render
+
+    s = sample_copy(tmp_path)
+    for png in list(s.glob("references/*.png")) + list((s / "verify").glob("*/iter-*/*.png")):
+        img = Image.open(png).convert("RGB")
+        img.resize((800, round(img.height * 800 / img.width))).save(png)
+    template = report_render.DEFAULT_TEMPLATE.read_text(encoding="utf-8")
+
+    def panels():
+        art = viewer(report_render.render(report_render.Inputs(s), template), "login--default")
+        design = _image_widths(re.search(r'<img class="cmp-design"[^>]*>', art).group(0))
+        one, two = re.findall(r'<div class="cmp-round-panel".*?</div>', art, re.S)
+        return design, _image_widths(one), _image_widths(two)
+
+    assert panels() == ([720], [720, 720], [720, 720])
+    monkeypatch.setattr(report_render, "COMPARE_BUDGET_BYTES", 1)
+    assert panels() == ([720], [360, 360], [720, 720])
+
+
+def test_compare_width_option(tmp_path):
+    out = tmp_path / "r.html"
+    bad = run_script("report_render.py", "--sauces-dir", str(SAMPLE), "-o", str(out), "--compare-width", "100")
+    assert bad.returncode == 2 and not out.exists()
+    ok = run_script("report_render.py", "--sauces-dir", str(SAMPLE), "-o", str(out), "--compare-width", "480")
+    assert ok.returncode == 0, ok.stderr
