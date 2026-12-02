@@ -561,3 +561,20 @@ def test_eval_registers_web_svelte():
     assert "web-svelte" in module.WEB_PLATFORMS
     assert ".svelte-kit" in module.SKIP_DIRS
     assert '("web-react", "web-vue", "web-svelte")' in source
+
+
+def test_eval_supports_web_svelte(tmp_path):
+    results = make_web_result(tmp_path, (95.0, 95.0), platform="web-svelte")
+    app = results / "flutter-bloc" / "src" / "App.svelte"
+    app.parent.mkdir()
+    state = results / "flutter-bloc" / ".sauces" / "state.json"
+    data = json.loads(state.read_text())
+    data["generated_files"].append("src/App.svelte")
+    state.write_text(json.dumps(data))
+    lint_cell = []
+    for text in ("<h1>Welcome back</h1>\n", "<h1>{m.welcome()}</h1>\n"):
+        app.write_text(text)
+        r = run_script("eval.py", "--results", str(results), "--fixtures", "flutter-bloc",
+                       "--builds-cmd", "true")
+        lint_cell.append([c.strip() for c in rows(r.stdout)[0].strip("|").split("|")][4])
+    assert lint_cell == ["✗ 1", "✓"], lint_cell
