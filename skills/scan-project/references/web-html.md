@@ -4,7 +4,7 @@
 - Classify:
   - `web-html` needs at least one `.html` page (outside `node_modules/`, build output such as `dist/`, `_site/`, `build/`), or an Eleventy or Astro config, and no React, Vue, Svelte or Angular app entry.
   - A Vue app is `web-vue` (see `web-vue.md`); a Svelte or SvelteKit app is `web-svelte` (see `web-svelte.md`); a React app is `web-react` (see `web-react.md`); a React Native or Expo app is `react-native`.
-  - A Svelte, SvelteKit, Angular or Solid app is unsupported: report "unsupported web framework (next platform)" with the evidence.
+  - An Angular or Solid app is unsupported: report "unsupported web framework (next platform)" with the evidence.
   - Server-template and CMS projects are unsupported: Django templates (`manage.py`, `templates/` with `{% block %}`), Rails (`Gemfile` with `rails`, `app/views/*.erb`), PHP or Laravel (`*.php`, `composer.json`, Blade), WordPress (`wp-config.php`, `wp-content/themes/`), Hugo/Jekyll themes with Go or Liquid server logic you cannot render. Report each as unsupported with the reason; never profile them as `web-html`.
 - Kind of site, recorded in `architecture` evidence: plain static folder, Vite vanilla (`vite` with no framework plugin), Eleventy (Nunjucks `.njk` or Liquid partials in `_includes/`), or Astro (`.astro` components in `src/components/`).
 - Components. Follow first: Astro components, Eleventy partials and macros, or existing custom elements (`customElements.define("x-name", …)`, light DOM or shadow DOM). Record the custom-element prefix when there is one. List each with its attributes or props. With none, write `components: []`.
