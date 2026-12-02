@@ -3,6 +3,8 @@
 
 Resizes to match, computes pixel diff % and SSIM (numpy implementation),
 writes a heatmap diff.png and score.json, and prints a combined 0-100 score.
+score.json also lists "regions": up to 8 numbered boxes [x, y, w, h] (reference pixels)
+around the areas that differ, largest share of the differing pixels first.
 
 score = round(100 * (0.4 * pixel_similarity + 0.6 * ssim), 1). Exit 0 if the score
 reaches --threshold, 1 if not, 2 on usage error, 3 on missing dependency.
@@ -15,6 +17,11 @@ from pathlib import Path
 TOLERANCE = 16
 WIN = 7
 K1, K2, L = 0.01, 0.03, 255.0
+REGION_CELL_DIVISOR = 40   # coarse grid cell = image width / 40 ...
+REGION_MIN_CELL = 8        # ... but at least 8 px
+REGION_CELL_FILL = 0.10    # a cell counts when this fraction of its pixels differ
+REGION_MIN_SHARE = 0.02    # drop regions holding less than this share of the differing pixels
+REGION_MAX = 8
 
 
 def require_deps() -> None:
@@ -103,6 +110,58 @@ def score(pixel_sim, ssim_value):
     return round(100 * (0.4 * pixel_sim + 0.6 * ssim_value), 1)
 
 
+def diff_mask(ref, rend, tolerance=TOLERANCE):
+    """(H, W) bool array: pixels whose max per-channel absolute difference exceeds tolerance."""
+    import numpy as np
+
+    return np.abs(ref.astype(np.int16) - rend.astype(np.int16)).max(axis=2) > tolerance
+
+
+def find_regions(mask, max_regions=REGION_MAX, min_share=REGION_MIN_SHARE):
+    """Boxes around the areas of a diff mask, as [{"id", "box": [x, y, w, h], "share"}].
+
+    The mask is reduced to a coarse grid; cells with enough differing pixels that touch
+    (8 neighbours) form one region. Ids run from 1 by share of the differing pixels,
+    largest first, ties by y then x. Scattered single pixels (antialiasing) give no region.
+    """
+    import numpy as np
+
+    h, w = mask.shape
+    total = int(mask.sum())
+    if total == 0:
+        return []
+    c = max(REGION_MIN_CELL, w // REGION_CELL_DIVISOR)
+    gh, gw = -(-h // c), -(-w // c)
+    padded = np.zeros((gh * c, gw * c), dtype=np.int64)
+    padded[:h, :w] = mask
+    counts = padded.reshape(gh, c, gw, c).sum(axis=(1, 3))
+    marked = counts >= REGION_CELL_FILL * c * c
+    seen = np.zeros_like(marked)
+    found = []
+    for sy, sx in zip(*np.nonzero(marked)):
+        if seen[sy, sx]:
+            continue
+        seen[sy, sx] = True
+        stack, cells = [(int(sy), int(sx))], []
+        while stack:
+            cy, cx = stack.pop()
+            cells.append((cy, cx))
+            for ny in range(max(0, cy - 1), min(gh, cy + 2)):
+                for nx in range(max(0, cx - 1), min(gw, cx + 2)):
+                    if marked[ny, nx] and not seen[ny, nx]:
+                        seen[ny, nx] = True
+                        stack.append((ny, nx))
+        ys, xs = [cy for cy, _ in cells], [cx for _, cx in cells]
+        x0, y0 = min(xs) * c, min(ys) * c
+        x1, y1 = min(w, (max(xs) + 1) * c), min(h, (max(ys) + 1) * c)
+        share = sum(int(counts[cy, cx]) for cy, cx in cells) / total
+        if share >= min_share:
+            found.append((share, [x0, y0, x1 - x0, y1 - y0]))
+    found.sort(key=lambda f: (-f[0], f[1][1], f[1][0]))
+    return [{"id": i, "box": box, "share": round(share, 4)}
+            for i, (share, box) in enumerate(found[:max_regions], 1)]
+
+
 def heatmap(ref, rend):
     """Reference as 40% grayscale, with differing pixels painted red by intensity."""
     import numpy as np
@@ -110,7 +169,7 @@ def heatmap(ref, rend):
     gray = (_luma(ref) * 0.4)[..., None]
     out = np.repeat(gray, 3, axis=2)
     diff = np.abs(ref.astype(np.int16) - rend.astype(np.int16)).max(axis=2)
-    mask = diff > TOLERANCE
+    mask = diff_mask(ref, rend)
     alpha = np.clip(diff / 255.0, 0.35, 1.0)[..., None]
     red = np.array([255.0, 0.0, 0.0])
     out = np.where(mask[..., None], out * (1 - alpha) + red * alpha, out)
@@ -152,6 +211,7 @@ def main(argv=None):
     (out / "score.json").write_text(json.dumps({
         "version": 1, "score": sc, "pixel_similarity": round(ps, 4), "ssim": round(sv, 4),
         "threshold": args.threshold, "passed": passed, "size": [w, h],
+        "regions": find_regions(diff_mask(ref, rend)),
     }, indent=2) + "\n")
     print(sc)
     return 0 if passed else 1

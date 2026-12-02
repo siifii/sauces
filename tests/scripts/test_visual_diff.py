@@ -76,7 +76,8 @@ def test_writes_outputs_and_exit_code(tmp_path):
     data = json.loads((out / "score.json").read_text())
     assert data["passed"] is False
     assert (out / "diff.png").exists()
-    assert set(data) == {"version", "score", "pixel_similarity", "ssim", "threshold", "passed", "size"}
+    assert set(data) == {"version", "score", "pixel_similarity", "ssim", "threshold", "passed", "size",
+                         "regions"}
 
 
 def test_threshold_lowered_passes(tmp_path):
@@ -110,3 +111,71 @@ def test_large(tmp_path):
     r, _ = _run(tmp_path, pa, pb)
     assert r.returncode in (0, 1), r.stderr
     assert time.time() - t < 5
+
+
+def _mask(h, w, *boxes):
+    m = np.zeros((h, w), dtype=bool)
+    for x, y, bw, bh in boxes:
+        m[y:y + bh, x:x + bw] = True
+    return m
+
+
+def test_regions_empty_for_identical():
+    assert visual_diff.find_regions(_mask(400, 400)) == []
+
+
+def test_regions_one_block_is_one_box():
+    (r,) = visual_diff.find_regions(_mask(400, 400, (100, 200, 120, 40)))
+    x, y, w, h = r["box"]
+    assert r["id"] == 1 and r["share"] == 1.0
+    assert x <= 100 and y <= 200 and x + w >= 220 and y + h >= 240   # covers the block
+    assert w <= 120 + 20 and h <= 40 + 20                            # within one cell of it
+
+
+def test_regions_two_blocks_ordered_by_share():
+    rs = visual_diff.find_regions(_mask(400, 400, (20, 20, 40, 40), (200, 200, 150, 150)))
+    assert [r["id"] for r in rs] == [1, 2]
+    assert rs[0]["box"][0] >= 190 and rs[0]["share"] > rs[1]["share"]
+
+
+def test_regions_ignore_speckle():
+    m = _mask(400, 400)
+    m[::37, ::41] = True                      # isolated single pixels, like antialiasing
+    assert visual_diff.find_regions(m) == []
+
+
+def test_regions_whole_image_is_one_box():
+    (r,) = visual_diff.find_regions(np.ones((400, 400), dtype=bool))
+    assert r["box"] == [0, 0, 400, 400]
+
+
+def test_regions_capped_and_inside_image():
+    boxes = [(x, y, 20, 20) for x in range(10, 400, 60) for y in range(10, 400, 60)]
+    rs = visual_diff.find_regions(_mask(400, 400, *boxes), min_share=0.0)
+    assert len(rs) == visual_diff.REGION_MAX
+    assert [r["id"] for r in rs] == list(range(1, visual_diff.REGION_MAX + 1))
+    for r in rs:
+        x, y, w, h = r["box"]
+        assert 0 <= x and 0 <= y and x + w <= 400 and y + h <= 400 and w > 0 and h > 0
+
+
+def test_regions_tiny_image_does_not_crash():
+    rs = visual_diff.find_regions(np.ones((5, 5), dtype=bool))
+    assert [r["box"] for r in rs] == [[0, 0, 5, 5]]
+
+
+def test_score_json_has_regions(tmp_path):
+    ref = _gradient(200, 200)
+    rend = ref.copy()
+    rend[50:90, 60:140] = 0
+    r, out = _run(tmp_path, _save(rend, tmp_path / "a.png"), _save(ref, tmp_path / "b.png"))
+    data = json.loads((out / "score.json").read_text())
+    assert data["version"] == 1 and len(data["regions"]) == 1
+    x, y, w, h = data["regions"][0]["box"]
+    assert x <= 60 and y <= 50 and x + w >= 140 and y + h >= 90
+
+
+def test_score_json_regions_empty_when_identical(tmp_path):
+    p = _save(_gradient(60, 80), tmp_path / "a.png")
+    r, out = _run(tmp_path, p, p)
+    assert json.loads((out / "score.json").read_text())["regions"] == []
