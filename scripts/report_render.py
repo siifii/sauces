@@ -484,7 +484,7 @@ def compare_notes(result: dict, rnd: dict, final: bool):
     if final:
         for text in string_list(result.get("remaining")):
             if text.strip() not in told:
-                lines.append(f'<li><span class="cmp-outcome">left as is</span> {e(text)}</li>')
+                lines.append(f'<li class="cmp-also"><span class="cmp-outcome">also noted</span> {e(text)}</li>')
     if not lines:
         lines.append('<li class="cmp-none">No measured differences in this round.</li>')
     return labels, "".join(lines)

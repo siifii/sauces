@@ -430,8 +430,9 @@ def test_compare_final_round_lists_remaining_once(sample_html):
     art = viewer(sample_html, "login--default")
     final = re.search(r'<ul class="cmp-notes" data-round="2">(.*?)</ul>', art, re.S).group(1)
     assert final.count("Field values are placeholder content") == 1      # an entry and a remaining line
-    assert "Surface is the kept seeded theme tint" in final
-    assert '<span class="cmp-outcome">left as is</span>' in final
+    # an entry reads "left as is"; a remaining sentence with no entry is only "also noted"
+    assert '<li><span class="cmp-outcome">left as is</span> Field values are placeholder content</li>' in final
+    assert '<li class="cmp-also"><span class="cmp-outcome">also noted</span> Surface is the kept seeded theme tint' in final
 
 
 def test_compare_round_without_differences_says_so(sample_html):

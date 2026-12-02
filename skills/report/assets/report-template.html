@@ -103,7 +103,9 @@
   .cmp-round-panel[hidden], .cmp-notes[hidden], .cmp-field[hidden] { display: none; }
   .cmp-marker, .cmp-divider, .cmp-tag { display: none; }
   .cmp-notes { list-style: none; margin: 0; padding: 0; font-size: 14px; flex: 1 1 260px; min-width: 0; }
-  .cmp-notes li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; padding: 8px 10px; border-radius: 8px; }
+  .cmp-notes li { padding: 8px 10px; border-radius: 8px; }
+  .cmp-notes .cmp-num, .cmp-notes .cmp-outcome { margin-inline-end: 6px; vertical-align: 1px; }
+  .cmp-notes .cmp-also { color: var(--muted); font-size: 13px; }
   .cmp-notes li.on { background: var(--accent-soft); }
   .cmp-notes .cmp-none { color: var(--muted); }
   .cmp-num, .cmp-marker span {
@@ -153,7 +155,9 @@
     display: block; position: absolute; padding: 0; background: transparent; cursor: pointer;
     border: 2px solid #c2185b; border-radius: 6px; box-shadow: 0 0 0 1px rgba(255, 255, 255, .85);
   }
-  .js .cmp-marker span { position: absolute; top: -2px; left: -2px; border-radius: 6px 0 6px 0; }
+  /* The number sits outside the box so it never hides what it marks; .cmp-in keeps it inside at the picture's left edge. */
+  .js .cmp-marker span { position: absolute; top: -2px; right: 100%; margin-right: 3px; }
+  .js .cmp-marker.cmp-in span { right: auto; left: -2px; margin-right: 0; border-radius: 6px 0 6px 0; }
   .js .cmp-marker:hover, .js .cmp-marker.on { background: rgba(194, 24, 91, .16); }
   .js .cmp-nomarks .cmp-marker { display: none; }
   @media print { .cmp-bar { display: none !important; } .cmp { break-inside: avoid; } }
@@ -275,6 +279,15 @@
       }
     }
     if (design.complete) { fitStage(); } else { design.addEventListener("load", fitStage); }
+
+    function placeNumbers() {
+      var width = stage.clientWidth;
+      each(view.querySelectorAll(".cmp-marker"), function (m) {
+        m.classList.toggle("cmp-in", (parseFloat(m.style.left) || 0) / 100 * width < 26);
+      });
+    }
+    placeNumbers();
+    window.addEventListener("resize", placeNumbers);
 
     function draw() {
       view.setAttribute("data-mode", mode);

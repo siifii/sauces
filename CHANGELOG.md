@@ -10,8 +10,12 @@ All notable changes to Sauces. Versions follow [Semantic Versioning](https://sem
 - Rendered-DOM accessibility checks (`missing_names`, `low_contrast`, `focus_not_visible`) in Playwright web verification (`skills/verify/references/web-capture.md`).
 - CSF3 Storybook story guidance (`*.stories.tsx` / `*.stories.ts`) in `web-react` and `web-vue` build references when Storybook is already present.
 - Contributor check script (`scripts/dev/check.sh`) and GitHub issue templates (`.github/ISSUE_TEMPLATE/`).
+- **Design vs built compare view.** The report opens (under the summary) with one viewer per rendered state: slide a divider between the design and the build, fade one over the other, blink between them, or see the difference heatmap. A slider steps through the fix rounds with each round's score, and numbered markers sit on the areas that differ, each with a sentence saying what it is and whether it was fixed or left. It works without JavaScript (stacked images) and makes no network request. `report_render.py --compare-width` sets the image width (default 720).
+- `visual_diff.py` writes `regions` to `score.json`: up to 8 numbered boxes around the areas that differ, measured from the pixels.
+- `verify` saves `differences` per state in `summary.json` (round, regions, one plain sentence, `fixed` / `left` / `rejected`), and the fidelity-checker names the measured regions instead of estimating positions. After the fix loop one explain-only pass covers the final round; `--lite` skips it.
 
 ### Changed
+- The report's Fidelity section links to the compare view instead of repeating the design, built and difference images.
 - Plugin directory: CI publishes a plugin-only build to the `directory` branch (`scripts/dev/build_directory.py`). The icon moved to `.claude-plugin/icon.png`.
 - Marketplace and plugin descriptions list every platform and the design session; author shown as "Kareem Alsaifi".
 - `/sauces:design` looks for design files already in the project (Figma files and links, PDFs, SVGs, screen screenshots) before interviewing, and offers to build from them instead.

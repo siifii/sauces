@@ -31,7 +31,7 @@ Give it a design. Get mobile or web UI that fits your app.
 
 <p align="center"><img src="assets/demo.gif" alt="Sauces: design in, built screen, scored against the design, every width and right-to-left, then a report" width="720" /></p>
 
-<p align="center"><sub>A real run on the Next.js sample app. See the full <a href="https://siifii.github.io/sauces/demo/report.html">sample report</a>.</sub></p>
+<p align="center"><sub>A real run on the Next.js sample app. See a full <a href="https://siifii.github.io/sauces/demo/report.html">sample report</a> from a run on the Vite React sample, with the design-versus-built compare view.</sub></p>
 
 Sauces is a plugin for [Claude Code](https://code.claude.com). You give it a design (a Figma link, screenshots, a PDF or some SVG icons) and it builds that screen inside your mobile app or website.
 
@@ -83,7 +83,7 @@ ingest → scan → plan → (you approve) → build → verify → report
 3. **Plan** decides, for each piece of the design, whether to reuse an existing component, extend one, make a new one, or turn it into a token (a color, a spacing value, a font).
 4. **Build** writes the code the way your project already does things.
 5. **Verify** renders each state with your project's own test tools and scores it 0 to 100 against the design. Below the threshold, it fixes and tries again, up to 3 times.
-6. **Report** writes `.sauces/report.html`, a single file you can open or share.
+6. **Report** writes `.sauces/report.html`, a single file you can open or share. It opens with the design and the build one over the other: slide, fade or blink between them, and step through the fix rounds.
 
 It also picks a mode based on your folder:
 
@@ -100,6 +100,7 @@ Most design-to-code tools expect a tidy Figma file and a brand new app. Most tea
 - It never quietly overwrites your components. It reuses them, adds optional parameters, or asks you first.
 - Every piece of text goes into your translation files, in every language you have. Existing keys get reused, and right-to-left layouts are rendered and checked too. Icons become real project assets.
 - It audits the design for things like low contrast, tap targets that are too small and colors that are almost the same, and says which guideline each finding comes from. You decide which ones to fix.
+- You judge the match with your own eyes. The report puts each built screen over its design, with numbered markers on the areas that still differ and a sentence for each one: fixed, or left and why.
 - Anything it can't read gets reported. It never skips a file without telling you.
 
 ## Commands
