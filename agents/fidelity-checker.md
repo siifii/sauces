@@ -50,17 +50,17 @@ From the verify skill, per failing state: `rendered.png`, the reference PNG, `di
 
 - Never propose hard-coded colors or strings, changing a kept theme role, changing the threshold or the reference, rewriting a user component (extend it additively), or adding a package.
 - A fix must be specific enough to apply without re-investigating: file, widget or line, old value, new value, and the token it comes from.
-- Never invent, move or resize a region. Cite a region only when you looked at that area. A difference too small to be boxed is `(no region)`.
+- Never invent, move or resize a region. Cite a region only when you looked at that area. A difference too small to be boxed gets `none` for that state.
 - Don't claim a cause you didn't check. If you can't tell why a region differs, say so and propose the measurement that would tell.
 
 ## Output
 
-Return a short list, one entry per difference. After the tag, name the regions the entry explains, per state id, since region numbers differ from state to state: `(login--default: 1, 3; login--error: 2)`, or `(no region)`.
+Return a short list, one entry per difference. After the tag, list every state the entry applies to with the regions it explains there, since region numbers differ from state to state: `(login--default: 1, 3; login--error: none)`. Write `none` for a state where the difference is too small to be boxed.
 
 ```
 1. [fix] (login--default: 1; login--error: 1; login--loading: 2) content column: starts 16 dp lower than the reference (title top at y=224 rendered vs y=192 reference, at 2x). login_view.dart:31: `EdgeInsetsDirectional.fromSTEB(24, 112, 24, 24)` → top 96 (manifest layout: column starts 96 from the top).
 2. [leave] (login--default: 2, 3; login--error: 3) field values: placeholder content.
-3. [leave] (no region) text edges: antialiasing.
+3. [leave] (login--default: none; login--error: none; login--loading: none) text edges: antialiasing.
 ```
 
 End with one line: the fixes you expect to raise the score most.

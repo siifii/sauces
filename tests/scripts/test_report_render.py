@@ -572,6 +572,92 @@ def test_compare_size_budget(tmp_path, monkeypatch):
     assert panels() == ([720], [360, 360], [720, 720])
 
 
+def test_compare_survives_malformed_differences_and_numbers(tmp_path):
+    s = sample_copy(tmp_path)
+
+    def bad(d):
+        first = d["results"][0]
+        first["differences"] = [
+            {"round": 1, "regions": [1], "text": "List outcome", "outcome": []},
+            {"round": 1, "regions": [1], "text": "Dict outcome", "outcome": {}},
+            {"round": True, "regions": [1], "text": "Bool round", "outcome": "fixed"},
+            "not an entry", None,
+        ]
+        d["results"][1]["iterations"] = 3000000
+        d["results"][2]["differences"] = "nope"
+    edit_json(s / "verify" / "summary.json", bad)
+    # json writes NaN / Infinity and reads them back as floats
+    edit_json(s / "verify" / "login--default" / "iter-1" / "score.json",
+              lambda d: d.update(regions=[{"id": 1, "box": [float("nan"), 0, 10, 10]},
+                                          {"id": 2, "box": [0, 0, float("inf"), 10]}]))
+    edit_json(s / "verify" / "login--loading" / "iter-1" / "score.json",
+              lambda d: d.update(size=[float("inf"), 169]))
+    html = render(s, tmp_path)
+    art = viewer(html, "login--default")
+    assert "List outcome" in art and "Dict outcome" in art and "Bool round" not in art
+    assert 'data-region="1"' not in art          # a NaN box is not a marker
+    assert "inf" not in viewer(html, "login--loading").split("<img")[0]
+    assert 'data-rounds="1"' in viewer(html, "login--error")
+
+
+def test_compare_says_when_areas_were_not_measured(tmp_path):
+    s = sample_copy(tmp_path)
+    for path in (s / "verify").glob("*/iter-*/score.json"):
+        edit_json(path, lambda d: d.pop("regions", None) and None)
+
+    def strip(d):
+        for r in d["results"]:
+            r.pop("differences", None)
+    edit_json(s / "verify" / "summary.json", strip)
+    art = viewer(render(s, tmp_path), "login--default")
+    round1 = re.search(r'<ul class="cmp-notes" data-round="1" hidden>(.*?)</ul>', art, re.S).group(1)
+    assert "were not measured" in round1 and "No area" not in round1
+
+
+def test_compare_says_when_nothing_was_large_enough(tmp_path):
+    s = sample_copy(tmp_path)
+
+    def strip(d):
+        d["results"][1]["remaining"] = []
+    edit_json(s / "verify" / "summary.json", strip)
+    art = viewer(render(s, tmp_path), "login--error")         # measured: "regions": []
+    assert "No area large enough to mark" in art and "were not measured" not in art
+
+
+def test_compare_images_are_encoded_once(tmp_path, monkeypatch):
+    import sys
+    sys.path.insert(0, str(REPO / "scripts"))
+    import report_render
+
+    s = sample_copy(tmp_path)
+    template = report_render.DEFAULT_TEMPLATE.read_text(encoding="utf-8")
+    monkeypatch.setattr(report_render, "COMPARE_BUDGET_BYTES", 1)      # forces the second, smaller pass
+    report_render.encode_image.cache_clear()
+    report_render.render(report_render.Inputs(s), template)
+    first = report_render.encode_image.cache_info()
+    pngs = len(list(s.glob("references/*.png"))) + len(list((s / "verify").glob("*/*.png"))) \
+        + len(list((s / "verify").glob("*/iter-*/*.png")))
+    assert first.misses <= 2 * pngs               # each file at most at two widths, never per pass
+    assert first.hits > 0
+    report_render.render(report_render.Inputs(s), template)
+    assert report_render.encode_image.cache_info().misses == first.misses
+
+
+def test_compare_warns_when_still_over_budget(tmp_path, monkeypatch, capsys):
+    import sys
+    sys.path.insert(0, str(REPO / "scripts"))
+    import report_render
+
+    out = tmp_path / "r.html"
+    monkeypatch.setattr(report_render, "COMPARE_BUDGET_BYTES", 1)
+    assert report_render.main(["--sauces-dir", str(SAMPLE), "-o", str(out)]) == 0
+    err = capsys.readouterr().err
+    assert "compare view" in err and "--compare-width" in err
+    monkeypatch.setattr(report_render, "COMPARE_BUDGET_BYTES", 5_000_000)
+    assert report_render.main(["--sauces-dir", str(SAMPLE), "-o", str(out)]) == 0
+    assert capsys.readouterr().err == ""
+
+
 def test_compare_width_option(tmp_path):
     out = tmp_path / "r.html"
     bad = run_script("report_render.py", "--sauces-dir", str(SAMPLE), "-o", str(out), "--compare-width", "100")

@@ -123,6 +123,7 @@ def find_regions(mask, max_regions=REGION_MAX, min_share=REGION_MIN_SHARE):
     The mask is reduced to a coarse grid; cells with enough differing pixels that touch
     (8 neighbours) form one region. Ids run from 1 by share of the differing pixels,
     largest first, ties by y then x. Scattered single pixels (antialiasing) give no region.
+    Regions under min_share are dropped unless that would drop them all.
     """
     import numpy as np
 
@@ -155,8 +156,10 @@ def find_regions(mask, max_regions=REGION_MAX, min_share=REGION_MIN_SHARE):
         x0, y0 = min(xs) * c, min(ys) * c
         x1, y1 = min(w, (max(xs) + 1) * c), min(h, (max(ys) + 1) * c)
         share = sum(int(counts[cy, cx]) for cy, cx in cells) / total
-        if share >= min_share:
-            found.append((share, [x0, y0, x1 - x0, y1 - y0]))
+        found.append((share, [x0, y0, x1 - x0, y1 - y0]))
+    # Small areas are noise beside big ones, but when every area is small (a long list whose
+    # rows all differ) they are the finding: keep the largest instead of reporting none.
+    found = [f for f in found if f[0] >= min_share] or found
     found.sort(key=lambda f: (-f[0], f[1][1], f[1][0]))
     return [{"id": i, "box": box, "share": round(share, 4)}
             for i, (share, box) in enumerate(found[:max_regions], 1)]

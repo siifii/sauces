@@ -20,8 +20,10 @@ Exit codes: 0 written, 2 usage error (missing .sauces dir or template),
 """
 import argparse
 import base64
+import functools
 import io
 import json
+import math
 import re
 import sys
 from datetime import datetime, timezone
@@ -34,6 +36,7 @@ COMPARE_WIDTH = 720            # widest embedded compare image
 COMPARE_EARLY_WIDTH = 360      # earlier rounds, when the compare section is over budget
 COMPARE_BUDGET_BYTES = 5_000_000
 COMPARE_WIDTH_RANGE = (240, 1440)
+MAX_ROUNDS = 10                # verify stops at 3; never walk further than this on bad data
 SAFE_ID = re.compile(r"[A-Za-z0-9_-]+(?:@[0-9]+--[A-Za-z0-9_-]+)?")
 OUTCOME_LABELS = {"fixed": "fixed", "left": "left as is", "rejected": "not applied"}
 LEVELS = ("token", "atom", "molecule", "organism", "screen")
@@ -218,7 +221,17 @@ def chip(hex_color) -> str:
 
 
 def compare_image(path: Path, width: int):
-    """A PNG data URI of the image scaled down to `width` (never up), or None if it can't be read."""
+    """A PNG data URI of the image scaled down to `width` (never up), or None if it can't be read.
+    Encoded once per file and width, however many sections or passes ask for it."""
+    try:
+        stat = Path(path).stat()
+    except OSError:
+        return None
+    return encode_image(str(path), width, stat.st_mtime_ns, stat.st_size)
+
+
+@functools.lru_cache(maxsize=None)
+def encode_image(path: str, width: int, mtime_ns: int, size: int):
     from PIL import Image
 
     try:
@@ -389,7 +402,13 @@ def section_summary(inputs) -> str:
 
 
 def is_number(value) -> bool:
-    return isinstance(value, (int, float)) and not isinstance(value, bool)
+    """A finite int or float (JSON lets NaN and Infinity through; a marker can't be placed with them)."""
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return False
+    try:
+        return math.isfinite(value)
+    except OverflowError:
+        return False
 
 
 def clean_regions(raw, size) -> list:
@@ -427,6 +446,7 @@ def load_rounds(inputs, result: dict) -> list:
         return []
     last = result.get("iterations")
     last = last if isinstance(last, int) and not isinstance(last, bool) and last >= 1 else 1
+    last = min(last, MAX_ROUNDS)
     scores = result.get("scores") if isinstance(result.get("scores"), list) else []
     rounds = []
     for n in range(1, last + 1):
@@ -445,7 +465,8 @@ def load_rounds(inputs, result: dict) -> list:
         diff = folder / "diff.png"
         rounds.append({"n": n, "score": score if is_number(score) else None,
                        "rendered": folder / "rendered.png", "diff": diff if diff.is_file() else None,
-                       "size": size, "regions": clean_regions(data.get("regions"), size)})
+                       "size": size, "regions": clean_regions(data.get("regions"), size),
+                       "measured": isinstance(data.get("regions"), list)})
     return rounds
 
 
@@ -460,7 +481,9 @@ def round_differences(result: dict, n: int) -> list:
             continue
         regions = [r for r in d.get("regions") if isinstance(r, int) and not isinstance(r, bool)] \
             if isinstance(d.get("regions"), list) else []
-        out.append((regions, text.strip(), OUTCOME_LABELS.get(d.get("outcome"), "left as is")))
+        outcome = d.get("outcome")
+        label = OUTCOME_LABELS.get(outcome, "left as is") if isinstance(outcome, str) else "left as is"
+        out.append((regions, text.strip(), label))
     return out
 
 
@@ -486,7 +509,8 @@ def compare_notes(result: dict, rnd: dict, final: bool):
             if text.strip() not in told:
                 lines.append(f'<li class="cmp-also"><span class="cmp-outcome">also noted</span> {e(text)}</li>')
     if not lines:
-        lines.append('<li class="cmp-none">No measured differences in this round.</li>')
+        lines.append('<li class="cmp-none">No area large enough to mark in this round.</li>' if rnd["measured"]
+                     else '<li class="cmp-none">The differing areas were not measured in this run.</li>')
     return labels, "".join(lines)
 
 
@@ -578,19 +602,32 @@ def compare_viewer(inputs, result: dict, width: int, early_width: int) -> str:
         f'{notes_html}</div></article>')
 
 
-def section_compare(inputs, width: int = COMPARE_WIDTH) -> str:
-    """One compare view per rendered state, or "" when there is none. Earlier rounds are
-    embedded smaller when the section would pass COMPARE_BUDGET_BYTES."""
+def compare_viewers(inputs, width: int = COMPARE_WIDTH):
+    """(HTML of one compare view per rendered state, the ids that got one). Earlier rounds are
+    embedded smaller when the section would pass COMPARE_BUDGET_BYTES; if it still does, say so."""
     if not isinstance(inputs.verify, dict):
-        return ""
-    html = "".join(compare_viewer(inputs, r, width, width) for r in results(inputs))
-    if len(html) > COMPARE_BUDGET_BYTES:
+        return "", set()
+    views = [(str(r.get("id", "")), compare_viewer(inputs, r, width, width)) for r in results(inputs)]
+    if sum(len(v) for _, v in views) > COMPARE_BUDGET_BYTES:
         early = min(width, COMPARE_EARLY_WIDTH)
-        html = "".join(compare_viewer(inputs, r, width, early) for r in results(inputs))
-    return html
+        views = [(str(r.get("id", "")), compare_viewer(inputs, r, width, early)) for r in results(inputs)]
+        total = sum(len(v) for _, v in views)
+        if total > COMPARE_BUDGET_BYTES:
+            print(f"report_render.py: the compare view is {total / 1e6:.1f} MB, over the "
+                  f"{COMPARE_BUDGET_BYTES / 1e6:.0f} MB budget, even with earlier rounds embedded smaller. "
+                  "Pass a smaller --compare-width for a lighter report.", file=sys.stderr)
+    return "".join(v for _, v in views), {rid for rid, v in views if v}
 
 
-def section_fidelity(inputs) -> str:
+def section_compare(inputs, width: int = COMPARE_WIDTH) -> str:
+    """One compare view per rendered state, or "" when there is none."""
+    return compare_viewers(inputs, width)[0]
+
+
+def section_fidelity(inputs, covered=None) -> str:
+    """`covered`: ids of the states that have a compare view (default: work it out here)."""
+    if covered is None:
+        covered = compare_viewers(inputs)[1]
     if not isinstance(inputs.verify, dict):
         return not_run("verify/summary.json", "verify")
     threshold = inputs.verify.get("threshold", 90)
@@ -605,7 +642,7 @@ def section_fidelity(inputs) -> str:
             ref = inputs.resolve(r.get("reference"))
             rtl_png = inputs.dir / "verify" / safe_id / "rtl.png"
             rtl_fig = figure(rtl_png, "RTL") if rtl_png.is_file() else ""
-            if load_rounds(inputs, r) and compare_image(ref, 1) is not None:
+            if rid in covered:
                 images = ('<p><a href="#compare">Compare with the design</a></p>'
                           + (f'<div class="triptych">{rtl_fig}</div>' if rtl_fig else ""))
             else:
@@ -1296,7 +1333,7 @@ def render(inputs, template: str, allow_cdn: bool = False, compare_width: int = 
         f"fidelity score.</p>{components}</section>" if components else ""
     )
     components_nav = '<a href="#components">Component library</a>' if components else ""
-    compare = section_compare(inputs, compare_width)
+    compare, covered = compare_viewers(inputs, compare_width)
     compare_section = (
         '<section id="compare"><h2>Design vs built</h2>'
         '<p class="lead">The design and what was built, one over the other. Slide, fade or blink '
@@ -1317,7 +1354,7 @@ def render(inputs, template: str, allow_cdn: bool = False, compare_width: int = 
         "compare_section": compare_section,
         "compare_nav": compare_nav,
         "summary": section_summary(inputs),
-        "fidelity": section_fidelity(inputs),
+        "fidelity": section_fidelity(inputs, covered),
         "design_system": section_design_system(inputs),
         "graph": section_graph(inputs, allow_cdn),
         "localization": section_localization(inputs),

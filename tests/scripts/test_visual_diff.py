@@ -159,6 +159,14 @@ def test_regions_capped_and_inside_image():
         assert 0 <= x and 0 <= y and x + w <= 400 and y + h <= 400 and w > 0 and h > 0
 
 
+def test_regions_many_small_areas_keep_the_largest():
+    # 60 equal rows that differ, as in a long list: each holds under 2% of the differing pixels
+    m = _mask(3000, 390, *[(40, 20 + 48 * i, 200, 16) for i in range(60)])
+    rs = visual_diff.find_regions(m)
+    assert len(rs) == visual_diff.REGION_MAX
+    assert all(r["box"][2] >= 200 for r in rs)
+
+
 def test_regions_tiny_image_does_not_crash():
     rs = visual_diff.find_regions(np.ones((5, 5), dtype=bool))
     assert [r["box"] for r in rs] == [[0, 0, 5, 5]]

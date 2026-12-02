@@ -274,6 +274,11 @@ def test_verify_skill_word_budget():
 
 def test_fidelity_checker_names_regions():
     text = CHECKER.read_text()
-    for needle in ("regions", "(no region)", "## Explain-only",
-                   "Never invent, move or resize a region.", "(login--default: 1, 3; login--error: 2)"):
+    for needle in ("regions", "## Explain-only", "Never invent, move or resize a region.",
+                   "(login--default: 1, 3; login--error: none)"):
         assert needle in text, needle
+    # every line names its states, so verify knows where to record it; no stateless form
+    assert "(no region)" not in text
+    ref = DIFFERENCES_REF.read_text()
+    assert "(no region)" not in ref and "none" in ref
+    assert "passed or not" in ref          # the explain-only pass covers passing states too
