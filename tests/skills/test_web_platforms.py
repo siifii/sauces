@@ -182,6 +182,58 @@ def test_vue_fixture_other_sources_lint_clean(name):
     assert json.loads(r.stdout)["findings"] == [], r.stdout
 
 
+SVELTE_FIXTURES = {
+    "web-svelte-vite": ["package.json", "package-lock.json", "index.html", "vite.config.ts",
+                        "svelte.config.js", "tsconfig.json", "src/main.ts", "src/App.svelte",
+                        "src/i18n/index.svelte.ts", "src/i18n/locales/en.json",
+                        "src/i18n/locales/ar.json", "src/theme/tokens.css",
+                        "src/components/Button/Button.svelte",
+                        "src/components/Button/Button.test.ts",
+                        "src/components/TextField/TextField.svelte",
+                        "src/components/Card/Card.svelte", "src/screens/HomeView.svelte",
+                        "README.md"],
+}
+
+
+@pytest.mark.parametrize("name", SVELTE_FIXTURES)
+def test_svelte_fixture_layout(name):
+    root = REPO / "examples/targets" / name
+    for f in SVELTE_FIXTURES[name]:
+        assert (root / f).is_file(), f
+    for build_dir in ("node_modules", ".svelte-kit", "dist"):
+        assert not (root / build_dir).exists(), build_dir
+    pkg = json.loads((root / "package.json").read_text())
+    assert "build" in pkg["scripts"] and "typecheck" in pkg["scripts"]
+    assert "svelte" in pkg["devDependencies"] or "svelte" in pkg["dependencies"]
+
+
+def test_svelte_fixture_rtl_setup():
+    root = REPO / "examples/targets/web-svelte-vite/src/i18n"
+    text = (root / "index.svelte.ts").read_text()
+    for needle in ("RTL_LOCALES", ".dir =", ".lang =", "$state"):
+        assert needle in text, needle
+    en = json.loads((root / "locales/en.json").read_text())
+    ar = json.loads((root / "locales/ar.json").read_text())
+    assert en["home"].keys() == ar["home"].keys()
+
+
+def test_svelte_fixture_gaps_are_lint_findings():
+    card = REPO / "examples/targets/web-svelte-vite/src/components/Card/Card.svelte"
+    assert sorted(lint_platform("web-svelte", card)) == [
+        ("Card.svelte", "hardcoded-color"), ("Card.svelte", "physical-direction")]
+
+
+@pytest.mark.parametrize("name", SVELTE_FIXTURES)
+def test_svelte_fixture_other_sources_lint_clean(name):
+    root = REPO / "examples/targets" / name
+    files = [root / f for f in SVELTE_FIXTURES[name]
+             if f.endswith((".svelte", ".ts", ".css"))
+             and not f.endswith(("Card.svelte", "tokens.css", ".test.ts"))]
+    assert files
+    r = run_script("lint_generated.py", "--platform", "web-svelte", *map(str, files))
+    assert json.loads(r.stdout)["findings"] == [], r.stdout
+
+
 WEB_HTML = REPO / "examples/targets/web-html"
 
 

@@ -1,0 +1,10 @@
+{
+  "home": {
+    "title": "Your account",
+    "greeting": "Hello, {name}",
+    "searchLabel": "Search orders",
+    "ordersTitle": "Recent orders",
+    "ordersBody": "You have no open orders. | You have {count} open order. | You have {count} open orders.",
+    "viewOrders": "View orders"
+  }
+}

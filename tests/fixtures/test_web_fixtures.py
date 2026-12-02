@@ -15,7 +15,7 @@ pytestmark = [
     pytest.mark.skipif(shutil.which("npx") is None, reason="npx not installed"),
 ]
 
-SKIP_DIRS = ("node_modules", ".next", "dist", ".nuxt", ".output")
+SKIP_DIRS = ("node_modules", ".next", "dist", ".nuxt", ".output", ".svelte-kit")
 
 
 def copy_web(name: str, tmp_path: Path) -> Path:
@@ -54,6 +54,15 @@ def test_vue_fixture_builds(name, tmp_path):
     run(app, "npm", "run", "build")
     if name == "web-vue-vite":
         run(app, "npm", "test")
+
+
+@pytest.mark.parametrize("name", ["web-svelte-vite"])
+def test_svelte_fixture_builds(name, tmp_path):
+    app = copy_web(name, tmp_path)
+    run(app, "npm", "ci", "--no-audit", "--no-fund")
+    run(app, "npm", "run", "typecheck")
+    run(app, "npm", "run", "build")
+    run(app, "npm", "test")
 
 
 PLAYWRIGHT = "playwright@1.61.1"
