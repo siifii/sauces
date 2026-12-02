@@ -27,6 +27,21 @@
           "pseudo_issues": {"type": "array", "items": {"type": "string"}, "description": "Optional pseudo-locale pass (references/pseudo-locale.md): hard-coded or clipped text, overflow. Not scored."},
           "deviations": {"type": "array", "items": {"type": "string"}, "description": "suggestion_ids from .sauces/deviations.json for this screen state."},
           "remaining": {"type": "array", "items": {"type": "string"}, "description": "Differences left as they are, each with its reason."},
+          "differences": {
+            "type": "array",
+            "description": "What differed in a round, which measured regions of that round's score.json it explains, and what happened to it.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "round": {"type": "integer", "minimum": 1, "maximum": 3},
+                "regions": {"type": "array", "items": {"type": "integer", "minimum": 1, "maximum": 8}},
+                "text": {"type": "string", "minLength": 1},
+                "outcome": {"type": "string", "enum": ["fixed", "left", "rejected"]}
+              },
+              "required": ["round", "regions", "text", "outcome"],
+              "additionalProperties": false
+            }
+          },
           "nondeterministic": {"type": "boolean", "description": "True when two renders of the same code scored more than 0.5 apart (R4)."}
         },
         "required": ["id", "screen", "state", "reference", "rendered", "score", "passed", "iterations", "scores", "rtl_issues", "deviations", "remaining"],

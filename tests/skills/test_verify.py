@@ -199,3 +199,81 @@ void main() {
     assert (output / "broken--rtl.png").is_file(), log
     assert (output / "clean--rtl.errors.txt").read_text() == ""
     assert "overflowed" in (output / "broken--rtl.errors.txt").read_text().lower()
+
+
+# Named differences (compare view): static checks, default suite.
+
+DIFFERENCES_REF = REPO / "skills" / "verify" / "references" / "differences.md"
+CHECKER = REPO / "agents" / "fidelity-checker.md"
+
+
+def _summary_with(tmp_path, differences=None):
+    result = {"id": "login--default", "screen": "login", "state": "default",
+              "reference": ".sauces/references/login--default.png", "rendered": True,
+              "score": 93.4, "passed": True, "iterations": 2, "scores": [86.1, 93.4],
+              "nondeterministic": False, "rtl_issues": [], "deviations": [],
+              "remaining": ["Field values are placeholder content"]}
+    if differences is not None:
+        result["differences"] = differences
+    path = tmp_path / "summary.json"
+    path.write_text(json.dumps({"version": 1, "platform": "flutter", "threshold": 90,
+                                "renderer": "flutter test", "results": [result]}))
+    return run_script("check_json.py", str(SUMMARY_SCHEMA), str(path))
+
+
+GOOD_DIFFERENCE = {"round": 1, "regions": [1, 3], "text": "Content column started 16 dp too low",
+                   "outcome": "fixed"}
+
+
+def test_summary_schema_differences_optional(tmp_path):
+    r = _summary_with(tmp_path)
+    assert r.returncode == 0, r.stdout + r.stderr
+
+
+def test_summary_schema_accepts_differences(tmp_path):
+    r = _summary_with(tmp_path, [GOOD_DIFFERENCE, {**GOOD_DIFFERENCE, "regions": [], "outcome": "left"},
+                                 {**GOOD_DIFFERENCE, "round": 3, "outcome": "rejected"}])
+    assert r.returncode == 0, r.stdout + r.stderr
+
+
+@pytest.mark.parametrize("bad", [
+    {**GOOD_DIFFERENCE, "outcome": "ignored"},
+    {**GOOD_DIFFERENCE, "round": 0},
+    {**GOOD_DIFFERENCE, "regions": [9]},
+    {**GOOD_DIFFERENCE, "text": ""},
+    {**GOOD_DIFFERENCE, "file": "login_view.dart"},
+    {k: v for k, v in GOOD_DIFFERENCE.items() if k != "outcome"},
+])
+def test_summary_schema_rejects_bad_differences(tmp_path, bad):
+    assert _summary_with(tmp_path, [bad]).returncode != 0
+
+
+def test_verify_skill_documents_differences():
+    text = SKILL.read_text()
+    assert "differences" in text and "explain-only" in text
+    assert "${CLAUDE_PLUGIN_ROOT}/skills/verify/references/differences.md" in text
+    ref = DIFFERENCES_REF.read_text()
+    for word in ("fixed", "left", "rejected", "round", "regions", "explain-only", "lite"):
+        assert word in ref, word
+    assert len(ref.split()) < 300
+
+
+def test_verify_skill_example_summary_validates(tmp_path):
+    block = re.search(r"```json\n(\{\n  \"version\": 1,.*?)\n```", SKILL.read_text(), re.S).group(1)
+    assert "differences" in block
+    path = tmp_path / "summary.json"
+    path.write_text(block)
+    r = run_script("check_json.py", str(SUMMARY_SCHEMA), str(path))
+    assert r.returncode == 0, r.stdout + r.stderr
+
+
+def test_verify_skill_word_budget():
+    body = SKILL.read_text().split("---", 2)[2]
+    assert len(body.split()) < 2000
+
+
+def test_fidelity_checker_names_regions():
+    text = CHECKER.read_text()
+    for needle in ("regions", "(no region)", "## Explain-only",
+                   "Never invent, move or resize a region.", "(login--default: 1, 3; login--error: 2)"):
+        assert needle in text, needle

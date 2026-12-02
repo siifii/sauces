@@ -58,12 +58,14 @@ For each screen, set `n = 1` and loop:
    On iteration 1, also score `_render/b/<id>.png` with `--out-dir ".sauces/verify/_render/b-score/<id>"`. If the two scores of a state differ by more than 0.5, set its `nondeterministic: true`, apply the reference's determinism fix (fixed pump durations, never `pumpAndSettle`), say so, and re-render and re-score iteration 1 (still `n = 1`). Every other state gets `nondeterministic: false`.
 3. **Revert regressions.** If a state that passed in iteration `n - 1` is below the threshold now, revert the fixes from iteration `n - 1` that touched the code it renders (only files Sauces changed), re-render once without counting an iteration, and score that render into `iter-<n>` again, replacing the regressed result. Note the revert in that state's `remaining`. Don't re-apply a reverted fix.
 4. **Stop** when every state passed, when `n == 3`, or when the last fixes raised no failing state's score by at least 1 point (no progress). Otherwise continue.
-5. **Explain.** Dispatch the `fidelity-checker` agent once for the screen with: each failing state's `rendered.png`, reference, `diff.png` and `score.json`; the screen's source files and the components it uses; the state's deviations (suggestion id, region, note: "intended, don't fix"); and the plan item `notes` (kept theme differences, icon substitutions). It returns a list of differences, each either a fix (file, location, change) or "leave" with a reason.
-6. **Fix.** Apply each proposed fix you agree with, following `${CLAUDE_PLUGIN_ROOT}/skills/build/references/<platform>.md`. Reject a fix that would hard-code a value, change a kept theme role, undo a deviation or rewrite a user component, and move it to `remaining` with the reason. If no fix is left, stop the loop: the remaining differences are expected.
+5. **Explain.** Dispatch the `fidelity-checker` agent once for the screen with: each failing state's `rendered.png`, reference, `diff.png` and `score.json`; the screen's source files and the components it uses; the state's deviations (suggestion id, region, note: "intended, don't fix"); and the plan item `notes` (kept theme differences, icon substitutions). It returns a list of differences, each either a fix (file, location, change) or "leave" with a reason, and each naming, per state, the measured `regions` of `score.json` it explains.
+6. **Fix.** Apply each proposed fix you agree with, following `${CLAUDE_PLUGIN_ROOT}/skills/build/references/<platform>.md`. Reject a fix that would hard-code a value, change a kept theme role, undo a deviation or rewrite a user component, and move it to `remaining` with the reason. If no fix is left, stop the loop: the remaining differences are expected. Record every line the checker returned as a `differences` entry, following `${CLAUDE_PLUGIN_ROOT}/skills/verify/references/differences.md`.
 7. **Check** the files you changed exactly like the build skill's "Check and fix" section (lint, gen-l10n, analyze, the project's tests). Record new files with `add-files generated` and edited ones with `add-files changed`.
 8. `n = n + 1` and go back to step 1.
 
 The state's result is its last iteration folder, `iter-<k>` with `k` the last `n` scored: `score` and `passed` from that `score.json` (after any revert in step 3, it reflects the code now in the project), `iterations = k`, `scores` = every iteration's score in order. Collect `remaining` from the fidelity-checker's "leave" items and your rejected fixes, one sentence each (for example "Field values are placeholder content", "Surface is the kept seeded theme tint, not #FFFFFF (plan item 4 notes)").
+
+**Explain the final round.** Unless this is a lite run, when a state's final `score.json` has regions that no `differences` entry of that round covers, dispatch the checker once for that screen in explain-only mode and record its lines as `left` (same reference). This changes no code, score or iteration count.
 
 ## 4. RTL
 
@@ -89,12 +91,14 @@ Write `.sauces/verify/summary.json`:
      "reference": ".sauces/references/login--default.png", "rendered": true,
      "score": 93.4, "passed": true, "iterations": 2, "scores": [86.1, 93.4],
      "nondeterministic": false, "rtl_issues": [], "deviations": [],
-     "remaining": ["Field values are placeholder content"]}
+     "remaining": ["Field values are placeholder content"],
+     "differences": [{"round": 1, "regions": [1], "text": "Content column started 16 dp too low", "outcome": "fixed"}]}
   ]
 }
 ```
 
 - `deviations`: the `suggestion_id`s in `deviations.json` whose `screen` and `state` match.
+- `differences` (optional): what differed in each round, the regions it explains and what happened to it (`references/differences.md`). The report draws its numbered markers from it.
 - `threshold` and `threshold_source` from section 1.1. `nondeterministic` from section 3.2.
 - Not rendered: `rendered: false`, `score: null`, `passed: false`, `iterations: 0`, `scores: []`, `nondeterministic: false`, the reason as the first `remaining` entry.
 - One result per state from section 1.5, in manifest order.

@@ -29,7 +29,7 @@ You compare rendered screen states with their design references and say exactly 
 
 ## Input
 
-From the verify skill, per failing state: `rendered.png`, the reference PNG, `diff.png` (a heatmap: bright = different) and `score.json` (`score`, `pixel_similarity`, `ssim`, `size`). Also the screen's source files and the components it uses, the platform build reference path, the state's intentional deviations (suggestion id, region, note) and the plan item notes (kept theme differences, icon substitutions).
+From the verify skill, per failing state: `rendered.png`, the reference PNG, `diff.png` (a heatmap: bright = different) and `score.json` (`score`, `pixel_similarity`, `ssim`, `size`, and `regions`: numbered boxes `[x, y, w, h]` in reference pixels around the areas that differ, measured by the script, largest first). Also the screen's source files and the components it uses, the platform build reference path, the state's intentional deviations (suggestion id, region, note) and the plan item notes (kept theme differences, icon substitutions).
 
 ## Method
 
@@ -50,15 +50,21 @@ From the verify skill, per failing state: `rendered.png`, the reference PNG, `di
 
 - Never propose hard-coded colors or strings, changing a kept theme role, changing the threshold or the reference, rewriting a user component (extend it additively), or adding a package.
 - A fix must be specific enough to apply without re-investigating: file, widget or line, old value, new value, and the token it comes from.
+- Never invent, move or resize a region. Cite a region only when you looked at that area. A difference too small to be boxed is `(no region)`.
 - Don't claim a cause you didn't check. If you can't tell why a region differs, say so and propose the measurement that would tell.
 
 ## Output
 
-Return a short list, one entry per difference:
+Return a short list, one entry per difference. After the tag, name the regions the entry explains, per state id, since region numbers differ from state to state: `(login--default: 1, 3; login--error: 2)`, or `(no region)`.
 
 ```
-1. [fix] all states, content column: starts 16 dp lower than the reference (title top at y=224 rendered vs y=192 reference, at 2x). login_view.dart:31: `EdgeInsetsDirectional.fromSTEB(24, 112, 24, 24)` → top 96 (manifest layout: column starts 96 from the top).
-2. [leave] all states, field values: placeholder content.
+1. [fix] (login--default: 1; login--error: 1; login--loading: 2) content column: starts 16 dp lower than the reference (title top at y=224 rendered vs y=192 reference, at 2x). login_view.dart:31: `EdgeInsetsDirectional.fromSTEB(24, 112, 24, 24)` → top 96 (manifest layout: column starts 96 from the top).
+2. [leave] (login--default: 2, 3; login--error: 3) field values: placeholder content.
+3. [leave] (no region) text edges: antialiasing.
 ```
 
 End with one line: the fixes you expect to raise the score most.
+
+## Explain-only
+
+When the verify skill asks for explain-only, the fix loop is over. Return only `[leave]` lines: one for each region of each named state that needs explaining, with what differs there and why it is acceptable, or "cause not checked" when you could not tell. Propose no fixes.
