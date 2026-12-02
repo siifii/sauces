@@ -14,6 +14,7 @@ body:
         - React Native (react-native)
         - Web React / Next.js (web-react)
         - Web Vue / Nuxt (web-vue)
+        - Web Svelte / SvelteKit (web-svelte)
         - Web HTML/CSS (web-html)
         - N/A (plugin / script / design session)
     validations:

@@ -1,3 +1,4 @@
+import importlib.util
 import json
 import os
 import shutil
@@ -549,3 +550,14 @@ def test_eval_design_column_honours_accepted_contrast(tmp_path):  # I-9
                    "--builds-cmd", "true")
     cells = [c.strip() for c in rows(r.stdout)[0].strip("|").split("|")]
     assert cells[8] == "✓", r.stdout
+
+
+def test_eval_registers_web_svelte():
+    source = (REPO / "scripts" / "eval.py").read_text()
+    spec = importlib.util.spec_from_file_location("sauces_eval", REPO / "scripts" / "eval.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    assert {".svelte", ".ts", ".js", ".css", ".scss"} <= module.SOURCE_EXTENSIONS["web-svelte"]
+    assert "web-svelte" in module.WEB_PLATFORMS
+    assert ".svelte-kit" in module.SKIP_DIRS
+    assert '("web-react", "web-vue", "web-svelte")' in source

@@ -8,7 +8,7 @@ import pytest
 
 from conftest import REPO, fixture_copy, needs_claude, run_script, run_skill
 
-WEB = ["web-react", "web-vue", "web-html"]
+WEB = ["web-react", "web-vue", "web-svelte", "web-html"]
 SAMPLE = REPO / "tests/data/sauces_sample"
 MANIFEST_SCHEMA = "skills/ingest/references/manifest-schema.json"
 PLAN_SCHEMA = "skills/plan/references/plan-schema.json"
@@ -35,7 +35,7 @@ def test_web_platform_in_enums(platform):
 
 def test_platform_order_in_enums():
     order = ["flutter", "ios-swiftui", "android-compose", "kmp-cmp", "react-native",
-             "web-react", "web-vue", "web-html"]
+             "web-react", "web-vue", "web-svelte", "web-html"]
     for skill, schema in (("plan", "plan-schema.json"), ("verify", "summary-schema.json"),
                           ("scan-project", "profile-schema.json")):
         properties = json.loads((REPO / "skills" / skill / "references" / schema).read_text())["properties"]
@@ -80,8 +80,8 @@ def test_ingest_breakpoint_reference():
 
 def test_plan_skill_lists_web_and_breakpoints():
     text = (REPO / "skills/plan/SKILL.md").read_text()
-    assert "web-react" in text and "web-html" in text and "breakpoints" in text
-    assert "`react-native`, `web-react`, `web-vue`, `web-html`" in text
+    assert "web-react" in text and "web-svelte" in text and "web-html" in text and "breakpoints" in text
+    assert "`react-native`, `web-react`, `web-vue`, `web-svelte`, `web-html`" in text
 
 
 def lint_platform(platform, *paths):
@@ -218,7 +218,7 @@ def test_web_html_locales_match():
 def test_scan_web_detection_rules():
     skill = (REPO / "skills/scan-project/SKILL.md").read_text()
     assert "| `web-react` |" in skill and "| `web-html` |" in skill
-    assert "`react-native`, `web-react`, `web-vue`, `web-html`" in skill
+    assert "`react-native`, `web-react`, `web-vue`, `web-svelte`, `web-html`" in skill
     react = (REPO / "skills/scan-project/references/web-react.md").read_text()
     for needle in ("react-dom", "next", "vite", "App Router", "Pages Router", "@theme",
                    "CSS Modules", "next-intl", "react-i18next", "without executing"):
@@ -368,3 +368,11 @@ def test_lite_mode_is_wired_through_cook_ingest_verify():
     assert ".sauces/lite" in verify and '"lite": true' in verify
     assert ".sauces/lite" in (REPO / "skills/ingest/references/breakpoints.md").read_text()
     assert "--lite" in (REPO / "README.md").read_text()
+
+
+def test_web_svelte_plan_requires_breakpoints(tmp_path):
+    plan = json.loads((SAMPLE / "plan.json").read_text())
+    plan["platform"] = "web-svelte"
+    plan.pop("breakpoints", None)
+    r = check(PLAN_SCHEMA, plan, tmp_path)
+    assert r.returncode == 1 and "breakpoints" in r.stdout, r.stdout + r.stderr
