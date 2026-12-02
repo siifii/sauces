@@ -13,6 +13,7 @@ LTR_FIELD_APIS = {
     "react-native": "I18nManager.isRTL",
     "web-react": 'dir="ltr"',
     "web-vue": 'dir="ltr"',
+    "web-svelte": 'dir="ltr"',
     "web-html": 'dir="ltr"',
 }
 
@@ -30,7 +31,8 @@ def test_web_vue_build_reference_has_no_json_comment_todo():
     assert "JSON catalogs can't hold comments" in text
 
 
-@pytest.mark.parametrize("platform,ext", [("web-react", "*.stories.tsx"), ("web-vue", "*.stories.ts")])
+@pytest.mark.parametrize("platform,ext", [("web-react", "*.stories.tsx"), ("web-vue", "*.stories.ts"),
+                                          ("web-svelte", "*.stories.ts")])
 def test_web_build_references_specify_csf3_storybook(platform, ext):
     text = (REPO / "skills/build/references" / f"{platform}.md").read_text()
     assert ext in text

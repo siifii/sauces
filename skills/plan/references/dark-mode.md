@@ -31,6 +31,7 @@ Render each `-dark` state with the project's own dark switch, same viewport, DPR
 - **react-native:** the project's theme provider in dark (or the `useColorScheme` mock the tests use).
 - **web-react:** Playwright `colorScheme: "dark"` on the page for `prefers-color-scheme`, or set the project's class/attribute (`document.documentElement.classList.add("dark")`, `data-theme="dark"`) before capture.
 - **web-vue:** same as web-react: Playwright `colorScheme: "dark"`, or toggle the project's class/attribute (Vuetify's theme setter, `data-theme="dark"`) before capture.
+- **web-svelte:** same as web-react: Playwright `colorScheme: "dark"`, or toggle the project's class/attribute (`data-theme="dark"`, a `.dark` class, or the theme store/rune the project uses) before capture.
 - **web-html:** Playwright `colorScheme: "dark"`, or the site's theme class/attribute.
 
 A dark state that was not built (plan kept light only) is `rendered: false` with the reason "dark theme not built (plan kept as is)".

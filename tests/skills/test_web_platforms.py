@@ -376,3 +376,22 @@ def test_web_svelte_plan_requires_breakpoints(tmp_path):
     plan.pop("breakpoints", None)
     r = check(PLAN_SCHEMA, plan, tmp_path)
     assert r.returncode == 1 and "breakpoints" in r.stdout, r.stdout + r.stderr
+
+
+def test_svelte_references_exist_and_cover_svelte5():
+    needles = {
+        "scan-project": ("$props", "$state", "@sveltejs/kit", "paraglide", "svelte-i18n",
+                         "@testing-library/svelte", "lint_generated.py", "--platform web-svelte"),
+        "scaffold": ("$props", "svelte-check", "@sveltejs/kit", "paraglide", "svelte-i18n",
+                     "@testing-library/svelte", "--platform web-svelte"),
+        "build": ("$props", "$state", "$derived", "$bindable", "{#snippet", "{@render",
+                  "svelte-check", "@sveltejs/kit", "paraglide", "svelte-i18n",
+                  "@testing-library/svelte", "--platform web-svelte",
+                  "JSON catalogs can't hold comments"),
+        "verify": ("web-capture.md", "__sauces/[screen]/+page.svelte", "?sauces=",
+                   "@sveltejs/kit", "## Render test", "## Run", "skills/build/references/web-svelte.md"),
+    }
+    for skill, words in needles.items():
+        text = (REPO / f"skills/{skill}/references/web-svelte.md").read_text()
+        for w in words:
+            assert w.lower() in text.lower(), (skill, w)
