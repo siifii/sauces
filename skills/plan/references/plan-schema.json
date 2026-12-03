@@ -33,6 +33,7 @@
         "react-native",
         "web-react",
         "web-vue",
+        "web-svelte",
         "web-html"
       ]
     },
@@ -452,6 +453,7 @@
         "enum": [
           "web-react",
           "web-vue",
+          "web-svelte",
           "web-html"
         ]
       }

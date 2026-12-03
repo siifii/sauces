@@ -1,4 +1,4 @@
-"""Web platforms (web-react, web-vue, web-html): schemas, references, fixtures and wiring."""
+"""Web platforms (web-react, web-vue, web-svelte, web-html): schemas, references, fixtures and wiring."""
 
 import copy
 import re
@@ -8,7 +8,7 @@ import pytest
 
 from conftest import REPO, fixture_copy, needs_claude, run_script, run_skill
 
-WEB = ["web-react", "web-vue", "web-html"]
+WEB = ["web-react", "web-vue", "web-svelte", "web-html"]
 SAMPLE = REPO / "tests/data/sauces_sample"
 MANIFEST_SCHEMA = "skills/ingest/references/manifest-schema.json"
 PLAN_SCHEMA = "skills/plan/references/plan-schema.json"
@@ -35,7 +35,7 @@ def test_web_platform_in_enums(platform):
 
 def test_platform_order_in_enums():
     order = ["flutter", "ios-swiftui", "android-compose", "kmp-cmp", "react-native",
-             "web-react", "web-vue", "web-html"]
+             "web-react", "web-vue", "web-svelte", "web-html"]
     for skill, schema in (("plan", "plan-schema.json"), ("verify", "summary-schema.json"),
                           ("scan-project", "profile-schema.json")):
         properties = json.loads((REPO / "skills" / skill / "references" / schema).read_text())["properties"]
@@ -80,8 +80,8 @@ def test_ingest_breakpoint_reference():
 
 def test_plan_skill_lists_web_and_breakpoints():
     text = (REPO / "skills/plan/SKILL.md").read_text()
-    assert "web-react" in text and "web-html" in text and "breakpoints" in text
-    assert "`react-native`, `web-react`, `web-vue`, `web-html`" in text
+    assert "web-react" in text and "web-svelte" in text and "web-html" in text and "breakpoints" in text
+    assert "`react-native`, `web-react`, `web-vue`, `web-svelte`, `web-html`" in text
 
 
 def lint_platform(platform, *paths):
@@ -182,6 +182,72 @@ def test_vue_fixture_other_sources_lint_clean(name):
     assert json.loads(r.stdout)["findings"] == [], r.stdout
 
 
+SVELTE_FIXTURES = {
+    "web-svelte-vite": ["package.json", "package-lock.json", "index.html", "vite.config.ts",
+                        "svelte.config.js", "tsconfig.json", "src/main.ts", "src/App.svelte",
+                        "src/i18n/index.svelte.ts", "src/i18n/locales/en.json",
+                        "src/i18n/locales/ar.json", "src/theme/tokens.css",
+                        "src/components/Button/Button.svelte",
+                        "src/components/Button/Button.test.ts",
+                        "src/components/TextField/TextField.svelte",
+                        "src/components/Card/Card.svelte", "src/screens/HomeView.svelte",
+                        "README.md"],
+    "web-svelte-kit": ["package.json", "package-lock.json", "svelte.config.js", "vite.config.ts",
+                       "tsconfig.json", "src/app.html", "src/lib/styles/tokens.css",
+                       "src/lib/i18n/index.svelte.ts", "src/lib/i18n/locales/en.json",
+                       "src/lib/i18n/locales/ar.json", "src/lib/components/Button.svelte",
+                       "src/lib/components/TextField.svelte", "src/lib/components/Card.svelte",
+                       "src/routes/+layout.svelte", "src/routes/+page.svelte", "README.md"],
+}
+
+SVELTE_I18N = {"web-svelte-vite": "src/i18n", "web-svelte-kit": "src/lib/i18n"}
+SVELTE_CARD = {"web-svelte-vite": ("src/components/Card/Card.svelte",
+                                   [("Card.svelte", "hardcoded-color"),
+                                    ("Card.svelte", "physical-direction")]),
+               "web-svelte-kit": ("src/lib/components/Card.svelte",
+                                  [("Card.svelte", "physical-direction")])}
+
+
+@pytest.mark.parametrize("name", SVELTE_FIXTURES)
+def test_svelte_fixture_layout(name):
+    root = REPO / "examples/targets" / name
+    for f in SVELTE_FIXTURES[name]:
+        assert (root / f).is_file(), f
+    for build_dir in ("node_modules", ".svelte-kit", "dist"):
+        assert not (root / build_dir).exists(), build_dir
+    pkg = json.loads((root / "package.json").read_text())
+    assert "build" in pkg["scripts"] and "typecheck" in pkg["scripts"]
+    assert "svelte" in pkg["devDependencies"] or "svelte" in pkg["dependencies"]
+
+
+@pytest.mark.parametrize("name", SVELTE_I18N)
+def test_svelte_fixture_rtl_setup(name):
+    root = REPO / "examples/targets" / name / SVELTE_I18N[name]
+    text = (root / "index.svelte.ts").read_text()
+    for needle in ("RTL_LOCALES", ".dir =", ".lang =", "$state"):
+        assert needle in text, needle
+    en = json.loads((root / "locales/en.json").read_text())
+    ar = json.loads((root / "locales/ar.json").read_text())
+    assert en["home"].keys() == ar["home"].keys()
+
+
+@pytest.mark.parametrize("name", SVELTE_CARD)
+def test_svelte_fixture_gaps_are_lint_findings(name):
+    rel, expected = SVELTE_CARD[name]
+    assert sorted(lint_platform("web-svelte", REPO / "examples/targets" / name / rel)) == expected
+
+
+@pytest.mark.parametrize("name", SVELTE_FIXTURES)
+def test_svelte_fixture_other_sources_lint_clean(name):
+    root = REPO / "examples/targets" / name
+    files = [root / f for f in SVELTE_FIXTURES[name]
+             if f.endswith((".svelte", ".ts", ".css"))
+             and not f.endswith(("Card.svelte", "tokens.css", ".test.ts"))]
+    assert files
+    r = run_script("lint_generated.py", "--platform", "web-svelte", *map(str, files))
+    assert json.loads(r.stdout)["findings"] == [], r.stdout
+
+
 WEB_HTML = REPO / "examples/targets/web-html"
 
 
@@ -218,7 +284,7 @@ def test_web_html_locales_match():
 def test_scan_web_detection_rules():
     skill = (REPO / "skills/scan-project/SKILL.md").read_text()
     assert "| `web-react` |" in skill and "| `web-html` |" in skill
-    assert "`react-native`, `web-react`, `web-vue`, `web-html`" in skill
+    assert "`react-native`, `web-react`, `web-vue`, `web-svelte`, `web-html`" in skill
     react = (REPO / "skills/scan-project/references/web-react.md").read_text()
     for needle in ("react-dom", "next", "vite", "App Router", "Pages Router", "@theme",
                    "CSS Modules", "next-intl", "react-i18next", "without executing"):
@@ -368,3 +434,40 @@ def test_lite_mode_is_wired_through_cook_ingest_verify():
     assert ".sauces/lite" in verify and '"lite": true' in verify
     assert ".sauces/lite" in (REPO / "skills/ingest/references/breakpoints.md").read_text()
     assert "--lite" in (REPO / "README.md").read_text()
+
+
+def test_web_svelte_plan_requires_breakpoints(tmp_path):
+    plan = json.loads((SAMPLE / "plan.json").read_text())
+    plan["platform"] = "web-svelte"
+    plan.pop("breakpoints", None)
+    r = check(PLAN_SCHEMA, plan, tmp_path)
+    assert r.returncode == 1 and "breakpoints" in r.stdout, r.stdout + r.stderr
+
+
+def test_svelte_references_exist_and_cover_svelte5():
+    needles = {
+        "scan-project": ("$props", "$state", "@sveltejs/kit", "paraglide", "svelte-i18n",
+                         "@testing-library/svelte", "lint_generated.py", "--platform web-svelte"),
+        "scaffold": ("$props", "svelte-check", "@sveltejs/kit", "paraglide", "svelte-i18n",
+                     "@testing-library/svelte", "--platform web-svelte"),
+        "build": ("$props", "$state", "$derived", "$bindable", "{#snippet", "{@render",
+                  "svelte-check", "@sveltejs/kit", "paraglide", "svelte-i18n",
+                  "@testing-library/svelte", "--platform web-svelte",
+                  "JSON catalogs can't hold comments"),
+        "verify": ("web-capture.md", "__sauces/[screen]/+page.svelte", "?sauces=",
+                   "@sveltejs/kit", "## Render test", "## Run", "skills/build/references/web-svelte.md"),
+    }
+    for skill, words in needles.items():
+        text = (REPO / f"skills/{skill}/references/web-svelte.md").read_text()
+        for w in words:
+            assert w.lower() in text.lower(), (skill, w)
+
+
+def test_svelte_final_review_wiring():
+    read = lambda p: (REPO / p).read_text()
+    scaffold = read("skills/scaffold/SKILL.md")
+    assert scaffold.count("--sveltekit") >= 3 and "--sveltekit" in scaffold.split("---")[1]
+    assert "typecheck" in read("skills/scaffold/references/web-svelte.md")
+    assert "`svelte`" in read("skills/design/references/interview.md")
+    for p in ("skills/build/references/design-system-mode.md", "skills/build/references/identity.md"):
+        assert "web-svelte" in read(p), p

@@ -23,7 +23,7 @@ Not a script. Cover what's missing, skip what they've already said.
 - **Shape and density.** Soft or crisp, airy or packed, through comparisons.
 - **Voice.** How they'd greet a customer at the door; formal or casual; words they'd never use. Ask for a sentence they'd actually say.
 - **Languages.** Which languages the app ships in. Arabic, Hebrew, Persian or Urdu means right-to-left, which shapes the design from the start.
-- **Platform.** Only when no project exists yet: phone app, website, or both. It goes to scaffold later. Store `answers.platform` as a list of scaffold IDs (`flutter`, `ios`, `android`, `kmp`, `react-native`, `react`, `vue`, `html`), not their words. Map "a mobile app" or "phone app" to `["flutter"]` unless they named a technology or a phone brand (iPhone only: `ios`; Android only: `android`); "website" to `["react"]`; "both" to both. Quote their words in `brief.md`.
+- **Platform.** Only when no project exists yet: phone app, website, or both. It goes to scaffold later. Store `answers.platform` as a list of scaffold IDs (`flutter`, `ios`, `android`, `kmp`, `react-native`, `react`, `vue`, `svelte`, `html`), not their words. Map "a mobile app" or "phone app" to `["flutter"]` unless they named a technology or a phone brand (iPhone only: `ios`; Android only: `android`); "website" to `["react"]`; "both" to both. Quote their words in `brief.md`.
 - **Screens.** Which screens matter most. When they don't know, propose from the product (a food shop: home with today's items, and a product page).
 
 ## Quick session

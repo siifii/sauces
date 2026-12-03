@@ -71,6 +71,19 @@ parsed as CSS declarations instead. The <script> block gets the colors-only JS s
 no hardcoded-string there); the <style> block gets the CSS declaration scan. .js/.ts files under
 web-vue use the same colors/physical-direction-only JS scan as web-html's .js files.
 <!-- sauces-lint-ignore --> or // sauces-lint-ignore on a line suppresses that line.
+
+web-svelte lints Svelte 5 / SvelteKit components (.svelte): everything outside <script> and
+<style> is the template and runs through the web-html markup linter with line numbers intact.
+Before that pass on:click is rewritten to onclick so a11y-basic fires on div/span (onclick={fn}
+too); the shorthand {id}/{for} and id={expr}/for={expr} become matching bound ids that never equal
+a literal id; aria-label/aria-labelledby/alt/title/placeholder={expr} satisfy a11y without being
+prose; every other {...} expression and block ({#if} {:else} {/if} {#each} {#snippet}
+{@render}, also multi-line) is blanked so it is never a hardcoded-string. Inline-style findings
+are dropped (web-svelte has no inline-style rule). class="..."/class={...}/class:name={...}
+values are scanned for hardcoded-color and physical-direction like className; style="..." is
+parsed as CSS declarations; style:prop={...}/style={...} are scanned for colors. <script> gets
+the colors-only JS scan, <style> the CSS declaration scan, and .js/.ts files (including
+.svelte.js/.svelte.ts) the same colors/physical-direction-only JS scan as web-vue.
 """
 import argparse
 import html.parser
@@ -126,6 +139,7 @@ EXTENSIONS = {
     "react-native": (".js", ".jsx", ".ts", ".tsx"),
     "web-react": (".js", ".jsx", ".ts", ".tsx", ".css", ".scss"),
     "web-vue": (".vue", ".js", ".ts", ".css", ".scss"),
+    "web-svelte": (".svelte", ".js", ".ts", ".css", ".scss"),
     "web-html": (".html", ".htm", ".css", ".js", ".mjs", ".njk", ".liquid", ".astro"),
 }
 DEFAULT_ALLOW = {
@@ -808,6 +822,133 @@ def vue_findings(path, src, skip_colors):
     return found, hits
 
 
+def _blank(text):
+    return re.sub(r"[^\n]", " ", text)
+
+
+def brace_end(text, i):
+    """Index just past the `}` matching the `{` at text[i]; len(text) when unbalanced."""
+    depth, n = 0, len(text)
+    while i < n:
+        c = text[i]
+        if c in "\"'`":
+            i += 1
+            while i < n and text[i] != c:
+                i += 2 if text[i] == "\\" else 1
+        elif c == "{":
+            depth += 1
+        elif c == "}":
+            depth -= 1
+            if depth == 0:
+                return i + 1
+        i += 1
+    return n
+
+
+SVELTE_TAG_START = re.compile(r"<[A-Za-z]")
+SVELTE_ATTR_BRACE = re.compile(r"([^\s=/>\"'{}]+)\s*=\s*\{")
+SVELTE_ATTR_QUOTE = re.compile(r"([^\s=/>\"'{}]+)\s*=\s*([\"'])")
+SVELTE_BOUND_ID = {"for", "id"}
+
+
+def quoted_end(text, i):
+    """Index just past the closing quote of the quoted attribute value starting at text[i]."""
+    q, i = text[i], i + 1
+    while i < len(text) and text[i] != q:
+        i = brace_end(text, i) if text[i] == "{" else i + 1
+    return min(i + 1, len(text))
+
+
+def svelte_template(tpl):
+    """Rewrite a .svelte template (script/style already blanked) into plain markup for the
+    markup linter and list the attribute values to scan: [(name, start, end)] offsets in tpl."""
+    out, attrs, i, n, in_tag = [], [], 0, len(tpl), False
+    while i < n:
+        c = tpl[i]
+        if not in_tag:
+            if tpl.startswith("<!--", i):
+                j = tpl.find("-->", i)
+                j = n if j < 0 else j + 3
+                out.append(tpl[i:j])
+            elif c == "{":
+                j = brace_end(tpl, i)
+                out.append(_blank(tpl[i:j]))
+            else:
+                j = i + 1
+                in_tag = bool(SVELTE_TAG_START.match(tpl, i))
+                out.append(c)
+            i = j
+            continue
+        m = SVELTE_ATTR_BRACE.match(tpl, i)
+        if m:
+            name, j = m.group(1), brace_end(tpl, m.end() - 1)
+            expr = tpl[m.end():j - 1]
+            attrs.append((name, m.end(), j - 1))
+            if name in SVELTE_BOUND_ID:
+                out.append(f'{name}="{{bind}}{expr.strip().replace(chr(34), chr(39))}"')
+            else:
+                out.append(f'{"onclick" if name == "on:click" else name}=""' + "\n" * expr.count("\n"))
+            i = j
+            continue
+        m = SVELTE_ATTR_QUOTE.match(tpl, i)
+        if m:
+            j = quoted_end(tpl, m.end() - 1)
+            attrs.append((m.group(1), m.end(), j - 1))
+            out.append(tpl[i:j])
+            i = j
+            continue
+        if c == "{":
+            j = brace_end(tpl, i)
+            expr = tpl[i + 1:j - 1].strip()
+            out.append(f'{expr}="{{bind}}{expr}"' if expr in SVELTE_BOUND_ID else _blank(tpl[i:j]))
+            i = j
+            continue
+        if c == ">":
+            in_tag = False
+        out.append(c)
+        i += 1
+    return "".join(out), attrs
+
+
+def svelte_findings(path, src, skip_colors):
+    """web-svelte .svelte: template via the markup linter (see svelte_template), script via the
+    colors-only JS scan, style via the CSS declaration scan."""
+    found, hits = [], []
+    blanked = src
+    for m in re.finditer(r"<script\b[^>]*>(.*?)</script>|<style\b[^>]*>(.*?)</style>", src, re.S):
+        blanked = blanked[:m.start()] + _blank(m.group()) + blanked[m.end():]
+    rewritten, attrs = svelte_template(blanked)
+    found += [f for f in lint_html(path, rewritten, check_parse=False) if f["rule"] != "inline-style"]
+    for name, a, b in attrs:
+        value = src[a:b]
+        base = name.split(":", 1)[0]
+        if base == "class":
+            if not skip_colors:
+                hits += [(a + mm.start(), "hardcoded-color") for mm in BRACKET_HEX.finditer(value)]
+            hits += [(a + mm.start(), "physical-direction") for mm in TW_PHYSICAL.finditer(value)]
+            if ":" in name:
+                hits += [(a - len(name) + mm.start() - 1, "physical-direction")
+                         for mm in TW_PHYSICAL.finditer(name.split(":", 1)[1])]
+        elif base == "style":
+            if src[a - 1] in "\"'" and name == "style":
+                hits += [(a + off, rule) for off, rule in css_findings(value + ";", 0, skip_colors)]
+            elif not skip_colors:
+                hits += [(a + mm.start(), "hardcoded-color") for mm in COLOR_IN_VALUE.finditer(value)]
+
+    for m in re.finditer(r"<script\b[^>]*>(.*?)</script>", src, re.S):
+        block, start = m.group(1), m.start(1)
+        masked, literals = scan_js(block)
+        js_hits = js_literal_findings(block, masked, literals, skip_colors)
+        hits += [(start + off, rule) for off, rule in js_hits if rule == "hardcoded-color"]
+
+    for m in re.finditer(r"<style\b([^>]*)>(.*?)</style>", src, re.S):
+        attrs_, block, start = m.group(1), m.group(2), m.start(2)
+        masked = mask_css(block, "scss" in attrs_.lower())
+        hits += [(start + off, rule) for off, rule in css_findings(masked, 0, skip_colors)]
+
+    return found, hits
+
+
 def web_lint_file(path, platform, skip_colors):
     src = Path(path).read_text(encoding="utf-8", errors="replace")
     lower = str(path).lower()
@@ -818,9 +959,11 @@ def web_lint_file(path, platform, skip_colors):
         hits = css_findings(masked, 0, skip_colors)
     elif platform == "web-vue" and lower.endswith(".vue"):
         found, hits = vue_findings(path, src, skip_colors)
+    elif platform == "web-svelte" and lower.endswith(".svelte"):
+        found, hits = svelte_findings(path, src, skip_colors)
     elif platform == "web-react":
         hits = react_findings(src, skip_colors)
-    elif platform == "web-vue" and lower.endswith((".js", ".ts")):
+    elif platform in ("web-vue", "web-svelte") and lower.endswith((".js", ".ts")):
         hits, extra = html_js_findings(src, skip_colors)
         found += extra
     elif lower.endswith((".js", ".mjs")):
@@ -841,7 +984,7 @@ def web_lint_file(path, platform, skip_colors):
     return found
 
 
-WEB_PLATFORMS = ("web-react", "web-vue", "web-html")
+WEB_PLATFORMS = ("web-react", "web-vue", "web-svelte", "web-html")
 PLATFORMS = sorted(set(RULES) | set(WEB_PLATFORMS))
 
 

@@ -230,3 +230,98 @@ def test_vue_v_bind_class_and_style(tmp_path):
     code = "<template><p v-bind:style=\"{ color: '#3D5AFE' }\">{{ t('x') }}</p></template>\n"
     r = lint(tmp_path, "a.vue", code, platform="web-vue")
     assert rules(r) == [(1, "hardcoded-color")]
+
+
+# ------------------------------------------------------------- web-svelte
+
+def svelte(tmp_path, code, rel="a.svelte", *extra):
+    return lint(tmp_path, rel, code, *extra, platform="web-svelte")
+
+
+def test_svelte_script_color_hit_and_ts_string_near_miss(tmp_path):
+    r = svelte(tmp_path, "<script lang=\"ts\">\n  const c = '#fff';\n</script>\n")
+    assert rules(r) == [(2, "hardcoded-color")]
+    r = svelte(tmp_path, "export const testId = 'login-button';\n", "b.svelte.ts")
+    assert r.returncode == 0, r.stdout
+    assert findings(r) == []
+    r = svelte(tmp_path, "export const c = '#fff';\n", "c.svelte.js")
+    assert rules(r) == [(1, "hardcoded-color")]
+
+
+def test_svelte_style_blocks_and_token_file(tmp_path):
+    code = "<p>{m.x()}</p>\n<style>\n  p { color: #fff; margin-left: 1px; }\n</style>\n"
+    assert sorted(rules(svelte(tmp_path, code))) == [(3, "hardcoded-color"), (3, "physical-direction")]
+    code = "<p>{m.x()}</p>\n<style lang=\"scss\">\n  $a: 1px;\n  p { padding-right: $a; }\n</style>\n"
+    assert rules(svelte(tmp_path, code)) == [(4, "physical-direction")]
+    css = ":root {\n  --brand: #3D5AFE;\n}\n"
+    r = svelte(tmp_path, css, "src/theme/tokens.css", "--allow-colors", "**/src/theme/**")
+    assert r.returncode == 0, r.stdout
+
+
+def test_svelte_template_strings(tmp_path):
+    r = svelte(tmp_path, "<script>\n  let a = 1;\n</script>\n\n<h1>Welcome back</h1>\n")
+    assert rules(r) == [(5, "hardcoded-string")]
+
+
+@pytest.mark.parametrize("code", [
+    "<h1>{m.welcome()}</h1>\n",
+    "<h1>{$t('welcome')}</h1>\n",
+    "{#if cond}\n  <p>{m.a()}</p>\n{:else}\n  <p>{m.b()}</p>\n{/if}\n",
+    "{#if user &&\n  user.name === 'Bob'}\n  <p>{m.a()}</p>\n{:else if other}\n  <p>{m.b()}</p>\n{/if}\n",
+    "{#each items as item (item.id)}\n  <li>{item.name}</li>\n{/each}\n",
+    "{#snippet row(item)}\n  <li>{item}</li>\n{/snippet}\n{@render row('x')}\n",
+    "{@render children?.()}\n",
+    "<script>\n  let { id } = $props();\n</script>\n<label for={id}>{m.email()}</label>\n<input {id} />\n",
+])
+def test_svelte_template_near_misses(tmp_path, code):
+    r = svelte(tmp_path, code)
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert findings(r) == []
+
+
+@pytest.mark.parametrize("code,expected", [
+    ("<div onclick={go}>{m.a()}</div>\n", [(1, "a11y-basic")]),
+    ("<span on:click={go}>{m.a()}</span>\n", [(1, "a11y-basic")]),
+    ("<img src=\"a.png\" />\n", [(1, "a11y-basic")]),
+    ("<input type=\"text\" />\n", [(1, "a11y-basic")]),
+    ("<label for=\"a\">{m.a()}</label>\n<input id={id} />\n", [(2, "a11y-basic")]),
+])
+def test_svelte_a11y_hits(tmp_path, code, expected):
+    assert rules(svelte(tmp_path, code)) == expected
+
+
+@pytest.mark.parametrize("code", [
+    "<img src=\"a.png\" alt={m.logo()} />\n",
+    "<input type=\"text\" aria-label={m.email()} />\n",
+    "<input aria-labelledby={lid} />\n",
+    "<label for={id}>{m.a()}</label>\n<input id={id} />\n",
+    "<button title={m.t()} onclick={go}>{m.a()}</button>\n",
+    "<input placeholder={m.p()} aria-label={m.p()} />\n",
+])
+def test_svelte_a11y_near_misses(tmp_path, code):
+    r = svelte(tmp_path, code)
+    assert r.returncode == 0, r.stdout + r.stderr
+
+
+def test_svelte_class_and_style_attributes(tmp_path):
+    code = "<p class=\"ml-4 bg-[#3D5AFE]\">{m.a()}</p>\n"
+    assert sorted(rules(svelte(tmp_path, code))) == [(1, "hardcoded-color"), (1, "physical-direction")]
+    code = "<p class={active ? 'pr-2' : ''}>{m.a()}</p>\n"
+    assert rules(svelte(tmp_path, code)) == [(1, "physical-direction")]
+    code = "<p class:text-left={on}>{m.a()}</p>\n"
+    assert rules(svelte(tmp_path, code)) == [(1, "physical-direction")]
+    code = "<p style=\"margin-left:4px;color:#abcdef\">{m.a()}</p>\n"
+    assert sorted(rules(svelte(tmp_path, code))) == [(1, "hardcoded-color"), (1, "physical-direction")]
+    code = "<p style:color={'#3D5AFE'}>{m.a()}</p>\n"
+    assert rules(svelte(tmp_path, code)) == [(1, "hardcoded-color")]
+    code = "<p style={`color: #3D5AFE`}>{m.a()}</p>\n"
+    assert rules(svelte(tmp_path, code)) == [(1, "hardcoded-color")]
+    code = "<p style:color={theme.fg}>{m.a()}</p>\n"
+    assert findings(svelte(tmp_path, code)) == []
+
+
+def test_svelte_ignore_markers(tmp_path):
+    r = svelte(tmp_path, "<h1>Welcome</h1> <!-- sauces-lint-ignore -->\n<h2>Bye</h2>\n")
+    assert rules(r) == [(2, "hardcoded-string")]
+    r = svelte(tmp_path, "<script>\n  const c = '#fff'; // sauces-lint-ignore\n</script>\n")
+    assert r.returncode == 0, r.stdout

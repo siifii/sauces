@@ -77,7 +77,7 @@ Read each item's `notes` first: kept-theme fidelity differences (leave them; ver
 
 Run these from the project root and fix every problem, then rerun until they pass. Never silence a check (no `// ignore:` comments, no `sauces-lint-ignore`, no removed tests) unless the finding is a false positive you can explain in the summary.
 
-1. Lint every UI source file you created or changed (Dart, Kotlin, Swift, JS/TS, Vue, HTML/CSS), tests included:
+1. Lint every UI source file you created or changed (Dart, Kotlin, Swift, JS/TS, Vue, Svelte, HTML/CSS), tests included:
 
    ```bash
    python3 -I "${CLAUDE_PLUGIN_ROOT}/scripts/lint_generated.py" --platform <platform> \

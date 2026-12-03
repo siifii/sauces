@@ -1,4 +1,4 @@
-# Web capture (shared by web-react, web-vue and web-html)
+# Web capture (shared by web-react, web-vue, web-svelte and web-html)
 
 Read this from the platform's verify reference. It defines the runner, how each state is seeded, the capture settings, the clip rule and the keyboard check.
 
@@ -24,6 +24,8 @@ Use the first that exists, per state:
    - Next.js: `app/sauces-fixtures/<screen>/page.tsx` (or `pages/sauces-fixtures/<screen>.tsx`) that renders the `<Screen>View` with the state from `?state=`, and calls `notFound()` when `process.env.NODE_ENV !== "development"`, so production never serves it.
    - Vite (React or Vue): an extra HTML entry `sauces-fixtures.html` mounting the view with the state from `?state=`. The dev server serves it; the build ignores it because `build.rollupOptions.input` lists only the real entries (add that list if the config has none, as part of the approved plan).
    - Nuxt: a fixture route under `pages/sauces-fixtures/<screen>.vue` (file-based routing) that renders the `<Screen>View` with the state from `?state=`, guarded so it 404s outside development.
+   - SvelteKit: a fixture route `src/routes/__sauces/[screen]/+page.svelte` that renders the `<Screen>View` with the state from `?state=`, guarded so it 404s outside development (see `web-svelte.md`).
+   - Vite (Svelte): the app entry mounts the view for `?sauces=<screen>&state=<state>` in development only, instead of `App`.
    - `web-html`: a page under `.sauces/verify/fixtures/<screen>--<state>.html` that links the site's real CSS and component scripts by relative path and sets the state's attributes. Serve the site root so those paths resolve.
 4. **Manual checklist**, said plainly: the state is not verified.
 
