@@ -1,0 +1,528 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Sauces manifest (.sauces/manifest.json)",
+  "type": "object",
+  "properties": {
+    "version": {
+      "type": "integer",
+      "enum": [
+        1
+      ]
+    },
+    "mode": {
+      "type": "string",
+      "enum": ["design-system"],
+      "description": "Present only in design-system mode (cook --design-system): screens are components and states are variants. Absent means a normal screens manifest."
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "ref": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "figma",
+              "image",
+              "pdf",
+              "svg",
+              "dtcg"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "unreadable"
+            ]
+          },
+          "reason": {
+            "type": "string"
+          },
+          "viewport": {
+            "type": "object",
+            "description": "The frame's CSS viewport: width in CSS px and device pixel ratio when known (see references/breakpoints.md).",
+            "properties": {
+              "width": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "dpr": {
+                "type": "number",
+                "minimum": 0.5
+              }
+            },
+            "required": [
+              "width"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "ref",
+          "kind",
+          "status"
+        ]
+      }
+    },
+    "screens": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "states": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string",
+                  "enum": [
+                    "default",
+                    "loading",
+                    "empty",
+                    "error",
+                    "dark",
+                    "other"
+                  ]
+                },
+                "reference": {
+                  "type": "string",
+                  "pattern": "^\\.sauces/references/.+\\.png$"
+                },
+                "source": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "layout": {
+                  "type": "object"
+                },
+                "appearance": {
+                  "type": "string",
+                  "enum": [
+                    "light",
+                    "dark"
+                  ],
+                  "description": "The color scheme this frame shows. Dark frames of a state use id <state>-dark (see skills/plan/references/dark-mode.md). Missing means light."
+                },
+                "variant": {
+                  "type": "object",
+                  "description": "Design-system mode: the variant's properties as strings, e.g. {\"type\": \"primary\", \"size\": \"md\", \"state\": \"disabled\"}."
+                },
+                "inferred": {
+                  "type": "boolean",
+                  "description": "Design-system mode: true when the variant was read visually from a component sheet rather than from Figma variant properties."
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "reference",
+                "source"
+              ]
+            }
+          },
+          "breakpoint": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Web platforms only: the CSS width this screen was designed at; id is then <base>@<breakpoint>."
+          },
+          "base": {
+            "type": "string",
+            "pattern": "^[^@]+$",
+            "description": "Web platforms only: the screen name without @width."
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "states"
+        ]
+      }
+    },
+    "tokens": {
+      "type": "object",
+      "properties": {
+        "colors": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "hex": {
+                "type": "string",
+                "pattern": "^#[0-9A-Fa-f]{6}$"
+              },
+              "name": {
+                "type": "string"
+              },
+              "coverage": {
+                "type": "number"
+              },
+              "origin": {
+                "type": "string",
+                "enum": [
+                  "figma",
+                  "extracted", "identity", "dtcg"
+                ]
+              },
+              "modes": {
+                "type": "object",
+                "properties": {
+                  "dark": {
+                    "type": "string",
+                    "pattern": "^#[0-9A-Fa-f]{6}$"
+                  }
+                },
+                "additionalProperties": false,
+                "description": "Other appearances of this token. Only values the design holds; see skills/plan/references/dark-mode.md."
+              },
+              "source": {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "variable",
+                      "style",
+                      "dtcg"
+                    ]
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "id": {
+                    "type": "string"
+                  },
+                  "collection": {
+                    "type": "string"
+                  },
+                  "node": {
+                    "type": "string"
+                  },
+                  "alias_of": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "name"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "hex",
+              "origin"
+            ]
+          }
+        },
+        "typography": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "size": {
+                "type": "number"
+              },
+              "weight": {
+                "type": "number"
+              },
+              "line_height": {
+                "type": "number"
+              },
+              "family": {
+                "type": "string"
+              },
+              "origin": {
+                "type": "string",
+                "enum": [
+                  "figma",
+                  "extracted", "identity", "dtcg"
+                ]
+              },
+              "source": {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "variable",
+                      "style",
+                      "dtcg"
+                    ]
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "id": {
+                    "type": "string"
+                  },
+                  "collection": {
+                    "type": "string"
+                  },
+                  "node": {
+                    "type": "string"
+                  },
+                  "alias_of": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "name"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "name",
+              "size",
+              "weight"
+            ]
+          }
+        },
+        "spacing": {
+          "type": "array",
+          "items": {
+            "type": ["number", "object"],
+            "properties": {
+              "value": {
+                "type": "number"
+              },
+              "name": {
+                "type": "string"
+              },
+              "origin": {
+                "type": "string",
+                "enum": [
+                  "figma",
+                  "extracted", "identity", "dtcg"
+                ]
+              },
+              "source": {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "variable",
+                      "style",
+                      "dtcg"
+                    ]
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "id": {
+                    "type": "string"
+                  },
+                  "collection": {
+                    "type": "string"
+                  },
+                  "node": {
+                    "type": "string"
+                  },
+                  "alias_of": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "name"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "value",
+              "origin"
+            ]
+          }
+        },
+        "radii": {
+          "type": "array",
+          "items": {
+            "type": ["number", "object"],
+            "properties": {
+              "value": {
+                "type": "number"
+              },
+              "name": {
+                "type": "string"
+              },
+              "origin": {
+                "type": "string",
+                "enum": [
+                  "figma",
+                  "extracted", "identity", "dtcg"
+                ]
+              },
+              "source": {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "variable",
+                      "style",
+                      "dtcg"
+                    ]
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "id": {
+                    "type": "string"
+                  },
+                  "collection": {
+                    "type": "string"
+                  },
+                  "node": {
+                    "type": "string"
+                  },
+                  "alias_of": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "name"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "value",
+              "origin"
+            ]
+          }
+        }
+      },
+      "required": [
+        "colors",
+        "typography",
+        "spacing",
+        "radii"
+      ]
+    },
+    "assets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "icon",
+              "illustration"
+            ]
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "path",
+          "kind",
+          "name"
+        ]
+      }
+    },
+    "design_system": {
+      "type": "object",
+      "properties": {
+        "signals": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "figma-naming",
+                  "component-set",
+                  "variables",
+                  "library",
+                  "repetition"
+                ]
+              },
+              "detail": {
+                "type": "string"
+              },
+              "evidence": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "kind",
+              "detail"
+            ]
+          }
+        },
+        "component_candidates": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "occurrences": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "screens": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "variants": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "name",
+              "occurrences",
+              "screens",
+              "variants"
+            ]
+          }
+        }
+      },
+      "required": [
+        "signals",
+        "component_candidates"
+      ]
+    }
+  },
+  "required": [
+    "version",
+    "sources",
+    "screens",
+    "tokens",
+    "assets"
+  ],
+  "additionalProperties": false
+}

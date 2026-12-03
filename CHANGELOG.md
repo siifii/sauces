@@ -1,0 +1,76 @@
+# Changelog
+
+All notable changes to Sauces. Versions follow [Semantic Versioning](https://semver.org/).
+
+## [Unreleased]
+
+### Added
+- `web-svelte` platform: Svelte 5 (runes, snippets, scoped styles) on SvelteKit or Vite, with a single-file-component linter (`lint_generated.py --platform web-svelte`), four skill references (scan-project, scaffold, build, verify) and two example targets (`web-svelte-vite`, `web-svelte-kit`).
+- First-run setup: `/sauces:cook` checks for Pillow and numpy and offers to install them in `~/.sauces-venv` (never the system Python). A SessionStart hook (`hooks/hooks.json`, `scripts/session_env.py`) puts that folder on PATH in every later session.
+- W3C Design Tokens (DTCG `.tokens.json` / `.tokens`) support in `ingest` via stdlib-only `scripts/parse_dtcg.py` (colors, sRGB objects, aliases with cycle detection, `px`/`rem` spacing & radii, typography composites, and dark-mode `$extensions`), with `origin: "dtcg"` provenance in `manifest-schema.json` and `.sauces/report.html`.
+- Rendered-DOM accessibility checks (`missing_names`, `low_contrast`, `focus_not_visible`) in Playwright web verification (`skills/verify/references/web-capture.md`).
+- CSF3 Storybook story guidance (`*.stories.tsx` / `*.stories.ts`) in `web-react` and `web-vue` build references when Storybook is already present.
+- Contributor check script (`scripts/dev/check.sh`) and GitHub issue templates (`.github/ISSUE_TEMPLATE/`).
+- **Design vs built compare view.** The report opens (under the summary) with one viewer per rendered state: slide a divider between the design and the build, fade one over the other, blink between them, or see the difference heatmap. A slider steps through the fix rounds with each round's score, and numbered markers sit on the areas that differ, each with a sentence saying what it is and whether it was fixed or left. It works without JavaScript (stacked images) and makes no network request. `report_render.py --compare-width` sets the image width (default 720).
+- `visual_diff.py` writes `regions` to `score.json`: up to 8 numbered boxes around the areas that differ, measured from the pixels.
+- `verify` saves `differences` per state in `summary.json` (round, regions, one plain sentence, `fixed` / `left` / `rejected`), and the fidelity-checker names the measured regions instead of estimating positions. After the fix loop one explain-only pass covers the final round; `--lite` skips it.
+
+### Changed
+- The report's Fidelity section links to the compare view instead of repeating the design, built and difference images.
+- Plugin directory: CI publishes a plugin-only build to the `directory` branch (`scripts/dev/build_directory.py`). The icon moved to `.claude-plugin/icon.png`.
+- Marketplace and plugin descriptions list every platform and the design session; author shown as "Kareem Alsaifi".
+- `/sauces:design` looks for design files already in the project (Figma files and links, PDFs, SVGs, screen screenshots) before interviewing, and offers to build from them instead.
+- When someone answers the interview with features ("a daily report", "a notification at pickup"), the design session saves them in `answers.features`, works the ones that belong on the current screen into it, and offers the rest as next screens (`--screens`) at hand-off.
+- The design session saves the platform answer as scaffold IDs (`["flutter"]`), so scaffold preselects it without guessing from the person's words.
+
+## [0.4.0] - 2026-12-01
+
+### Added
+- **`/sauces:design`, a design session for people with no design.** Quick or deep identity interview, three distinct screen directions cited to the person's words, feedback rounds until approval, an RTL render, then the approved screens and identity go through the normal pipeline. Only runs when there is no design.
+- `scripts/design_check.py` flags generic-AI design tells (gradient text, indigo/violet gradients, colored glows, glass everywhere, emoji, tracked uppercase, all-pill, looping animation, lorem ipsum), low contrast with the nearest passing shade, small targets, and directions that are the same tokens or the same layout.
+- Identity schema (`skills/design/references/identity-schema.json`); ingest takes session tokens and text exactly; build applies the voice and fonts; the report gets an Identity section.
+- `eval.py --design-session BRIEF_DIR` and a `design` column; sample brief `examples/briefs/bakery`. Recorded baseline: design session → `web-vue`, PASS (fidelity 97.8, design check clean).
+- `check_json.py` supports `minLength`, `minItems` and `maxItems`.
+
+## [0.3.0] - 2026-12-01
+
+### Added
+- **`web-vue` platform.** Vue 3 on Vite, and Nuxt 3 (detected, or scaffolded with `/sauces:scaffold vue --nuxt`). `<script setup lang="ts">` components with typed props, emits and slots, scoped styles with logical properties, vue-i18n or @nuxtjs/i18n catalogs. Scan, scaffold, build and verify references.
+- `lint_generated.py --platform web-vue` lints `.vue` files: the template through the markup linter (bound `:for`/`:id` label pairs and bound `:aria-label` count as labelled), class and style bindings, the script and style blocks.
+- Eval and schemas accept `web-vue`. Fixtures `web-vue-vite` and `web-vue-nuxt`, built in the `web` test suite. Recorded Vue baseline: 3/3 PASS (fidelity 97.7–98.0).
+- Build references for every platform keep always-left-to-right values (email, URL, phone, password, codes) left to right inside right-to-left layouts.
+
+### Fixed
+- The web-vue build reference no longer suggests a `// TODO` comment inside a JSON catalog (invalid JSON); untranslated keys go in `.sauces/todos.json`.
+
+## [0.2.0] - 2026-11-27
+
+### Added
+- **Web platforms.** `web-react` (React 19 with Next.js App/Pages Router or Vite; Tailwind v3/v4, CSS Modules, CSS-in-JS; next-intl, react-i18next) and `web-html` (plain HTML/CSS/JS, Eleventy, Astro; custom elements in light DOM). Each has scan, scaffold, build and verify references.
+- **Responsive designs.** Frames of one screen at several widths become `<screen>@<width>` screens; plan maps them to the project's breakpoints; verify scores every designed width and lists other widths as "not designed, not verified".
+- **Playwright verify for the web**, pinned (1.61.1), with no `package.json` added to static sites. Captures are clipped to the design frame; a keyboard (Tab) reachability check is reported.
+- **Web lint rules** in `lint_generated.py`: hard-coded colors and strings, physical directions (CSS, style objects, Tailwind utilities in class contexts), basic accessibility, inline styles and unclosed tags (stdlib HTML parser).
+- `/sauces:scaffold react` (Vite, `--next` for Next.js) and `/sauces:scaffold html` (no build step).
+- Sample design `examples/designs/login-web` (phone and desktop frames) and fixtures `web-react-vite`, `web-react-next`, `web-html`.
+- Report: a Breakpoints table for web runs. Demo GIF and a hosted sample report.
+- Eval: web platforms, per-breakpoint fidelity, and a recorded web baseline (5/5 PASS).
+
+### Fixed
+- Mobile workflow repairs from live runs: SwiftUI safe-area handling, the Compose Multiplatform iOS launch crash, right-to-left fallbacks for untranslated strings, Expo Android capture without Expo Go.
+- `check_json.py` supports `if`/`then`/`else`.
+- Eval no longer lints web build output (`dist/`, `.next/`, ...).
+
+## [0.1.0] - 2026-11-26
+
+### Added
+- The pipeline: ingest, scan-project, plan (approval gate), build, verify, report, and `cook` to run it end to end with resume.
+- Platforms: Flutter, Android Jetpack Compose, SwiftUI, Compose Multiplatform, React Native (Expo or bare).
+- Follow, advise and create modes; design-system structure choice; design audit with cited guidelines.
+- Localization and right-to-left as first-class: strings in the project's catalogs in every locale, RTL renders checked.
+- Visual verification scored 0-100 with up to three fix rounds, and a self-contained HTML report.
+
+[Unreleased]: https://github.com/siifii/sauces/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/siifii/sauces/compare/v0.3.0...v0.4.0
+[0.3.0]: https://github.com/siifii/sauces/compare/v0.2.0...v0.3.0
+[0.2.0]: https://github.com/siifii/sauces/compare/v0.1.0...v0.2.0
+[0.1.0]: https://github.com/siifii/sauces/releases/tag/v0.1.0

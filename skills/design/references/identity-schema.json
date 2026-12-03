@@ -1,0 +1,508 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Sauces design-session identity (.sauces/identity/identity.json)",
+  "description": "The approved look and voice. Every value traces back to the brief; reasons say how.",
+  "type": "object",
+  "required": [
+    "name",
+    "reasons",
+    "colors",
+    "type",
+    "shape",
+    "icons",
+    "voice",
+    "locales",
+    "rtl"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "reasons": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "colors": {
+      "type": "object",
+      "required": [
+        "brand",
+        "on-brand",
+        "surface",
+        "surface-variant",
+        "text",
+        "text-variant",
+        "outline",
+        "error",
+        "success"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "brand": {
+          "type": "object",
+          "required": [
+            "light",
+            "dark",
+            "reason"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "light": {
+              "type": "string",
+              "pattern": "^#[0-9A-Fa-f]{6}$"
+            },
+            "dark": {
+              "type": "string",
+              "pattern": "^#[0-9A-Fa-f]{6}$"
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "on-brand": {
+          "type": "object",
+          "required": [
+            "light",
+            "dark",
+            "reason"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "light": {
+              "type": "string",
+              "pattern": "^#[0-9A-Fa-f]{6}$"
+            },
+            "dark": {
+              "type": "string",
+              "pattern": "^#[0-9A-Fa-f]{6}$"
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "surface": {
+          "type": "object",
+          "required": [
+            "light",
+            "dark",
+            "reason"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "light": {
+              "type": "string",
+              "pattern": "^#[0-9A-Fa-f]{6}$"
+            },
+            "dark": {
+              "type": "string",
+              "pattern": "^#[0-9A-Fa-f]{6}$"
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "surface-variant": {
+          "type": "object",
+          "required": [
+            "light",
+            "dark",
+            "reason"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "light": {
+              "type": "string",
+              "pattern": "^#[0-9A-Fa-f]{6}$"
+            },
+            "dark": {
+              "type": "string",
+              "pattern": "^#[0-9A-Fa-f]{6}$"
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "text": {
+          "type": "object",
+          "required": [
+            "light",
+            "dark",
+            "reason"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "light": {
+              "type": "string",
+              "pattern": "^#[0-9A-Fa-f]{6}$"
+            },
+            "dark": {
+              "type": "string",
+              "pattern": "^#[0-9A-Fa-f]{6}$"
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "text-variant": {
+          "type": "object",
+          "required": [
+            "light",
+            "dark",
+            "reason"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "light": {
+              "type": "string",
+              "pattern": "^#[0-9A-Fa-f]{6}$"
+            },
+            "dark": {
+              "type": "string",
+              "pattern": "^#[0-9A-Fa-f]{6}$"
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "outline": {
+          "type": "object",
+          "required": [
+            "light",
+            "dark",
+            "reason"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "light": {
+              "type": "string",
+              "pattern": "^#[0-9A-Fa-f]{6}$"
+            },
+            "dark": {
+              "type": "string",
+              "pattern": "^#[0-9A-Fa-f]{6}$"
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "error": {
+          "type": "object",
+          "required": [
+            "light",
+            "dark",
+            "reason"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "light": {
+              "type": "string",
+              "pattern": "^#[0-9A-Fa-f]{6}$"
+            },
+            "dark": {
+              "type": "string",
+              "pattern": "^#[0-9A-Fa-f]{6}$"
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "success": {
+          "type": "object",
+          "required": [
+            "light",
+            "dark",
+            "reason"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "light": {
+              "type": "string",
+              "pattern": "^#[0-9A-Fa-f]{6}$"
+            },
+            "dark": {
+              "type": "string",
+              "pattern": "^#[0-9A-Fa-f]{6}$"
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      }
+    },
+    "type": {
+      "type": "object",
+      "required": [
+        "heading",
+        "body",
+        "scale"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "heading": {
+          "type": "object",
+          "required": [
+            "family",
+            "source_url",
+            "license"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "family": {
+              "type": "string",
+              "minLength": 1
+            },
+            "source_url": {
+              "type": "string"
+            },
+            "license": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "body": {
+          "type": "object",
+          "required": [
+            "family",
+            "source_url",
+            "license"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "family": {
+              "type": "string",
+              "minLength": 1
+            },
+            "source_url": {
+              "type": "string"
+            },
+            "license": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "scale": {
+          "type": "array",
+          "minItems": 3,
+          "items": {
+            "type": "number",
+            "minimum": 8
+          }
+        }
+      }
+    },
+    "shape": {
+      "type": "object",
+      "required": [
+        "radius",
+        "spacing",
+        "elevation"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "radius": {
+          "type": "object",
+          "required": [
+            "s",
+            "m",
+            "l"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "s": {
+              "type": "number",
+              "minimum": 0
+            },
+            "m": {
+              "type": "number",
+              "minimum": 0
+            },
+            "l": {
+              "type": "number",
+              "minimum": 0
+            }
+          }
+        },
+        "spacing": {
+          "type": "array",
+          "minItems": 3,
+          "items": {
+            "type": "number",
+            "minimum": 0
+          }
+        },
+        "elevation": {
+          "enum": [
+            "shadow",
+            "border",
+            "flat"
+          ]
+        }
+      }
+    },
+    "icons": {
+      "type": "object",
+      "required": [
+        "style",
+        "stroke",
+        "set"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "style": {
+          "enum": [
+            "outline",
+            "filled"
+          ]
+        },
+        "stroke": {
+          "type": "number",
+          "minimum": 0
+        },
+        "set": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "imagery": {
+      "type": "string"
+    },
+    "motion": {
+      "type": "object",
+      "required": [
+        "feel",
+        "duration_ms"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "feel": {
+          "enum": [
+            "calm",
+            "snappy"
+          ]
+        },
+        "duration_ms": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    },
+    "voice": {
+      "type": "object",
+      "required": [
+        "rules",
+        "examples"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "rules": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 5,
+          "items": {
+            "type": "object",
+            "required": [
+              "rule",
+              "do",
+              "dont"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "rule": {
+                "type": "string",
+                "minLength": 1
+              },
+              "do": {
+                "type": "string",
+                "minLength": 1
+              },
+              "dont": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        "examples": {
+          "type": "object",
+          "required": [
+            "greeting",
+            "empty",
+            "error"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "greeting": {
+              "type": "string",
+              "minLength": 1
+            },
+            "empty": {
+              "type": "string",
+              "minLength": 1
+            },
+            "error": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      }
+    },
+    "anti": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "locales": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]+)*$"
+      }
+    },
+    "rtl": {
+      "type": "boolean"
+    },
+    "accepted_contrast": {
+      "type": "array",
+      "description": "Contrast pairs under WCAG AA the person chose to keep after seeing the nearest passing shade; passed to design_check.py --accept.",
+      "items": {
+        "enum": [
+          "text/surface",
+          "text-variant/surface",
+          "text/surface-variant",
+          "on-brand/brand",
+          "error/surface"
+        ]
+      }
+    }
+  }
+}
