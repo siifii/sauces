@@ -4,6 +4,8 @@ All notable changes to Sauces. Versions follow [Semantic Versioning](https://sem
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-06
+
 ### Added
 - `web-svelte` platform: Svelte 5 (runes, snippets, scoped styles) on SvelteKit or Vite, with a single-file-component linter (`lint_generated.py --platform web-svelte`), four skill references (scan-project, scaffold, build, verify) and two example targets (`web-svelte-vite`, `web-svelte-kit`).
 - First-run setup: `/sauces:cook` checks for Pillow and numpy and offers to install them in `~/.sauces-venv` (never the system Python). A SessionStart hook (`hooks/hooks.json`, `scripts/session_env.py`) puts that folder on PATH in every later session.
@@ -69,7 +71,8 @@ All notable changes to Sauces. Versions follow [Semantic Versioning](https://sem
 - Localization and right-to-left as first-class: strings in the project's catalogs in every locale, RTL renders checked.
 - Visual verification scored 0-100 with up to three fix rounds, and a self-contained HTML report.
 
-[Unreleased]: https://github.com/siifii/sauces/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/siifii/sauces/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/siifii/sauces/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/siifii/sauces/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/siifii/sauces/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/siifii/sauces/compare/v0.1.0...v0.2.0
