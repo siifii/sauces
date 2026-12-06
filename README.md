@@ -4,7 +4,7 @@
 
 # Sauces
 
-**Hand it a design. Get back screens that look like your own team wrote them.**
+**Your designer sent PNGs. Your app has years of habits.<br/>Sauces makes them get along.**
 
 *We make the sauce; you make the sandwich.*
 
@@ -36,26 +36,28 @@
 
 <p align="center"><sub>A real run on the Next.js sample app. Open the full <a href="https://siifii.github.io/sauces/demo/report.html">sample report</a> from a run on the Vite React sample and drag the divider between design and build yourself.</sub></p>
 
-Sauces is a plugin for [Claude Code](https://code.claude.com). Give it a Figma link, a few screenshots, a PDF, some SVG icons or a design-tokens file, and it builds those screens inside the mobile app or website you already have.
+Here's how a new screen usually goes. The designer drops a few PNGs in chat. Someone rebuilds them by hand, guesses the spacing, hard-codes three strings, forgets the Arabic layout, and the result is close enough until QA disagrees.
 
-Most design-to-code tools want a tidy Figma file and a brand-new app. Most teams have a codebase with years of habits in it and a designer who sent PNGs over chat. Sauces is built for that second case. It reads your project before it writes a line, so the new screens use your architecture, your theme, your components and your translation files. Then it renders every state, holds it up against the design, fixes what's off, and hands you a report you can open in any browser.
+Sauces is a [Claude Code](https://code.claude.com) plugin that does that job properly. Give it Figma links, screenshots, PDFs, SVG icons or a design-tokens file. It reads your project first, then builds the screens with your components, your theme, your architecture and your translation files, as if your own team wrote them. Then it renders every state, scores each one against the design, fixes what's off and hands you a report that shows design and build side by side.
 
-Nine platforms, one command:
+Nine platforms. One command.
 
 ```text
 /sauces:cook ./designs/login.png
 ```
 
+And if there's no design at all, Sauces sits down with you like a designer would, works out your brand, shows you three real directions and builds the one you pick.
+
 ## Install
 
-Inside Claude Code:
+Two lines inside Claude Code:
 
 ```text
 /plugin marketplace add siifii/sauces
 /plugin install sauces@sauces
 ```
 
-Sauces needs Python 3 with Pillow and numpy for its image work. You don't have to set that up. The first `/sauces:cook` checks for them and, if they're missing, offers to install them into their own folder (`~/.sauces-venv`) so your system Python stays untouched. Restart Claude Code once after that; a session hook puts the folder on your PATH from then on. To do it yourself:
+That's it. Sauces needs Python 3 with Pillow and numpy for its image work, and you don't have to set them up: the first `/sauces:cook` checks and, if they're missing, offers to install them into their own folder (`~/.sauces-venv`) so your system Python stays untouched. Restart Claude Code once afterwards and a session hook finds them from then on. Prefer doing it yourself?
 
 ```bash
 python3 -m venv ~/.sauces-venv && ~/.sauces-venv/bin/pip install pillow numpy
@@ -69,19 +71,23 @@ Open Claude Code in your app's folder and run:
 /sauces:cook ./designs/login.png ./designs/login-error.png
 ```
 
-Sources can be mixed in one call: `https://figma.com/design/...`, `./designs/*.png`, `./flow.pdf`, `./brand.tokens.json`. Point it at a folder and it picks up every design file inside.
+Throw in whatever you have, mixed in one call: `https://figma.com/design/...`, `./designs/*.png`, `./flow.pdf`, `./brand.tokens.json`. Point it at a folder and it picks up every design file inside.
 
 Add `--lite` for a quicker, cheaper first pass (one width per web screen, one fix round, no determinism check).
 
-Sauces stops once to show you the plan, and nothing is written until you approve it. If you stop halfway, run the same command again and it carries on from the last finished step. If nothing changed since the last run, it does nothing.
+You stay in charge. Sauces stops once to show you the plan and writes nothing until you approve it. Stop halfway and run the same command again, and it carries on from the last finished step. Run it when nothing changed, and it does nothing.
 
 ### No design yet?
 
-Run `/sauces:design`. It works the way a designer would on a first call with a client. Pick a **quick** session (about five questions) or a **deep** one that starts with your brand: who it's for, the feeling you want, colors you love and hate, how you talk to people. If you mention features along the way ("a daily report", "a notification at pickup"), it fits the ones that belong on this screen and offers the rest as next screens.
+Most tools stop here. Sauces starts a design session with `/sauces:design`, and it takes it as seriously as a designer on a first call with a client.
 
-You then get three directions that actually differ from each other, rendered as real screens in your browser, each one traced back to something you said. You give feedback, it revises, and you keep going until you approve one. Before you see any of them, a checker throws out the generic AI look (gradient text, the default purple, neon glows, emoji icons, pills on everything) along with hard-to-read colors and buttons too small to tap. If your app ships in Arabic or another right-to-left language, you see the screens that way too. The approved screens then go through the normal pipeline.
+1. **It gets to know you.** Pick a **quick** session (about five questions) or a **deep** one that starts with your brand: who it's for, the feeling you're after, colors you love and hate, how you talk to people. Mention features along the way ("a daily report", "a notification at pickup") and it works the ones that belong on this screen into it and saves the rest as your next screens.
+2. **It shows you three real directions.** Each one has its own layout, type and color, renders in your browser, and traces back to something you said.
+3. **It throws out the AI look before you see it.** A checker rejects gradient text, the default purple, neon glows, emoji icons and pills on everything, plus hard-to-read colors and buttons too small to tap. If your app ships in Arabic or another right-to-left language, you see it that way too.
+4. **It revises with you** until you approve one.
+5. **It builds the winner** through the full pipeline below, into your project or a fresh one.
 
-It only kicks in when there's no design. If you already have files in the project (Figma links, PDFs, SVGs, screenshots), it finds them and offers to build from those instead. It designs the app's look and voice, not logos or brand names.
+It only runs when there's no design. If design files are already sitting in the project (Figma links, PDFs, SVGs, screenshots), it finds them and offers to build from those instead. It designs your app's look and voice; logos and brand names stay yours.
 
 ## How it works
 
@@ -90,54 +96,54 @@ ingest → scan → plan → (you approve) → build → verify → report
 ```
 
 1. **Ingest** reads your design sources into screens, states, tokens and assets, with one reference image per state.
-2. **Scan** profiles your project: platform, architecture, theme, existing components, languages.
-3. **Plan** decides, for every piece of the design, whether to reuse a component you have, extend one, make a new one, or turn it into a token (a color, a spacing step, a font). It also suggests a design-system structure and lists the strings and dependencies it will add.
-4. **Build** writes the code the way your project already writes code: tokens, assets, atoms, molecules, organisms, then screens. Every string is localized and every control is accessible.
-5. **Verify** renders each state with your project's own test tooling and scores it from 0 to 100 against the design. Anything under the threshold gets fixed and re-rendered, up to three rounds. It also renders right-to-left.
-6. **Report** writes `.sauces/report.html`, one self-contained file you can open or send to someone.
+2. **Scan** studies your project: platform, architecture, theme, existing components, languages.
+3. **Plan** decides, piece by piece, whether to reuse a component you have, extend one, make a new one, or turn it into a token (a color, a spacing step, a font). It also suggests a design-system structure and lists every string and dependency it will add.
+4. **Build** writes code the way your project already writes code: tokens, assets, atoms, molecules, organisms, then screens. Every string is localized, every control is accessible.
+5. **Verify** renders each state with your project's own test tooling and scores it from 0 to 100 against the design. Under the bar? It fixes and re-renders, up to three rounds. Then it does it all again right-to-left.
+6. **Report** writes `.sauces/report.html`, one self-contained file you can open anywhere or send to your team.
 
-Sauces looks at your folder and picks how to behave:
+It reads the room before it starts:
 
 | Your folder has | Sauces will |
 |---|---|
-| An app it supports (at the root or in a subfolder) | Follow your existing patterns. If it spots a best-practice gap it suggests a fix, but the default is to leave your code alone. |
+| An app it supports (at the root or in a subfolder) | Follow your existing patterns. Spot a best-practice gap and it suggests a fix, but the default is to leave your code alone. |
 | Nothing yet (a README, docs, dotfiles or designs) | Offer to create a new project with the platform's official tools, then build into it. |
 | Several apps, or one it can't place | Ask which one to use. It won't guess. |
 
 ## What you get
 
-### Code that fits in
+### Code your team would have written
 
-Sauces never quietly overwrites your components. It reuses them, adds optional parameters, or wraps them, and when none of that works it asks. You see each of those decisions in the plan before any code exists. Icons become real project assets. If your web project already uses Storybook, new React and Vue components come with CSF3 stories.
+Sauces never quietly overwrites your components. It reuses them, adds optional parameters, or wraps them, and when none of that works it asks. Every one of those calls is in the plan before any code exists. Icons become real project assets. Already using Storybook on the web? New React and Vue components come with CSF3 stories.
 
 ### Every string translated, every layout mirrored
 
-Localization is where Sauces does the most work. Each piece of text goes into your real string catalogs (Android `res/`, Flutter ARB files, Xcode catalogs, next-intl, vue-i18n, Paraglide and the rest) in every language you ship. Existing keys get reused instead of duplicated. Right-to-left layouts are rendered and checked, while emails, URLs, phone numbers and codes stay left to right where they should. Turn on the pseudo-locale and every screen also renders with accented text about 30% longer, which makes hard-coded and clipped strings jump out. When you're ready, `/sauces:translate ar fr` fills the missing translations and marks each one as machine-translated so a person reviews it.
+This is where most hand-built screens cut corners, and where Sauces does the most work. Every piece of text lands in your real string catalogs (Android `res/`, Flutter ARB files, Xcode catalogs, next-intl, vue-i18n, Paraglide and the rest) in every language you ship. Existing keys get reused, not duplicated. Right-to-left layouts are rendered and checked, while emails, URLs, phone numbers and codes stay left to right where they belong. Turn on the pseudo-locale and every screen also renders with accented text about 30% longer, so hard-coded and clipped strings jump out at you. When you're ready, `/sauces:translate ar fr` fills the missing translations and marks each one as machine-translated for a person to review.
 
-### Proof that it matches
+### See the match for yourself
 
-The report opens with a compare view for every rendered state. Slide a divider between the design and the build, fade one over the other, blink between them, or look at the difference heatmap. A slider walks through each fix round with its score. Numbered markers sit on the areas that still differ, each with one sentence saying what it is and whether it was fixed or left (and why). It works without JavaScript and makes no network requests.
+You don't have to take its word for it. The report opens with a compare view for every rendered state: drag a divider between design and build, fade one over the other, blink between them, or look at the difference heatmap. A slider steps through each fix round with its score. Numbered markers sit on whatever still differs, each with one sentence saying what it is and whether it got fixed or left (and why). It works without JavaScript and makes no network requests.
 
-For the web, verify uses Playwright in Chromium at every width you designed, so one responsive screen gets checked as a phone frame and a desktop frame. It also checks the rendered page for missing accessible names, low contrast and invisible focus, and reports whether everything is reachable with Tab. Widths you didn't design are listed as "not designed, not verified" rather than guessed at.
+On the web, verify runs Playwright in Chromium at every width you designed, so one responsive screen is checked as a phone frame and as a desktop frame. It also checks the live page for missing accessible names, low contrast and invisible focus, and tells you whether everything is reachable with Tab. Widths you didn't design are listed as "not designed, not verified" instead of guessed at.
 
-### A design audit
+### A second pair of eyes on the design
 
-Sauces reviews the design itself for low contrast, tap targets that are too small and colors that are nearly the same, and says which guideline each finding comes from. You pick which ones to fix.
+Sauces reviews the design itself for low contrast, tap targets that are too small and colors that are nearly the same, and names the guideline behind each finding. You decide which ones to fix.
 
-### The report
+### A report worth forwarding
 
-Besides the compare view, `.sauces/report.html` has a component graph, reuse stats, fidelity scores per state and width, localization status, the design audit, open TODOs, best practices for your platform and next steps. Runs that started from `/sauces:design` get an Identity section too.
+Next to the compare view, `.sauces/report.html` has a component graph, reuse stats, fidelity scores per state and width, localization status, the design audit, open TODOs, best practices for your platform and next steps. Runs that started from `/sauces:design` get an Identity section with the look and voice you approved.
 
-Anything Sauces couldn't read shows up in the summary and the report. It never skips a file without telling you.
+And nothing goes missing quietly. Anything Sauces couldn't read is called out in the summary and the report.
 
 ## Commands
 
-`cook` runs the whole pipeline. Every step also has its own command:
+`cook` runs the whole pipeline. Want just one step? Every step has its own command:
 
 | Command | What it does |
 |---|---|
 | `/sauces:cook <sources…>` | The whole thing, start to finish, with resume |
-| `/sauces:design [--quick\|--deep]` | No design? Design it together first, then build it |
+| `/sauces:design [--quick\|--deep]` | No design? Run a design session, then build the winner |
 | `/sauces:ingest <sources…>` | Read the designs into `.sauces/manifest.json` |
 | `/sauces:scan-project` | Profile your project into `.sauces/project-profile.json` |
 | `/sauces:scaffold [flutter\|android\|ios\|kmp\|react-native\|react\|vue\|svelte\|html]` | Create a new project in an empty folder |
@@ -219,7 +225,7 @@ Sauces runs inside your Claude Code session. It doesn't bundle an MCP server and
 
 ## Status
 
-Alpha (v0.5). See the [changelog](CHANGELOG.md).
+Alpha (v0.5), and moving fast. See the [changelog](CHANGELOG.md).
 
 All nine platforms have scan, scaffold, build and verify. Flutter and the web platforms have had the most use, and the recorded web runs all pass at 97.5 or higher (numbers under Development). Full end-to-end runs on the native mobile platforms haven't been validated yet, so expect rough edges there. If something breaks, please [open an issue](https://github.com/siifii/sauces/issues).
 
