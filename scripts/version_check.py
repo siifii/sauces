@@ -7,7 +7,7 @@ script. At most once a day it asks the public repository for its release tags
 the answer in <root>/.sauces/version-check.json. Prints one line:
 
     Sauces v0.5.0
-    Sauces v0.4.0 (v0.5.0 is out: update with `claude plugin marketplace update sauces`, then `claude plugin update sauces@sauces`, and restart Claude Code)
+    Sauces v0.4.0 (v0.5.0 is out: update with `claude plugin marketplace update sauces && claude plugin update sauces@sauces` and restart Claude Code, or turn on auto-update in /plugin > Marketplaces)
 
 No network, no git, or a slow answer: prints the installed version only.
 --latest TAG skips the network (tests). Always exits 0, so cook never stops on it.
@@ -21,8 +21,8 @@ from pathlib import Path
 
 REPO_URL = "https://github.com/siifii/sauces"
 DAY = 24 * 3600
-UPDATE = ("update with `claude plugin marketplace update sauces`, then "
-          "`claude plugin update sauces@sauces`, and restart Claude Code")
+UPDATE = ("update with `claude plugin marketplace update sauces && claude plugin update "
+          "sauces@sauces` and restart Claude Code, or turn on auto-update in /plugin > Marketplaces")
 
 
 def parse(v):

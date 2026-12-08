@@ -10,7 +10,7 @@
 
 [![Claude Code plugin](https://img.shields.io/badge/Claude_Code-plugin-D97757?logo=claude&logoColor=white)](https://code.claude.com/docs/en/plugins)
 [![CI](https://github.com/siifii/sauces/actions/workflows/ci.yml/badge.svg)](https://github.com/siifii/sauces/actions/workflows/ci.yml)
-[![Version](https://img.shields.io/badge/version-0.5.0-orange)](.claude-plugin/plugin.json)
+[![Version](https://img.shields.io/badge/version-0.6.0-orange)](.claude-plugin/plugin.json)
 [![Status](https://img.shields.io/badge/status-alpha-yellow)](#status)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
@@ -50,14 +50,22 @@ And if there's no design at all, Sauces sits down with you like a designer would
 
 ## Install
 
-Two lines inside Claude Code:
+One line in your terminal:
+
+```bash
+claude plugin marketplace add siifii/sauces && claude plugin install sauces@sauces
+```
+
+Or the same two steps inside Claude Code:
 
 ```text
 /plugin marketplace add siifii/sauces
 /plugin install sauces@sauces
 ```
 
-To update later: `claude plugin marketplace update sauces`, then `claude plugin update sauces@sauces`, and restart Claude Code. Every `/sauces:cook` starts by printing your version and tells you when a newer one is out.
+**Stay up to date (recommended).** Run `/plugin`, open the **Marketplaces** tab, select `sauces` and turn on auto-update. Claude Code then installs every new release on its own. It's off by default for marketplaces outside Anthropic's own.
+
+To update by hand instead: `claude plugin marketplace update sauces && claude plugin update sauces@sauces`, then restart Claude Code. Every `/sauces:cook` starts by printing your version and tells you when a newer one is out.
 
 That's it. Sauces needs Python 3 with Pillow and numpy for its image work, and you don't have to set them up: the first `/sauces:cook` checks and, if they're missing, offers to install them into their own folder (`~/.sauces-venv`) so your system Python stays untouched. Restart Claude Code once afterwards and a session hook finds them from then on. Prefer doing it yourself?
 
@@ -234,7 +242,7 @@ Sauces runs inside your Claude Code session. It doesn't bundle an MCP server and
 
 ## Status
 
-Alpha (v0.5), and moving fast. See the [changelog](CHANGELOG.md).
+Alpha (v0.6), and moving fast. See the [changelog](CHANGELOG.md).
 
 All nine platforms have scan, scaffold, build and verify. Flutter and the web platforms have had the most use, and the recorded web runs all pass at 97.5 or higher (numbers under Development). Full end-to-end runs on the native mobile platforms haven't been validated yet, so expect rough edges there. If something breaks, please [open an issue](https://github.com/siifii/sauces/issues).
 

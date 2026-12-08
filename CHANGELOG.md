@@ -4,12 +4,15 @@ All notable changes to Sauces. Versions follow [Semantic Versioning](https://sem
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-08
+
 ### Added
 - Brand-color question at the plan gate: when the design's colors won't render exactly in the project's theme, plan asks first whether to match the design **exactly** (pin the theme to the design colors, app-wide) or keep the **theme**, with a table of every color that would change and by how much. Colors read from PNG/JPG pixels are flagged as approximate, and the person can send the real values (hex codes, Figma color styles, a logo SVG). A plain "approve" no longer skips the question. New `brand_colors` field in `plan-schema.json` and `skills/plan/references/brand-colors.md`.
 - The design session always asks whether the person already has brand colors and whether to match them exactly; exact colors are locked in every direction (`exact`/`source` in `identity-schema.json`).
 - `extract_palette.py` reads `.svg` files: colors come out exactly as written, with no clustering.
 - Opt-in extras: after build, cook asks which extras to run (verify full or quick, report, guide, demo) instead of always running verify and report, and records skipped stages so a resume doesn't run them. Skip the question with `--with <list>` (`all`, `none`). New `sauces_state.py skip` command and `skills/cook/references/extras.md`.
 - `/sauces:guide`: writes `docs/ui-components.md` (cheat sheet, usage rules, a real example per component, tokens) and points existing `AGENTS.md`, `CLAUDE.md`, Copilot and Cursor instructions at it, so people and AI agents reuse the components. `/sauces:guide demo` adds a dev-only component gallery per platform.
+- Install in one terminal line, and README steps to turn on auto-update for the `sauces` marketplace.
 - Version notice: `/sauces:cook` and `/sauces:design` start by printing the installed version and, at most once a day, say when a newer release is out and how to update (`scripts/version_check.py`, stdlib only, reads the repo's public tags).
 - Screen picking: with more than three screens, ingest asks which to build now. The others are kept with `deferred: true` (references only, no analysis) and `/sauces:cook --screens <ids|all>` brings them in later as an update.
 - Layout cache: ingest keeps each analyzed layout under `.sauces/layout-cache/` by image hash and never analyzes the same image twice.
@@ -90,7 +93,8 @@ All notable changes to Sauces. Versions follow [Semantic Versioning](https://sem
 - Localization and right-to-left as first-class: strings in the project's catalogs in every locale, RTL renders checked.
 - Visual verification scored 0-100 with up to three fix rounds, and a self-contained HTML report.
 
-[Unreleased]: https://github.com/siifii/sauces/compare/v0.5.0...HEAD
+[Unreleased]: https://github.com/siifii/sauces/compare/v0.6.0...HEAD
+[0.6.0]: https://github.com/siifii/sauces/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/siifii/sauces/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/siifii/sauces/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/siifii/sauces/compare/v0.2.0...v0.3.0
