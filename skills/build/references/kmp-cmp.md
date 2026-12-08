@@ -13,7 +13,7 @@ Use the preview annotation available to the project's Compose plugin and source 
 Use the project's generated Res.string and Res.plurals via Compose Multiplatform resource accessors. Add and update commonMain/composeResources/values[-locale] entries. Keep defaults complete and record missing translations in todos.json. Resolve the actual generated Res package from the build. Values that are always written left to right (email, URL, phone number, password, codes) stay left to right inside an RTL layout, while their label and placeholder stay localized and the field keeps the layout's start alignment. In shared Compose UI, give those text fields `textStyle = LocalTextStyle.current.copy(textDirection = TextDirection.Ltr, textAlign = TextAlign.Right)` only when `LocalLayoutDirection.current == LayoutDirection.Rtl`.
 
 ## Assets
-Use commonMain/composeResources/drawable with the generated Res accessors. Verify the asset format works on both mobile hosts. Keep host-only assets in their existing native locations.
+Use commonMain/composeResources/drawable with the generated Res accessors. Verify the asset format works on both mobile hosts. Keep host-only assets in their existing native locations. A multi-color logo or illustration keeps its own colors: `Image`, or `Icon(..., tint = Color.Unspecified)`, never a theme tint.
 
 ## State
 Keep seeded UI state shareable in commonMain. Follow existing StateFlow/ViewModel and DI wiring. Route native concerns through existing interfaces or expect/actual declarations.

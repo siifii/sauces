@@ -13,7 +13,7 @@ Follow the project's deployment target and use #Preview or PreviewProvider with 
 Use the app's .xcstrings catalog or existing .strings/.stringsdict tables and bundle. Text with LocalizedStringKey and String(localized:) are valid localization entry points. Ensure every generated key actually appears in the planned table and use the correct resource bundle in Swift packages. Preserve format and plural variants. Record untranslated keys in todos.json. Values that are always written left to right (email, URL, phone number, password, codes) stay left to right inside an RTL layout, while their label and placeholder stay localized and the field keeps the layout's start alignment. For those `TextField`/`SecureField`s, set `.environment(\.layoutDirection, .leftToRight)` on the input only (not its label) and `.multilineTextAlignment(.trailing)` when the locale is RTL; confirm the result in the RTL render, since alignment here depends on the SDK version.
 
 ## Assets
-Add image and color sets in the existing catalog, with Contents.json and appearance/scale variants where appropriate. Reuse SF Symbols where the installed SDK and deployment target support them.
+Add image and color sets in the existing catalog, with Contents.json and appearance/scale variants where appropriate. Reuse SF Symbols where the installed SDK and deployment target support them. A multi-color logo or illustration keeps its own colors: set the image set's render-as to Original (or `.renderingMode(.original)`); only single-color icons use template rendering with a tint.
 
 ## State
 Use the existing Observation, ObservableObject or TCA pattern with the app's ownership and injection conventions. Keep view state seedable for previews and verification.

@@ -82,3 +82,38 @@ def test_large_image_is_fast(tmp_path):
     r = run_script("extract_palette.py", str(tmp_path / "big.png"))
     assert r.returncode == 0, r.stderr
     assert time.time() - t < 10
+
+
+def test_svg_colors_are_exact(tmp_path):
+    svg = tmp_path / "logo.svg"
+    svg.write_text(
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10">'
+        '<style>.a{fill:#0b6e4f}</style>'
+        '<rect class="a" width="5" height="5"/>'
+        '<path fill="#0B6E4F" stroke="rgb(250, 200, 0)" d="M0 0h1"/>'
+        '<circle fill="none" stroke="currentColor" r="1"/>'
+        '<stop stop-color="#fff"/>'
+        '</svg>'
+    )
+    out = _run(svg)
+    assert out["colors"] == [
+        {"hex": "#0B6E4F", "uses": 2, "exact": True, "source": str(svg)},
+        {"hex": "#FAC800", "uses": 1, "exact": True, "source": str(svg)},
+        {"hex": "#FFFFFF", "uses": 1, "exact": True, "source": str(svg)},
+    ]
+
+
+def test_svg_and_png_together(tmp_path):
+    png = _split_image(tmp_path / "a.png", (255, 0, 0), (0, 0, 255))
+    svg = tmp_path / "b.svg"
+    svg.write_text('<svg xmlns="http://www.w3.org/2000/svg"><rect fill="#123456"/></svg>')
+    colors = _run(png, svg)["colors"]
+    assert [c["hex"] for c in colors] == ["#FF0000", "#0000FF", "#123456"]
+    assert "exact" not in colors[0] and colors[2]["exact"] is True
+
+
+def test_not_an_svg_exits_2(tmp_path):
+    bad = tmp_path / "x.svg"
+    bad.write_text("hello")
+    r = run_script("extract_palette.py", str(bad))
+    assert r.returncode == 2

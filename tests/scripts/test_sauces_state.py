@@ -151,3 +151,24 @@ def test_add_files_splits_newline_joined_paths(tmp_path):
     assert r.returncode == 0, r.stderr
     st = json.loads((tmp_path / ".sauces" / "state.json").read_text())
     assert st["generated_files"] == ["a/One.vue", "b/Two.vue", "c/Three.vue"]
+
+
+def test_skipped_optional_stages_count_as_done(tmp_path):
+    for s in STAGES[:4]:
+        mark(tmp_path, s, "A")
+    assert nxt(tmp_path, "A") == "verify"
+    for s in ("verify", "report"):
+        assert run_script("sauces_state.py", "skip", s, "--root", str(tmp_path)).returncode == 0
+    assert nxt(tmp_path, "A") == "done"
+    r = run_script("check_json.py", SCHEMA, str(tmp_path / ".sauces/state.json"))
+    assert r.returncode == 0, r.stdout + r.stderr
+    # Running the stage later replaces the skip.
+    mark(tmp_path, "report")
+    st = json.loads((tmp_path / ".sauces/state.json").read_text())
+    assert st["stages"]["report"]["status"] == "done"
+    assert st["stages"]["verify"]["status"] == "skipped"
+
+
+def test_only_optional_stages_can_be_skipped(tmp_path):
+    r = run_script("sauces_state.py", "skip", "build", "--root", str(tmp_path))
+    assert r.returncode == 2 and "optional" in r.stderr

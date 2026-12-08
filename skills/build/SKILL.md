@@ -33,6 +33,7 @@ From `plan.json` collect:
 
 - `structure.choice`: where new files go (each item's `path` and `layer` already follow it).
 - Chosen recommendations: every `recommendations[]` entry with `choice` ≠ `keep`, with the option's `changes` and `files`. Apply each exactly as listed, in the build-order step it belongs to (theme and token changes first). `finding_id`s such as `design-theme-*` or `strings-localization` have no scan finding behind them; that is expected.
+- `brand_colors` (`${CLAUDE_PLUGIN_ROOT}/skills/plan/references/brand-colors.md` section 3): a `provided` hex replaces the design color it matched. SVGs with their own colors keep their fills, never tinted; with `exact`, single-color icons use the design hex token, not a theme role.
 - Applied design suggestions: every `design_suggestions[]` entry with `choice: "apply"`. Its `change` replaces what the design shows for the affected element (section 4).
 - `dependency_changes`: add each package with the platform's tool (see the platform reference; Flutter: `flutter pub add <package>:<version>`, `dev:<package>` for `scope: "dev"`) before writing code that uses it.
 

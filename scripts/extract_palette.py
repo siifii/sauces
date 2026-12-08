@@ -8,10 +8,19 @@ Pools all opaque pixels (alpha >= 128) of all images, clusters them in Lab with
 k-means++ (seed 0), merges clusters closer than --merge-delta-e (CIE76), drops
 clusters under 0.5% coverage and renormalizes. Output JSON:
 {"version": 1, "colors": [{"hex": "#RRGGBB", "coverage": 0.0-1.0}, ...]}.
+
+Raster colors are approximate: k-means averages pixels, and compression and
+anti-aliasing shift them. SVG files (.svg) are read, not clustered: every
+fill, stroke, stop-color, flood-color and color value is taken exactly as
+written (hex, rgb()/rgba(), black/white) and listed as
+{"hex", "uses", "exact": true, "source": "<file>"} after the raster colors.
+none, currentColor, transparent, url(...) and inherit are skipped; opacity is
+ignored. With only SVG inputs, Pillow and numpy are not needed.
 Exit codes: 0 ok, 2 unreadable image, 3 missing dependency.
 """
 import argparse
 import json
+import re
 import sys
 
 MAX_PIXELS = 200_000
@@ -34,12 +43,69 @@ def parse_args(argv=None):
         prog="extract_palette.py",
         description="Extract a palette (hex + coverage %) from one or more images.",
     )
-    p.add_argument("images", nargs="+", help="PNG/JPG files to analyse")
+    p.add_argument("images", nargs="+", help="PNG/JPG files to cluster, or SVG files to read exact colors from")
     p.add_argument("-k", "--clusters", type=int, default=12, help="k-means cluster count (default: 12)")
     p.add_argument("--merge-delta-e", type=float, default=3.0,
                    help="merge colors closer than this ΔE (default: 3.0)")
     p.add_argument("-o", "--output", help="write JSON here instead of stdout")
     return p.parse_args(argv)
+
+
+_SVG_COLOR = re.compile(
+    r"(?<![\w-])(?:fill|stroke|stop-color|flood-color|lighting-color|color)\s*[:=]\s*[\"']?\s*"
+    r"(#[0-9A-Fa-f]{3,8}\b|rgba?\([^)]*\)|[A-Za-z]+)",
+)
+_NAMED = {"black": "#000000", "white": "#FFFFFF"}
+
+
+def _svg_hex(value):
+    """A hex/rgb()/black/white SVG color value as #RRGGBB, else None."""
+    v = value.strip()
+    if v.startswith("#"):
+        h = v[1:]
+        if len(h) in (3, 4):
+            h = "".join(c * 2 for c in h[:3])
+        elif len(h) in (6, 8):
+            h = h[:6]
+        else:
+            return None
+        return "#" + h.upper()
+    if v.lower().startswith("rgb"):
+        parts = [x.strip() for x in v[v.index("(") + 1:-1].replace("/", ",").split(",")]
+        if len(parts) < 3:
+            return None
+        rgb = []
+        for x in parts[:3]:
+            try:
+                n = float(x[:-1]) * 2.55 if x.endswith("%") else float(x)
+            except ValueError:
+                return None
+            rgb.append(max(0, min(255, round(n))))
+        return "#{:02X}{:02X}{:02X}".format(*rgb)
+    return _NAMED.get(v.lower())
+
+
+def svg_colors(paths):
+    """Exact colors written in SVG files: [{"hex", "uses", "exact", "source"}].
+
+    Ordered by uses (most first) then hex; a color in several files lists the
+    first file it appears in. Raises ValueError(path) for unreadable files.
+    """
+    found = {}
+    for path in paths:
+        try:
+            with open(path, encoding="utf-8", errors="replace") as fh:
+                text = fh.read()
+        except OSError as exc:
+            raise ValueError(path) from exc
+        if "<svg" not in text:
+            raise ValueError(path)
+        for m in _SVG_COLOR.finditer(text):
+            hx = _svg_hex(m.group(1))
+            if hx:
+                entry = found.setdefault(hx, {"hex": hx, "uses": 0, "exact": True, "source": str(path)})
+                entry["uses"] += 1
+    return sorted(found.values(), key=lambda c: (-c["uses"], c["hex"]))
 
 
 def load_pixels(paths, max_pixels=MAX_PIXELS, seed=0):
@@ -200,13 +266,18 @@ def main(argv=None):
     if args.clusters < 1:
         print("--clusters must be >= 1", file=sys.stderr)
         return 2
-    require_deps()
+    svgs = [p for p in args.images if p.lower().endswith(".svg")]
+    rasters = [p for p in args.images if not p.lower().endswith(".svg")]
+    colors = []
     try:
-        pixels = load_pixels(args.images)
+        if rasters:
+            require_deps()
+            colors = build_palette(load_pixels(rasters), args.clusters, args.merge_delta_e)
+        colors += svg_colors(svgs)
     except ValueError as exc:
         print(f"cannot read image: {exc.args[0]}", file=sys.stderr)
         return 2
-    result = {"version": 1, "colors": build_palette(pixels, args.clusters, args.merge_delta_e)}
+    result = {"version": 1, "colors": colors}
     text = json.dumps(result, indent=2)
     if args.output:
         with open(args.output, "w", encoding="utf-8") as fh:

@@ -63,6 +63,14 @@
             "reason": {
               "type": "string",
               "minLength": 1
+            },
+            "exact": {
+              "type": "boolean",
+              "description": "A brand color the person asked to match exactly: never shifted without their say-so."
+            },
+            "source": {
+              "type": "string",
+              "description": "Where an exact color came from: a file, a Figma style or 'typed by the person'."
             }
           }
         },
@@ -86,6 +94,14 @@
             "reason": {
               "type": "string",
               "minLength": 1
+            },
+            "exact": {
+              "type": "boolean",
+              "description": "A brand color the person asked to match exactly: never shifted without their say-so."
+            },
+            "source": {
+              "type": "string",
+              "description": "Where an exact color came from: a file, a Figma style or 'typed by the person'."
             }
           }
         },
@@ -109,6 +125,14 @@
             "reason": {
               "type": "string",
               "minLength": 1
+            },
+            "exact": {
+              "type": "boolean",
+              "description": "A brand color the person asked to match exactly: never shifted without their say-so."
+            },
+            "source": {
+              "type": "string",
+              "description": "Where an exact color came from: a file, a Figma style or 'typed by the person'."
             }
           }
         },
@@ -132,6 +156,14 @@
             "reason": {
               "type": "string",
               "minLength": 1
+            },
+            "exact": {
+              "type": "boolean",
+              "description": "A brand color the person asked to match exactly: never shifted without their say-so."
+            },
+            "source": {
+              "type": "string",
+              "description": "Where an exact color came from: a file, a Figma style or 'typed by the person'."
             }
           }
         },
@@ -155,6 +187,14 @@
             "reason": {
               "type": "string",
               "minLength": 1
+            },
+            "exact": {
+              "type": "boolean",
+              "description": "A brand color the person asked to match exactly: never shifted without their say-so."
+            },
+            "source": {
+              "type": "string",
+              "description": "Where an exact color came from: a file, a Figma style or 'typed by the person'."
             }
           }
         },
@@ -178,6 +218,14 @@
             "reason": {
               "type": "string",
               "minLength": 1
+            },
+            "exact": {
+              "type": "boolean",
+              "description": "A brand color the person asked to match exactly: never shifted without their say-so."
+            },
+            "source": {
+              "type": "string",
+              "description": "Where an exact color came from: a file, a Figma style or 'typed by the person'."
             }
           }
         },
@@ -201,6 +249,14 @@
             "reason": {
               "type": "string",
               "minLength": 1
+            },
+            "exact": {
+              "type": "boolean",
+              "description": "A brand color the person asked to match exactly: never shifted without their say-so."
+            },
+            "source": {
+              "type": "string",
+              "description": "Where an exact color came from: a file, a Figma style or 'typed by the person'."
             }
           }
         },
@@ -224,6 +280,14 @@
             "reason": {
               "type": "string",
               "minLength": 1
+            },
+            "exact": {
+              "type": "boolean",
+              "description": "A brand color the person asked to match exactly: never shifted without their say-so."
+            },
+            "source": {
+              "type": "string",
+              "description": "Where an exact color came from: a file, a Figma style or 'typed by the person'."
             }
           }
         },
@@ -247,6 +311,14 @@
             "reason": {
               "type": "string",
               "minLength": 1
+            },
+            "exact": {
+              "type": "boolean",
+              "description": "A brand color the person asked to match exactly: never shifted without their say-so."
+            },
+            "source": {
+              "type": "string",
+              "description": "Where an exact color came from: a file, a Figma style or 'typed by the person'."
             }
           }
         }

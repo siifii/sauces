@@ -72,3 +72,7 @@ Rules per token kind:
 - **Genuinely new values** (a color with no role match and ΔE ≥ 3 to everything, used by new components) become `token` items with `decision: "token"`, `level: "token"`, `confidence: 1`, `path` = the file where the project keeps that kind of token, and the name and value in `name`/`notes`.
 
 A `token` item never deletes, renames or changes the value of an existing token.
+
+### Brand colors
+
+While mapping colors and assets, fill `plan.brand_colors` per `${CLAUDE_PLUGIN_ROOT}/skills/plan/references/brand-colors.md` section 1.

@@ -18,7 +18,8 @@ Not a script. Cover what's missing, skip what they've already said.
 
 - **What it is and who it's for.** What the app does, who uses it, what makes this business different from others like it.
 - **The feeling.** three words a customer should feel. Ask what they'd hate it to feel like.
-- **Colors.** Colors they love and hate, and why (often a memory: the paper bags, the shop sign). Brand assets they already have: logo, brand colors, sign, packaging. Ask for a photo or file; extract colors with `extract_palette.py` (see SKILL.md).
+- **Brand colors they already have.** Always ask, even in the quick session: "Do you already have brand colors, in a logo, a brand guide, Figma color styles or hex codes?" If yes, ask for the file or the codes, then: "Should the app match them exactly, or are they a starting point I can adjust?" Exact colors are locked (SKILL.md section 2). Never assume either answer.
+- **Colors.** Colors they love and hate, and why (often a memory: the paper bags, the shop sign). Other brand assets: sign, packaging. Ask for a photo or file; extract colors with `extract_palette.py` (see SKILL.md).
 - **Places they admire or dislike.** Apps, sites, shops, cafés, magazines. Screenshots or URLs are welcome as mood inputs; take what they like about them (the calm, the type, the photos), never copied layouts, logos or assets.
 - **Shape and density.** Soft or crisp, airy or packed, through comparisons.
 - **Voice.** How they'd greet a customer at the door; formal or casual; words they'd never use. Ask for a sentence they'd actually say.
@@ -28,7 +29,7 @@ Not a script. Cover what's missing, skip what they've already said.
 
 ## Quick session
 
-5 questions at most, in this order unless their answers cover several at once: what it is and who it's for; three words for the feeling; colors they love and hate (and any logo); languages; which screens (or accept your proposal). Fill the rest yourself as stated proposals in `brief.md`, and design 1–2 screens.
+5 questions at most, in this order unless their answers cover several at once: what it is and who it's for; three words for the feeling; colors: brand colors they already have and whether to match them exactly, then what they love and hate; languages; which screens (or accept your proposal). Fill the rest yourself as stated proposals in `brief.md`, and design 1–2 screens.
 
 ## Deep session
 

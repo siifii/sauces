@@ -3,7 +3,8 @@
 
 Each snapshot folder holds manifest.json and references/. States are keyed
 <screen>--<state>. A state is `changed` when its reference size differs or the mean
-absolute pixel difference exceeds 0.5%. Tokens match by name (colors, typography) or by
+absolute pixel difference exceeds 0.5%. Screens with "deferred": true (not picked
+for the run) are left out, so a screen picked later shows as `added`. Tokens match by name (colors, typography) or by
 value (spacing, radii); copy is the text values in each state's layout.
 
 Exit codes: 0 ok, 2 unreadable input, 3 missing dependency.
@@ -46,6 +47,8 @@ def load_manifest(folder):
 def state_map(manifest):
     found = {}
     for screen in manifest.get("screens") or []:
+        if screen.get("deferred"):  # not picked for this run: not part of the design yet
+            continue
         for state in screen.get("states") or []:
             found[f"{screen.get('id')}--{state.get('id')}"] = state
     return found

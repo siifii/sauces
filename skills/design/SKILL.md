@@ -10,7 +10,7 @@ Design the app's look and voice with the person, then hand the approved screens 
 
 ## Hard rules
 
-- Run a session only when there is no design. A Figma link, screenshots, a PDF or SVGs are a design: never interview someone who has one; cook builds from it. A logo, a shop sign or a photo of their shop is a brand input, not a design: it feeds the interview.
+- Run a session only when there is no design. A Figma link, screenshots, a PDF or SVGs are a design: never interview someone who has one; cook builds from it. A logo (SVG included), brand color styles, a brand guide, a shop sign or a photo of their shop is a brand input, not a design: it feeds the interview.
 - Look and voice only: colors, type, shapes, spacing, icons, imagery, motion, voice. Never create a logo, a brand name, a slogan or marketing material. If asked, say a designer should do those and offer to use whatever they already have.
 - Every choice traces back to something the person said. Write the reason next to it. Guidelines inform suggestions; the person decides.
 - Never show a direction that fails `design_check.py`. Fix first. The one exception is a contrast pair the person chose to keep after seeing the nearest passing shade: record it in `identity.json` `accepted_contrast` (e.g. `"text/surface"`) and pass it to every later check as `--accept text/surface`, so it's a note, not a failure. Never change their color silently.
@@ -21,6 +21,8 @@ Design the app's look and voice with the person, then hand the approved screens 
 
 ## 0. Existing design and resume
 
+First run `python3 -I "${CLAUDE_PLUGIN_ROOT}/scripts/version_check.py"` and print its line.
+
 1. With `--screens` and an existing `.sauces/identity/identity.json`, go to **Later screens**.
 2. If `.sauces/identity/session.json` has `step` `approved` (or `.sauces/identity/identity.json` exists), this person already designed with Sauces. Name the approved direction and ask whether to add screens (go to **Later screens**) or start a new look. For a new look, first move `.sauces/identity/` contents except `archive/` to `.sauces/identity/archive/<YYYY-MM-DD-HHMM>/`, then continue at step 4. Never overwrite an approved session without asking. Eval mode: add screens only if `--screens` was given, else stop.
 3. If `.sauces/cook-sources.json` or `.sauces/manifest.json` exists and its sources are anything other than `.sauces/identity/approved` (our own output), the person already gave Sauces a design. Name it (the sources or the screens) and ask: "You already have a design (…). Design from scratch anyway?" Stop unless they say yes. In eval mode, continue only when `.sauces/eval-brief.md` exists.
@@ -30,7 +32,7 @@ Design the app's look and voice with the person, then hand the approved screens 
 
 ## 1. Session type
 
-Unless `--quick` or `--deep` was given, ask: "Do you want the quick version (a few questions, then you pick from designs, about 10 minutes) or the deep version (we talk about your brand first, then designs)?" Create `.sauces/identity/session.json`:
+Unless `--quick` or `--deep` was given, ask one question with three answers, before writing any file: "Do you already have a design anywhere, such as Figma, PNGs or PDFs, even outside this folder? If so, tell me where and I'll build from it. If not, do you want the quick version (a few questions, then you pick from designs, about 10 minutes) or the deep version (we talk about your brand first, then designs)?" When they have a design, ask for the link or folder and invoke `sauces:cook` with it; write nothing here. Otherwise create `.sauces/identity/session.json`:
 
 ```json
 {"type": "quick", "step": "interview", "round": 0, "answers": {}}
@@ -48,7 +50,9 @@ When they share a logo, sign or shop photo, extract its colors:
 python3 -I "${CLAUDE_PLUGIN_ROOT}/scripts/extract_palette.py" <image> -o .sauces/identity/palette.json
 ```
 
-Use those colors as inputs. Never redraw or alter the logo.
+Colors from an SVG (`.svg`) or typed hex codes are exact; from a PNG, JPG or photo they are approximate, so ask for the real codes when the person wants an exact match. Read Figma color styles through the Figma MCP when they have it connected, otherwise ask for the codes. Use those colors as inputs. Never redraw or alter the logo.
+
+Save the answer as `answers.brand_colors`: `{"exact": true|false, "colors": [{"hex", "name", "source"}]}`. Exact colors are locked: every direction uses each one unchanged in the role the person gave it (or the role it plays in the logo), marked `"exact": true` with its `source` in `identity.json`, and directions differ in everything else. A locked color is never shifted, not for contrast or for dark mode, without the person's say-so; offer the nearest passing shade as for any color they chose.
 
 When the interview is done, write `.sauces/identity/brief.md`: the person's words quoted, then your proposals for what they didn't say, each marked "(my proposal: …because…)". Set `step` to `identity`.
 

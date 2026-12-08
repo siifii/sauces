@@ -124,3 +124,13 @@ def test_unreadable_input_exits_2(tmp_path):
     result, _ = diff(tmp_path, old, tmp_path / "new")
     assert result.returncode == 2
     assert "manifest.json" in result.stderr
+
+
+def test_screen_picked_later_shows_as_added(tmp_path):
+    old, new = snapshot(tmp_path / "old"), snapshot(tmp_path / "new")
+    edit_manifest(old, lambda m: m["screens"][0].update(deferred=True))
+    _, data = diff(tmp_path, old, new)
+    assert set(status(data).values()) == {"added"}
+    edit_manifest(new, lambda m: m["screens"][0].update(deferred=True))
+    _, data = diff(tmp_path, old, new)
+    assert data["states"] == []

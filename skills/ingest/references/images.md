@@ -33,21 +33,42 @@ Measure in logical px. Pick the DPR from the image width:
 
 Anything else: choose the DPR, fractional if needed, that gives a logical width between 320 and 450 (tablets: up to 1024). A PDF raster's DPR follows from its width the same way. The DPR is a guess: record it on the layout root (`"assumed_dpr": 2`) and mention it in the summary. `agents/design-analyst.md` uses the same table.
 
+## Choosing screens
+
+Analysis is the costly part of ingest, so ask before paying for screens the person doesn't need yet. After the references are written, when there are more than 3 screens, `.sauces/screens.json` doesn't exist and this isn't eval mode, ask once:
+
+> I found N screens (M states): `login` (default, error), `home`, `profile`, … Analyzing and building all of them now costs the most tokens. Build all, or pick some for now? The rest stay ready for later with `/sauces:cook --screens <names>`. For a cheaper run overall, `/sauces:cook --lite` also trims verify.
+
+Save the answer to `.sauces/screens.json` as `{"picked": [<screen ids>]}` (`["all"]` for all). Every screen not picked keeps its references but gets `"deferred": true` and no `layout`: don't analyze it. With `.sauces/screens.json` present, use it without asking. A screen id there that no longer exists is dropped; a new screen in the design is asked about.
+
+## Layout cache
+
+Never analyze the same image twice. Before dispatching, hash each reference:
+
+```bash
+python3 -I -c "import hashlib,sys;[print(hashlib.sha256(open(p,'rb').read()).hexdigest(), p) for p in sys.argv[1:]]" .sauces/references/<screen>--<state>.png ...
+```
+
+When `.sauces/layout-cache/<hash>.json` exists, use its `layout` and skip that state. After analysis, write each new layout to `.sauces/layout-cache/<hash>.json` as `{"layout": ...}`. Delete cache files whose hash no reference has anymore.
+
 ## Dispatching design-analyst
 
-When the Agent (Task) tool is available, dispatch `sauces:design-analyst` once per unique state reference, all in one message so they run in parallel. Prompt each with:
+When the Agent (Task) tool is available, dispatch `sauces:design-analyst` once per screen with all its uncached states, all screens in one message so they run in parallel. The agent reads the first state in full and each other state only where it differs, which costs far less than one agent per state. List the `default` state first (else the first state); split a screen with more than 6 states into groups of up to 6, each starting with the same first state. Prompt each with:
 
 ```
-Image: <absolute path to .sauces/references/<screen>--<state>.png>
-Size: <width>x<height> px. Assume DPR <n> (logical <w>x<h>) unless the image proves otherwise.
-Screen: <screen id>. State: <state id> (<state name>).
+Screen: <screen id>.
+States (the first is analyzed in full, the others as differences from it):
+- <state id> (<state name>): <absolute path to .sauces/references/<screen>--<state>.png>, <width>x<height> px, DPR <n> (logical <w>x<h>)
+- ...
 Known copy (supplementary, from <file>, only if present): <exact strings>
 Return only the JSON object from your output contract.
 ```
 
+When the first state is cached and others aren't, still list it first, because the agent needs it as the base; keep the cached layout for it.
+
 Get the absolute path with `pwd`. Pass known copy only from a `description.md`/`README.md` beside the designs, and only as a hint for spelling: the agent reports what the image shows.
 
-Each agent returns one JSON object `{screen, state, layout}`. Parse it. If it is not valid JSON or misses `layout`, re-dispatch once with the parse error; if it fails again, analyze that image yourself. Store `layout` (the root node, with `assumed_dpr`) on the state. Ignore its `screen`/`state` fields except as a cross-check: if the agent disagrees with your grouping (for example it sees a spinner in a state named `default`), look again and fix the grouping or note the disagreement in the source's `reason`.
+Each agent returns `{screen, states: [{state, layout}, ...]}`. Parse it. If it is not valid JSON or a listed state has no `layout`, re-dispatch once for the missing states with the parse error; if it fails again, analyze those images yourself. Store each `layout` (the root node, with `assumed_dpr`) on its state. Use the returned `state` only as a cross-check: if the agent disagrees with your grouping (for example it sees a spinner in a state named `default`), look again and fix the grouping or note the disagreement in the source's `reason`.
 
 Without the Agent tool, read each image and produce the same JSON yourself, following the contract in `${CLAUDE_PLUGIN_ROOT}/agents/design-analyst.md`.
 

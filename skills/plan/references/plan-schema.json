@@ -434,6 +434,125 @@
         "unchanged"
       ],
       "additionalProperties": false
+    },
+    "brand_colors": {
+      "type": "object",
+      "description": "The brand-color question the approval gate asks: match the design's colors exactly, or keep the project's theme.",
+      "required": [
+        "precision",
+        "differences",
+        "assets",
+        "choice"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "precision": {
+          "type": "string",
+          "enum": [
+            "exact",
+            "approximate"
+          ],
+          "description": "exact: every design color came from Figma, DTCG, an SVG or the design session; approximate: some were read from raster pixels."
+        },
+        "differences": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "design_hex",
+              "maps_to"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "design_hex": {
+                "type": "string",
+                "pattern": "^#[0-9A-Fa-f]{6}$"
+              },
+              "maps_to": {
+                "type": "string"
+              },
+              "current_hex": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "delta_e": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "origin": {
+                "type": "string"
+              },
+              "used_by": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "assets": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "path",
+              "colors"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "path": {
+                "type": "string"
+              },
+              "colors": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^#[0-9A-Fa-f]{6}$"
+                }
+              },
+              "item": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "provided": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "hex",
+              "source"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "hex": {
+                "type": "string",
+                "pattern": "^#[0-9A-Fa-f]{6}$"
+              },
+              "name": {
+                "type": "string"
+              },
+              "source": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "choice": {
+          "type": "string",
+          "enum": [
+            "unanswered",
+            "exact",
+            "theme"
+          ]
+        }
+      }
     }
   },
   "required": [
