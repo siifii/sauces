@@ -92,15 +92,19 @@ It only runs when there's no design. If design files are already sitting in the 
 ## How it works
 
 ```text
-ingest → scan → plan → (you approve) → build → verify → report
+ingest → scan → plan → (you approve) → build → (you pick) verify · report · guide · demo
 ```
 
 1. **Ingest** reads your design sources into screens, states, tokens and assets, with one reference image per state.
 2. **Scan** studies your project: platform, architecture, theme, existing components, languages.
 3. **Plan** decides, piece by piece, whether to reuse a component you have, extend one, make a new one, or turn it into a token (a color, a spacing step, a font). It also suggests a design-system structure and lists every string and dependency it will add.
 4. **Build** writes code the way your project already writes code: tokens, assets, atoms, molecules, organisms, then screens. Every string is localized, every control is accessible.
+After build, Sauces asks which extras you want, because each one costs tokens. Pick any of them, all or none. Skip the question with `--with verify,report` (or `all`, `none`).
+
 5. **Verify** renders each state with your project's own test tooling and scores it from 0 to 100 against the design. Under the bar? It fixes and re-renders, up to three rounds. Then it does it all again right-to-left.
 6. **Report** writes `.sauces/report.html`, one self-contained file you can open anywhere or send to your team.
+7. **Guide** writes `docs/ui-components.md`: a cheat sheet of every component, the rules your project follows, and a real example for each. It also points `AGENTS.md`, `CLAUDE.md` or your Copilot and Cursor rules at it, so the next teammate or AI agent reuses your components instead of building them again.
+8. **Demo** adds a dev-only gallery with every component in every state, in your real theme. It never ships.
 
 It reads the room before it starts:
 
@@ -151,6 +155,7 @@ And nothing goes missing quietly. Anything Sauces couldn't read is called out in
 | `/sauces:build` | Write the code from the approved plan |
 | `/sauces:verify` | Render, score and fix (three rounds at most) |
 | `/sauces:report` | Write `.sauces/report.html` |
+| `/sauces:guide [guide] [demo]` | Write the component guide and cheat sheet, and the demo gallery |
 | `/sauces:translate [locale…]` | Fill translation TODOs as machine translations marked for review |
 
 ## Platforms

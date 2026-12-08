@@ -8,6 +8,11 @@ All notable changes to Sauces. Versions follow [Semantic Versioning](https://sem
 - Brand-color question at the plan gate: when the design's colors won't render exactly in the project's theme, plan asks first whether to match the design **exactly** (pin the theme to the design colors, app-wide) or keep the **theme**, with a table of every color that would change and by how much. Colors read from PNG/JPG pixels are flagged as approximate, and the person can send the real values (hex codes, Figma color styles, a logo SVG). A plain "approve" no longer skips the question. New `brand_colors` field in `plan-schema.json` and `skills/plan/references/brand-colors.md`.
 - The design session always asks whether the person already has brand colors and whether to match them exactly; exact colors are locked in every direction (`exact`/`source` in `identity-schema.json`).
 - `extract_palette.py` reads `.svg` files: colors come out exactly as written, with no clustering.
+- Opt-in extras: after build, cook asks which extras to run (verify full or quick, report, guide, demo) instead of always running verify and report, and records skipped stages so a resume doesn't run them. Skip the question with `--with <list>` (`all`, `none`). New `sauces_state.py skip` command and `skills/cook/references/extras.md`.
+- `/sauces:guide`: writes `docs/ui-components.md` (cheat sheet, usage rules, a real example per component, tokens) and points existing `AGENTS.md`, `CLAUDE.md`, Copilot and Cursor instructions at it, so people and AI agents reuse the components. `/sauces:guide demo` adds a dev-only component gallery per platform.
+
+### Changed
+- Cook never adds output nobody asked for (demo screens, usage docs, cheat sheets, READMEs, summary files) outside the chosen extras.
 
 ### Fixed
 - Multi-color logos and illustrations keep their own fills on every platform; only single-color icons are tinted.
