@@ -35,7 +35,7 @@ Anything else: choose the DPR, fractional if needed, that gives a logical width 
 
 ## Choosing screens
 
-Analysis is the costly part of ingest, so ask before paying for screens the person doesn't need yet. After the references are written, when there are more than 3 screens, `.sauces/screens.json` doesn't exist and this isn't eval mode, ask once:
+Analysis is the costly part of ingest, so ask before paying for screens the person doesn't need yet. Ask in the same message as the design-facts question (`design-facts.md`) when both apply. After the references are written, when there are more than 3 screens, `.sauces/screens.json` doesn't exist and this isn't eval mode, ask once:
 
 > I found N screens (M states): `login` (default, error), `home`, `profile`, … Analyzing and building all of them now costs the most tokens. Build all, or pick some for now? The rest stay ready for later with `/sauces:cook --screens <names>`. For a cheaper run overall, `/sauces:cook --lite` also trims verify.
 

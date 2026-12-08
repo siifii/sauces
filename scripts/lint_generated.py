@@ -14,7 +14,11 @@ are added to the platform defaults. Files matching an --allow-colors glob (the p
 token files) skip only hardcoded-color; every other rule still applies to them.
 
 hardcoded-string covers the first argument of Text()/SelectableText() and the value
-of hintText:, labelText:, helperText:, errorText:, tooltip:, semanticsLabel:. In that
+of every copy-like named argument: a name that is or ends in text, title, subtitle,
+label, message, placeholder, hint, description, caption, heading or tooltip, in any
+case (Flutter `title:`, `hintText:`; Compose `text =`, `titleFirstLine =`,
+`contentDescription =`), so custom components (`AppButton(text = "Save")`) are
+covered too. Previews are checked like any other code: they use the string catalog. In that
 argument expression a non-empty string literal is a finding when it starts the argument
 or directly follows `?`, `:` or `??` at the top level (ternary / null-coalescing forms).
 Empty literals are allowed in every quote form. A literal whose whole body is exactly one
@@ -95,12 +99,15 @@ from pathlib import Path
 IGNORE_MARKER = "sauces-lint-ignore"
 MAX_TEXT = 200
 
-_STRING_ARGS = r"(?:hintText|labelText|helperText|errorText|tooltip|semanticsLabel)"
+_COPY = r"(?:[Tt]ext|[Tt]itle|[Ss]ubtitle|[Ll]abel|[Mm]essage|[Pp]laceholder|[Hh]int|[Dd]escription|[Cc]aption|[Hh]eading|[Tt]ooltip)"
+# A copy-like parameter name: `title`, `hintText`, `titleFirstLine`, `contentDescription`.
+_COPY_NAME = r"\b(?:[a-z]\w*?)?" + _COPY + r"\w*"
+_STRING_ARGS = r"(?:" + _COPY_NAME[2:] + r"|semanticsLabel)"
 
 COMPOSE_RULES = [
     ("hardcoded-color", re.compile(r"\bColor\s*\(\s*0[xX][0-9A-Fa-f]+")),
     ("hardcoded-string", re.compile(
-        r"(?:\bText\(\s*(?:text\s*=\s*)?|\bcontentDescription\s*=\s*)(?P<arg>)")),
+        r"(?:\bText\(\s*(?:text\s*=(?!=)\s*)?|" + _COPY_NAME + r"\s*=(?!=)\s*)(?P<arg>)")),
 ]
 
 # RULES[platform] -> [(rule_id, regex)]. A regex with an empty named group `arg` marks the

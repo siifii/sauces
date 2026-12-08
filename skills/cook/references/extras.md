@@ -37,4 +37,6 @@ python3 -I "${CLAUDE_PLUGIN_ROOT}/scripts/sauces_state.py" skip verify   # and/o
 
 When `verify` and `verify-quick` are both chosen, run `verify`. When `.sauces/lite` already exists (a `--lite` run), `verify` runs quick anyway.
 
+When verify stops to ask about blockers (`skills/verify/references/blockers.md`), wait for the answer, let verify apply it, then run the remaining extras.
+
 Any of them can still run later: `/sauces:verify`, `/sauces:report`, `/sauces:guide`, `/sauces:guide demo`.

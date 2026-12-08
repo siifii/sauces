@@ -9,8 +9,8 @@ Fill `plan.brand_colors` while mapping colors (`matching.md` section 4) and asse
 - `precision`: `approximate` when any manifest color has `origin: "extracted"` (read from PNG/JPG/PDF pixels: k-means averaging, compression and anti-aliasing shift a hex by a few ΔE), else `exact`.
 - `differences`: one entry per design color that will **not** render as its design hex with `keep`: a name match with ΔE ≥ 3, a nearest-role mapping onto a derived (seed) palette, or a role whose current value differs from the design. `{design_hex, maps_to, current_hex (null when derived and unknown), delta_e (null when unknown), origin, used_by}`; `maps_to` is the role or token (`colorScheme.primary`, `AppColors.brand`), `used_by` the item ids. A design color that becomes an additive `token` item or matches with ΔE < 3 is not a difference.
 - `assets`: every SVG or illustration asset item whose source has its own colors (more than one color, or a single color that is not `currentColor`/black). `colors` comes from `python3 -I "${CLAUDE_PLUGIN_ROOT}/scripts/extract_palette.py" <file.svg>` (SVG colors are exact). With `theme`, single-color icons are tinted with a theme role; multi-color brand marks and illustrations always keep their fills.
-- `provided`: empty until the person gives exact values at the gate (hex codes, Figma styles, an SVG or a brand file).
-- `choice`: `unanswered`. Eval mode writes `theme`.
+- `provided`: the manifest colors with `origin: "provided"` (from `.sauces/design-facts.json`), else empty until the person gives exact values at the gate (hex codes, Figma styles, an SVG or a brand file).
+- `choice`: `unanswered`, or preset from `.sauces/design-facts.json` `theme` (`follow-design` → `exact`, `keep-app` → `theme`); the gate then shows the table and says what was preset instead of asking. Eval mode writes `theme`.
 
 When `differences` and `assets` are both empty and `precision` is `exact`, there is nothing to ask: set `choice: "theme"` and say "Brand colors: the design and the theme already match" in `plan.md`.
 

@@ -14,7 +14,8 @@ Turn the approved `.sauces/plan.json` into code the project's developers would m
 - Build only what the plan lists. Apply only recommendations whose `choice` is not `keep` and design suggestions whose `choice` is `apply`. Everything else follows the project as it is.
 - Never overwrite, rename, move or delete an existing user file or component. `extend` means additive optional parameters whose defaults reproduce today's behavior exactly; existing call sites and tests keep passing.
 - Never change an existing theme value or role unless a chosen `theme` recommendation says so. New tokens are additive.
-- No hard-coded colors or user-facing strings in generated or changed code, tests included. Every new string goes into every locale.
+- No hard-coded colors or user-facing strings in generated or changed code, tests included. Every new string goes into every locale. Previews too (`stringResource(Res.string.…)`, `l10n.…`); only sample data is literal.
+- Use the fonts and assets in `.sauces/design-facts.json` (fonts per `${CLAUDE_PLUGIN_ROOT}/skills/build/references/identity.md`); a font without files or open source is a `TODO(sauces)`, never a silent system font.
 - Never add a package that is not in `dependency_changes`.
 - Behavior the design does not show (API calls, navigation, validation rules) is a `// TODO(sauces): …` comment, never a guess or a fake (no delays, no stub success).
 - Working files go in `.sauces/` only.
