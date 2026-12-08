@@ -57,6 +57,8 @@ Two lines inside Claude Code:
 /plugin install sauces@sauces
 ```
 
+To update later: `claude plugin marketplace update sauces`, then `claude plugin update sauces@sauces`, and restart Claude Code. Every `/sauces:cook` starts by printing your version and tells you when a newer one is out.
+
 That's it. Sauces needs Python 3 with Pillow and numpy for its image work, and you don't have to set them up: the first `/sauces:cook` checks and, if they're missing, offers to install them into their own folder (`~/.sauces-venv`) so your system Python stays untouched. Restart Claude Code once afterwards and a session hook finds them from then on. Prefer doing it yourself?
 
 ```bash
@@ -74,6 +76,8 @@ Open Claude Code in your app's folder and run:
 Throw in whatever you have, mixed in one call: `https://figma.com/design/...`, `./designs/*.png`, `./flow.pdf`, `./brand.tokens.json`. Point it at a folder and it picks up every design file inside.
 
 Add `--lite` for a quicker, cheaper first pass (one width per web screen, one fix round, no determinism check).
+
+Got a big flow? With more than three screens, Sauces asks which ones to build now. The rest wait, and `/sauces:cook --screens settings,profile` (or `all`) brings them in later as an update. Images it has already read are never read again, and states of one screen are read together, so later runs cost far less.
 
 You stay in charge. Sauces stops once to show you the plan and writes nothing until you approve it. Stop halfway and run the same command again, and it carries on from the last finished step. Run it when nothing changed, and it does nothing.
 

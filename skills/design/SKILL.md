@@ -21,6 +21,8 @@ Design the app's look and voice with the person, then hand the approved screens 
 
 ## 0. Existing design and resume
 
+First run `python3 -I "${CLAUDE_PLUGIN_ROOT}/scripts/version_check.py"` and print its line.
+
 1. With `--screens` and an existing `.sauces/identity/identity.json`, go to **Later screens**.
 2. If `.sauces/identity/session.json` has `step` `approved` (or `.sauces/identity/identity.json` exists), this person already designed with Sauces. Name the approved direction and ask whether to add screens (go to **Later screens**) or start a new look. For a new look, first move `.sauces/identity/` contents except `archive/` to `.sauces/identity/archive/<YYYY-MM-DD-HHMM>/`, then continue at step 4. Never overwrite an approved session without asking. Eval mode: add screens only if `--screens` was given, else stop.
 3. If `.sauces/cook-sources.json` or `.sauces/manifest.json` exists and its sources are anything other than `.sauces/identity/approved` (our own output), the person already gave Sauces a design. Name it (the sources or the screens) and ask: "You already have a design (…). Design from scratch anyway?" Stop unless they say yes. In eval mode, continue only when `.sauces/eval-brief.md` exists.
@@ -30,7 +32,7 @@ Design the app's look and voice with the person, then hand the approved screens 
 
 ## 1. Session type
 
-Unless `--quick` or `--deep` was given, ask: "Do you want the quick version (a few questions, then you pick from designs, about 10 minutes) or the deep version (we talk about your brand first, then designs)?" Create `.sauces/identity/session.json`:
+Unless `--quick` or `--deep` was given, ask one question with three answers, before writing any file: "Do you already have a design anywhere, such as Figma, PNGs or PDFs, even outside this folder? If so, tell me where and I'll build from it. If not, do you want the quick version (a few questions, then you pick from designs, about 10 minutes) or the deep version (we talk about your brand first, then designs)?" When they have a design, ask for the link or folder and invoke `sauces:cook` with it; write nothing here. Otherwise create `.sauces/identity/session.json`:
 
 ```json
 {"type": "quick", "step": "interview", "round": 0, "answers": {}}

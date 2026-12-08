@@ -35,6 +35,7 @@ Read `${CLAUDE_PLUGIN_ROOT}/skills/plan/references/design-system-patterns.md` an
 
 Read `${CLAUDE_PLUGIN_ROOT}/skills/plan/references/matching.md` and follow it. In short:
 
+- Skip screens with `deferred: true` (not picked yet); name them in the `plan.md` Summary.
 - Walk every state's `layout` of every screen. Each distinct UI element (component node, or a meaningful group such as a form) becomes one item, with the states it appears in merged into one item. A screen is one `screen`-level item.
 - Match each element against `components[]` by kind and parameter fit, score a `confidence`, and decide `reuse` (≥ 0.8), `extend` (0.5–0.8, naming the exact additive param or variant) or `new` (< 0.5).
 - Map design tokens to the theme's existing tokens first. Plan `token` items only for additive tokens (new values new components need). A change to an existing theme value is never an item: it becomes a `theme` recommendation (step 5), and with `keep` the items record the expected fidelity difference.
@@ -101,16 +102,14 @@ Then write `.sauces/plan.md` with exactly these sections, in order:
 
 **Eval mode** (`.sauces/eval-approve` exists): do not ask. Set `approved: true`, `approved_by: "eval"`, keep every recommendation and design suggestion at `keep`, keep `structure.choice` equal to `recommended`, set `brand_colors.choice` to `theme`, validate again, update the status line in `plan.md`, and say in your output: "Eval mode: plan auto-approved with every recommendation kept and the recommended structure."
 
-**Otherwise** stop and send one message, in this order:
+**Otherwise** stop and send one short message: what needs a decision, not the whole plan (that is in `.sauces/plan.md`). In this order:
 
 0. **Brand colors** (when `unanswered`): the `brand-colors.md` section 2 question.
-1. **Structure**: the recommended pattern with its reasons, then the alternatives (one line each with their folders).
-2. **Components**: a short summary of the table (counts by decision, the extends with their exact change, the new components with their paths).
-3. **Recommendations**: each id, one-line finding or design difference and its options; say every one defaults to `keep`.
-4. **Changes to existing shared code**: every `extend` (the exact change) and every theme change an option would make, each with what else uses it (grep the project for its callers or role usages). Say that with the defaults no existing theme value changes.
-5. **Dependency changes**: each package, version, scope and reason, or "None".
-6. **Design suggestions**: one line each with its change; all default to `keep` (`design-review.md` section 5).
-7. End with: "Reply 'approve' (optionally with choices like `brand: exact`, `rec-colors-1: centralize`, `sug-1: apply` or `structure: layered`), or tell me what to change."
+1. **Summary**, one line: screens and states, counts by decision (reuse / extend / new / token), strings, and the **Structure** pattern chosen (alternatives are in `plan.md`).
+2. **Changes to existing code**, always in full: every `extend` (the exact change) and every theme change an option would make, each with what else uses it (grep the project for its callers or role usages). Say that with the defaults no existing theme value changes. "None" when there are none.
+3. **Dependencies**: each package with version and reason, or "None".
+4. **Choices**: one line per recommendation and design suggestion, id and title only (`rec-colors-1: centralize hard-coded colors`); say they all default to `keep` and their options are in `plan.md`. Skip the line when there are none.
+5. End with: "Details: `.sauces/plan.md`. Reply 'approve' (optionally with choices like `brand: exact`, `rec-colors-1: centralize`, `sug-1: apply` or `structure: layered`), or tell me what to change."
 
 Then end your turn. Do not continue to build.
 

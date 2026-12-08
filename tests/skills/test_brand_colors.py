@@ -49,7 +49,7 @@ def test_plan_asks_first_and_never_approves_unanswered():
     skill = read("skills/plan/SKILL.md")
     assert "${CLAUDE_PLUGIN_ROOT}/skills/plan/references/brand-colors.md" in skill
     gate = skill[skill.index("**Otherwise** stop"):]
-    assert gate.index("**Brand colors**") < gate.index("**Structure**")
+    assert gate.index("**Brand colors**") < gate.index("**Summary**")
     assert "Never approve while `unanswered`" in skill
     assert "set `brand_colors.choice` to `theme`" in skill  # eval mode
 

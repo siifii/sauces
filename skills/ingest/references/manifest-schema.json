@@ -143,6 +143,10 @@
             "type": "string",
             "pattern": "^[^@]+$",
             "description": "Web platforms only: the screen name without @width."
+          },
+          "deferred": {
+            "type": "boolean",
+            "description": "Not picked for this run: references kept, no layout analysed, not planned or built. `/sauces:cook --screens` picks it later."
           }
         },
         "required": [

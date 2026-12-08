@@ -10,8 +10,14 @@ All notable changes to Sauces. Versions follow [Semantic Versioning](https://sem
 - `extract_palette.py` reads `.svg` files: colors come out exactly as written, with no clustering.
 - Opt-in extras: after build, cook asks which extras to run (verify full or quick, report, guide, demo) instead of always running verify and report, and records skipped stages so a resume doesn't run them. Skip the question with `--with <list>` (`all`, `none`). New `sauces_state.py skip` command and `skills/cook/references/extras.md`.
 - `/sauces:guide`: writes `docs/ui-components.md` (cheat sheet, usage rules, a real example per component, tokens) and points existing `AGENTS.md`, `CLAUDE.md`, Copilot and Cursor instructions at it, so people and AI agents reuse the components. `/sauces:guide demo` adds a dev-only component gallery per platform.
+- Version notice: `/sauces:cook` and `/sauces:design` start by printing the installed version and, at most once a day, say when a newer release is out and how to update (`scripts/version_check.py`, stdlib only, reads the repo's public tags).
+- Screen picking: with more than three screens, ingest asks which to build now. The others are kept with `deferred: true` (references only, no analysis) and `/sauces:cook --screens <ids|all>` brings them in later as an update.
+- Layout cache: ingest keeps each analyzed layout under `.sauces/layout-cache/` by image hash and never analyzes the same image twice.
 
 ### Changed
+- `design-analyst` runs on Sonnet and takes one screen with all its states: it analyzes the first state in full and the others only where `visual_diff.py` finds differences. Ingest dispatches one agent per screen instead of one per state.
+- The plan approval message is short: brand colors, a one-line summary, every change to existing code, dependencies and the choice ids. Everything else stays in `.sauces/plan.md`.
+- `/sauces:design` first asks whether a design already exists anywhere, before writing any file, and hands it to cook.
 - Cook never adds output nobody asked for (demo screens, usage docs, cheat sheets, READMEs, summary files) outside the chosen extras.
 
 ### Fixed
