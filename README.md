@@ -10,7 +10,7 @@
 
 [![Claude Code plugin](https://img.shields.io/badge/Claude_Code-plugin-D97757?logo=claude&logoColor=white)](https://code.claude.com/docs/en/plugins)
 [![CI](https://github.com/siifii/sauces/actions/workflows/ci.yml/badge.svg)](https://github.com/siifii/sauces/actions/workflows/ci.yml)
-[![Version](https://img.shields.io/badge/version-0.6.0-orange)](.claude-plugin/plugin.json)
+[![Version](https://img.shields.io/badge/version-0.7.0-orange)](.claude-plugin/plugin.json)
 [![Status](https://img.shields.io/badge/status-alpha-yellow)](#status)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
@@ -242,7 +242,7 @@ Sauces runs inside your Claude Code session. It doesn't bundle an MCP server and
 
 ## Status
 
-Alpha (v0.6), and moving fast. See the [changelog](CHANGELOG.md).
+Alpha (v0.7), and moving fast. See the [changelog](CHANGELOG.md).
 
 All nine platforms have scan, scaffold, build and verify. Flutter and the web platforms have had the most use, and the recorded web runs all pass at 97.5 or higher (numbers under Development). Full end-to-end runs on the native mobile platforms haven't been validated yet, so expect rough edges there. If something breaks, please [open an issue](https://github.com/siifii/sauces/issues).
 

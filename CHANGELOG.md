@@ -4,6 +4,8 @@ All notable changes to Sauces. Versions follow [Semantic Versioning](https://sem
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-08
+
 ### Added
 - Design facts: with image-only designs (no Figma, tokens or design session), ingest asks once for what images can't tell: a Figma link, the brand colors, the font names, whether the design or the app's theme wins, and the real icons and logo; and asks for 2×/3× exports when the images are 1×. Answers go to `.sauces/design-facts.json` and flow into the manifest (`origin: "provided"`), the plan's brand-color question and build. New `skills/ingest/references/design-facts.md`.
 - Verify blockers: when states stay under the threshold for reasons only the person can unblock (a missing font, a kept theme value, a size built into their own component, stand-in icons), verify asks before finishing, applies what they choose and re-scores. It never calls a run with states under the threshold done. New `skills/verify/references/blockers.md`.
@@ -105,7 +107,8 @@ All notable changes to Sauces. Versions follow [Semantic Versioning](https://sem
 - Localization and right-to-left as first-class: strings in the project's catalogs in every locale, RTL renders checked.
 - Visual verification scored 0-100 with up to three fix rounds, and a self-contained HTML report.
 
-[Unreleased]: https://github.com/siifii/sauces/compare/v0.6.0...HEAD
+[Unreleased]: https://github.com/siifii/sauces/compare/v0.7.0...HEAD
+[0.7.0]: https://github.com/siifii/sauces/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/siifii/sauces/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/siifii/sauces/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/siifii/sauces/compare/v0.3.0...v0.4.0
