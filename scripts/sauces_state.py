@@ -8,6 +8,8 @@ Stdlib only. Subcommands:
   mark <stage> [--inputs-hash H]   set a stage to done (H required for ingest).
                                    Marking ingest with a hash different from the
                                    stored one resets scan..report to pending.
+  skip verify|report               mark an optional stage skipped (the person
+                                   did not choose it); `next` treats it as done
   next --inputs-hash H             print the stage to resume at, or `done`
   reset-from <stage>               set that stage and all later ones to pending
   add-files generated|changed <paths...>
@@ -18,7 +20,8 @@ Hash keys: a folder argument contributes `<folder basename>/<posix relative
 path>` per file, a file argument contributes its basename. Keys do not depend
 on where the project lives, so moving it keeps the hash.
 
-Stages: ingest, scan, plan, build, verify, report. Only ingest is keyed on the
+Stages: ingest, scan, plan, build, verify, report (verify and report are
+optional and can be skipped). Only ingest is keyed on the
 design sources hash; a changed hash restarts the pipeline at ingest.
 
 Exit codes: 0 ok, 2 usage error (unknown stage, missing hash, missing path).
@@ -33,6 +36,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 STAGES = ["ingest", "scan", "plan", "build", "verify", "report"]
+OPTIONAL = ["verify", "report"]
 
 
 def fail(msg):
@@ -132,6 +136,18 @@ def cmd_mark(args):
     save(args.root, st)
 
 
+def cmd_skip(args):
+    if args.stage not in OPTIONAL:
+        fail(f"Only optional stages can be skipped: {', '.join(OPTIONAL)}")
+    st = load(args.root)
+    st["stages"][args.stage] = {
+        "status": "skipped",
+        "finished_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "inputs_hash": None,
+    }
+    save(args.root, st)
+
+
 def cmd_next(args):
     st = load(args.root)
     ing = st["stages"]["ingest"]
@@ -139,7 +155,7 @@ def cmd_next(args):
         print("ingest")
         return
     for s in STAGES:
-        if st["stages"][s]["status"] != "done":
+        if st["stages"][s]["status"] not in ("done", "skipped"):
             print(s)
             return
     print("done")
@@ -180,6 +196,7 @@ def main():
     sp = add("mark", cmd_mark, help="mark a stage done")
     sp.add_argument("stage")
     sp.add_argument("--inputs-hash")
+    add("skip", cmd_skip, help="mark an optional stage (verify, report) skipped").add_argument("stage")
     sp = add("next", cmd_next, help="print stage to resume at")
     sp.add_argument("--inputs-hash", required=True)
     add("reset-from", cmd_reset, help="reset a stage and later ones").add_argument("stage")

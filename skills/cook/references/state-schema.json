@@ -19,7 +19,7 @@
               "type": "string",
               "enum": [
                 "done",
-                "pending"
+                "pending", "skipped"
               ]
             },
             "finished_at": {
@@ -48,7 +48,7 @@
               "type": "string",
               "enum": [
                 "done",
-                "pending"
+                "pending", "skipped"
               ]
             },
             "finished_at": {
@@ -77,7 +77,7 @@
               "type": "string",
               "enum": [
                 "done",
-                "pending"
+                "pending", "skipped"
               ]
             },
             "finished_at": {
@@ -106,7 +106,7 @@
               "type": "string",
               "enum": [
                 "done",
-                "pending"
+                "pending", "skipped"
               ]
             },
             "finished_at": {
@@ -135,7 +135,7 @@
               "type": "string",
               "enum": [
                 "done",
-                "pending"
+                "pending", "skipped"
               ]
             },
             "finished_at": {
@@ -164,7 +164,7 @@
               "type": "string",
               "enum": [
                 "done",
-                "pending"
+                "pending", "skipped"
               ]
             },
             "finished_at": {

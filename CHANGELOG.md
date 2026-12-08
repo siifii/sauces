@@ -4,6 +4,13 @@ All notable changes to Sauces. Versions follow [Semantic Versioning](https://sem
 
 ## [Unreleased]
 
+### Added
+- Opt-in extras: after build, cook asks which extras to run (verify full or quick, report, guide, demo) instead of always running verify and report, and records skipped stages so a resume doesn't run them. Skip the question with `--with <list>` (`all`, `none`). New `sauces_state.py skip` command and `skills/cook/references/extras.md`.
+- `/sauces:guide`: writes `docs/ui-components.md` (cheat sheet, usage rules, a real example per component, tokens) and points existing `AGENTS.md`, `CLAUDE.md`, Copilot and Cursor instructions at it, so people and AI agents reuse the components. `/sauces:guide demo` adds a dev-only component gallery per platform.
+
+### Changed
+- Cook never adds output nobody asked for (demo screens, usage docs, cheat sheets, READMEs, summary files) outside the chosen extras.
+
 ## [0.5.0] - 2026-12-06
 
 ### Added
