@@ -52,7 +52,7 @@ Scan findings are not the only source of recommendations. When the design differ
   - `keep` (default): no change to the theme. New components use the nearest existing role or style; the differences are recorded on the items as expected fidelity notes.
   - `pin-roles`: set the listed roles or styles to the design values in the theme file (for Flutter, the named overrides of `ColorScheme.fromSeed(...)` and the `TextTheme` entries). `changes` must list every role or style it changes and the files that use them (grep the project for `colorScheme.<role>`, `textTheme.<style>` and the component theme), and warn that pinning a role breaks the Material 3 tonal derivation of its `on*` and `*Container` partners.
   - `fidelity-variant` (seed-based color schemes only): generate the scheme with `ColorScheme.fromSeed(seedColor: ..., dynamicSchemeVariant: DynamicSchemeVariant.fidelity)`, which keeps roles closer to the seed. Mark it "Flutter ≥ 3.22; verify in the project's Flutter version", and say that it shifts every role app-wide.
-- `choice: "keep"`. Eval mode keeps it, so eval runs never change the existing theme.
+- `choice: "keep"`. Eval mode keeps it, so eval runs never change the existing theme. The brand-color question (`brand-colors.md`) switches it to `pin-roles` when the person answers `exact`.
 
 Additive tokens (a new theme-extension field or text style only new components use) are plan items, not recommendations.
 

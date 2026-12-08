@@ -39,6 +39,7 @@ Read `${CLAUDE_PLUGIN_ROOT}/skills/plan/references/matching.md` and follow it. I
 - Match each element against `components[]` by kind and parameter fit, score a `confidence`, and decide `reuse` (≥ 0.8), `extend` (0.5–0.8, naming the exact additive param or variant) or `new` (< 0.5).
 - Map design tokens to the theme's existing tokens first. Plan `token` items only for additive tokens (new values new components need). A change to an existing theme value is never an item: it becomes a `theme` recommendation (step 5), and with `keep` the items record the expected fidelity difference.
 - Map `manifest.assets` (icons, illustrations) to existing assets, the platform's icon set, or a new asset, per `matching.md`.
+- Fill `brand_colors` per `${CLAUDE_PLUGIN_ROOT}/skills/plan/references/brand-colors.md`.
 - States with `appearance: "dark"`: map them per `${CLAUDE_PLUGIN_ROOT}/skills/plan/references/dark-mode.md` (onto the project's dark theme, or an advise recommendation when it has none).
 - When `.sauces/design-diff.json` exists, plan as an update per `${CLAUDE_PLUGIN_ROOT}/skills/plan/references/update-mode.md`.
 - When `.sauces/design-system` exists or `.sauces/manifest.json` has `"mode": "design-system"`, plan components and tokens only, per `${CLAUDE_PLUGIN_ROOT}/skills/plan/references/design-system-mode.md`.
@@ -72,7 +73,7 @@ Read `${CLAUDE_PLUGIN_ROOT}/skills/plan/references/design-review.md` and follow 
 
 ## 8. Write and validate
 
-Write `.sauces/plan.json` with `version: 1`, `approved: false`, `approved_by: null`, `platform`, `project_root` (the selected profile entry’s exact root), `structure`, `items`, `recommendations`, `strings`, `dependency_changes` and `design_suggestions`. Use only schema fields. Validate:
+Write `.sauces/plan.json` with `version: 1`, `approved: false`, `approved_by: null`, `platform`, `project_root` (the selected profile entry’s exact root), `structure`, `items`, `recommendations`, `strings`, `dependency_changes`, `design_suggestions` and `brand_colors`. Use only schema fields. Validate:
 
 ```bash
 python3 -I "${CLAUDE_PLUGIN_ROOT}/scripts/check_json.py" "${CLAUDE_PLUGIN_ROOT}/skills/plan/references/plan-schema.json" .sauces/plan.json
@@ -80,7 +81,7 @@ python3 -I "${CLAUDE_PLUGIN_ROOT}/scripts/check_json.py" "${CLAUDE_PLUGIN_ROOT}/
 
 - Exit 0: valid.
 - Exit 1: each `path: message` line is an error. Fix and validate again until it exits 0. Never stop with an invalid plan.
-- Exit 2: schema or usage problem. Check the command and paths, then rerun.
+- Exit 2: fix the command or paths and rerun.
 
 Then write `.sauces/plan.md` with exactly these sections, in order:
 
@@ -89,6 +90,7 @@ Then write `.sauces/plan.md` with exactly these sections, in order:
 3. `## Summary`: screens and states, counts by decision (reuse / extend / new / token), strings count, recommendations count, dependency changes count.
 4. `## Components`: a table `ID | Design ref | Decision | Name | Level | Layer | Path | Existing | Confidence | Notes`.
 5. `## Tokens`: a table of design tokens → existing token or new `token` item (colors with hex, type styles, spacing, radii), plus a `Kept difference` column (ΔE76 or px the existing token leaves, linking the `rec-design-theme-<n>` that removes it; else `—`).
+   Then `## Brand colors` (`brand-colors.md` section 1).
 6. `## Strings`: a table `Key | Value | Screen | Existing key?`.
 7. `## Recommendations`: per recommendation its id, finding, why, and each option with changes and files; mark the current choice.
 8. `## Dependency changes`: a table, or "None".
@@ -97,17 +99,18 @@ Then write `.sauces/plan.md` with exactly these sections, in order:
 
 ## 9. The approval gate
 
-**Eval mode** (`.sauces/eval-approve` exists): do not ask. Set `approved: true`, `approved_by: "eval"`, keep every recommendation and design suggestion at `keep`, keep `structure.choice` equal to `recommended`, validate again, update the status line in `plan.md`, and say in your output: "Eval mode: plan auto-approved with every recommendation kept and the recommended structure."
+**Eval mode** (`.sauces/eval-approve` exists): do not ask. Set `approved: true`, `approved_by: "eval"`, keep every recommendation and design suggestion at `keep`, keep `structure.choice` equal to `recommended`, set `brand_colors.choice` to `theme`, validate again, update the status line in `plan.md`, and say in your output: "Eval mode: plan auto-approved with every recommendation kept and the recommended structure."
 
 **Otherwise** stop and send one message, in this order:
 
+0. **Brand colors** (when `unanswered`): the `brand-colors.md` section 2 question.
 1. **Structure**: the recommended pattern with its reasons, then the alternatives (one line each with their folders).
 2. **Components**: a short summary of the table (counts by decision, the extends with their exact change, the new components with their paths).
 3. **Recommendations**: each id, one-line finding or design difference and its options; say every one defaults to `keep`.
 4. **Changes to existing shared code**: every `extend` (the exact change) and every theme change an option would make, each with what else uses it (grep the project for its callers or role usages). Say that with the defaults no existing theme value changes.
 5. **Dependency changes**: each package, version, scope and reason, or "None".
 6. **Design suggestions**: one line each with its change; all default to `keep` (`design-review.md` section 5).
-7. End with: "Reply 'approve' (optionally with choices like `rec-colors-1: centralize`, `sug-1: apply` or `structure: layered`), or tell me what to change."
+7. End with: "Reply 'approve' (optionally with choices like `brand: exact`, `rec-colors-1: centralize`, `sug-1: apply` or `structure: layered`), or tell me what to change."
 
 Then end your turn. Do not continue to build.
 
@@ -115,6 +118,7 @@ When the user replies:
 
 - **Explicit approval** ("approve", "yes", "looks good, go ahead"), with or without choices: record each choice (`recommendations[].choice` = the option id; `design_suggestions[].choice`, applied per `design-review.md` section 5; `structure.choice`). Accept `rec colors-1` for `rec-colors-1`; an unknown id or option is a question back, not a guess. Add the `dependency_changes` entries a chosen option needs. If the structure changed, do not approve yet: recompute every item's `layer` and `path`, add the move-existing-files recommendation (`design-system-patterns.md` section 5, default `keep`), validate, and send one short confirmation round listing what moved and any package added; approve on the user's yes. Otherwise set `approved: true`, `approved_by: "user"`, validate, update `plan.md`, and confirm in one short message: what was chosen, every package a chosen option adds (say explicitly that it will be added), and the next step `/sauces:build`.
 - **Change request**: revise items, strings or choices as asked, keep `approved: false`, validate, rewrite `plan.md`, and send the approval message again with the changes highlighted.
+- **Brand colors**: per `brand-colors.md` section 3. Never approve while `unanswered`.
 - **Anything else** (a question, an unclear reply): answer it and ask again. Never read silence, a question or "ok?" as approval.
 
 Rerunning `/sauces:plan` rewrites the plan and needs fresh approval.
