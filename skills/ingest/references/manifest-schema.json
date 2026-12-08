@@ -178,7 +178,7 @@
                 "type": "string",
                 "enum": [
                   "figma",
-                  "extracted", "identity", "dtcg"
+                  "extracted", "identity", "dtcg", "provided"
                 ]
               },
               "modes": {
@@ -256,7 +256,7 @@
                 "type": "string",
                 "enum": [
                   "figma",
-                  "extracted", "identity", "dtcg"
+                  "extracted", "identity", "dtcg", "provided"
                 ]
               },
               "source": {
@@ -315,7 +315,7 @@
                 "type": "string",
                 "enum": [
                   "figma",
-                  "extracted", "identity", "dtcg"
+                  "extracted", "identity", "dtcg", "provided"
                 ]
               },
               "source": {
@@ -373,7 +373,7 @@
                 "type": "string",
                 "enum": [
                   "figma",
-                  "extracted", "identity", "dtcg"
+                  "extracted", "identity", "dtcg", "provided"
                 ]
               },
               "source": {
@@ -441,6 +441,11 @@
           },
           "name": {
             "type": "string"
+          },
+          "origin": {
+            "type": "string",
+            "enum": ["extracted", "figma", "identity", "provided"],
+            "description": "provided: a file the person gave (design-facts.md); it replaces any stand-in."
           }
         },
         "required": [

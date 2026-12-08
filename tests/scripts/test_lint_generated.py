@@ -245,3 +245,37 @@ def test_allow_colors_does_not_cover_other_files(tmp_path):
     r = lint(tmp_path, "lib/features/login/view/login_page.dart",
              "final c = Colors.red;\n", "--allow-colors", "**/constants/app_colors.dart")
     assert rules(r) == [(1, "hardcoded-color")]
+
+
+@pytest.mark.parametrize("code", [
+    'EhkamButton(text = "Continue", onClick = {})',
+    'Sheet(\n    title = "Timed out",\n    primaryActionLabel = "Try again",\n)',
+    'PromptLayout(titleFirstLine = "Never miss")',
+    'Icon(Icons.Back, contentDescription = "Back")',
+    'TextField(value = v, onValueChange = {}, supportingText = "10 digits")',
+])
+def test_compose_flags_copy_named_args(tmp_path, code):
+    r = lint(tmp_path, "ui/Screen.kt", code, platform="kmp-cmp")
+    assert r.returncode == 1 and {f["rule"] for f in findings(r)} == {"hardcoded-string"}
+
+
+@pytest.mark.parametrize("code", [
+    'EhkamButton(text = stringResource(Res.string.cont), onClick = {})',
+    'Text(text = label, textAlign = TextAlign.Center)',
+    'if (title == "x") Unit',
+    'Box(modifier = Modifier.testTag("login"))',
+    'EhkamTextField(value = "1023456789", onValueChange = {})',
+])
+def test_compose_allows_non_copy(tmp_path, code):
+    r = lint(tmp_path, "ui/Screen.kt", code, platform="kmp-cmp")
+    assert r.returncode == 0, r.stdout
+
+
+def test_compose_previews_are_checked(tmp_path):
+    preview = '@Preview\n@Composable\nprivate fun P() { EhkamButton(text = "Allow", onClick = {}) }\n'
+    assert lint(tmp_path, "ui/Button.kt", preview, platform="kmp-cmp").returncode == 1
+
+
+def test_flutter_flags_custom_widget_copy(tmp_path):
+    r = lint(tmp_path, "lib/a.dart", "AppButton(label: 'Save', onPressed: f)")
+    assert rules(r) == [(1, "hardcoded-string")]

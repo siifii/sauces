@@ -50,3 +50,35 @@ def test_short_approval_message():
     assert "Details: `.sauces/plan.md`" in gate
     assert "Changes to existing code**, always in full" in gate
     assert len(gate.split()) < 300
+
+
+def test_ingest_asks_for_design_facts_without_figma():
+    text = read("skills/ingest/references/design-facts.md")
+    for needle in ("A Figma link", "Brand colors", "Fonts", "Theme", "Icons and logo",
+                   "1× exports", ".sauces/design-facts.json", '`origin: "provided"`',
+                   "never a silent system font", "follow-design"):
+        assert needle in text, needle
+    assert "design-facts.md" in read("skills/ingest/SKILL.md")
+    import json
+    schema = json.loads(read("skills/ingest/references/manifest-schema.json"))
+    colors = schema["properties"]["tokens"]["properties"]["colors"]["items"]["properties"]
+    assert "provided" in colors["origin"]["enum"]
+
+
+def test_verify_asks_about_blockers_and_never_calls_it_done():
+    verify = read("skills/verify/SKILL.md")
+    assert "skills/verify/references/blockers.md" in verify
+    assert "Never call it done while any are" in verify
+    assert "is theirs to match: correct it to the design" in verify
+    blockers = read("skills/verify/references/blockers.md")
+    for needle in ("Font", "Title style", "height", "Icons", "`all`, or `none`", "Eval mode"):
+        assert needle in blockers, needle
+
+
+def test_plan_extends_kept_components_with_a_parameter():
+    assert "whose default is today's value" in read("skills/plan/references/matching.md")
+
+
+def test_build_previews_use_the_catalog_and_given_fonts():
+    build = read("skills/build/SKILL.md")
+    assert "Previews too" in build and ".sauces/design-facts.json" in build

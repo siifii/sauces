@@ -59,7 +59,7 @@ For each screen, set `n = 1` and loop:
 3. **Revert regressions.** If a state that passed in iteration `n - 1` is below the threshold now, revert the fixes from iteration `n - 1` that touched the code it renders (only files Sauces changed), re-render once without counting an iteration, and score that render into `iter-<n>` again, replacing the regressed result. Note the revert in that state's `remaining`. Don't re-apply a reverted fix.
 4. **Stop** when every state passed, when `n == 3`, or when the last fixes raised no failing state's score by at least 1 point (no progress). Otherwise continue.
 5. **Explain.** Dispatch the `fidelity-checker` agent once for the screen with: each failing state's `rendered.png`, reference, `diff.png` and `score.json`; the screen's source files and the components it uses; the state's deviations (suggestion id, region, note: "intended, don't fix"); and the plan item `notes` (kept theme differences, icon substitutions). It returns a list of differences, each either a fix (file, location, change) or "leave" with a reason, and each naming, per state, the measured `regions` of `score.json` it explains.
-6. **Fix.** Apply each proposed fix you agree with, following `${CLAUDE_PLUGIN_ROOT}/skills/build/references/<platform>.md`. Reject a fix that would hard-code a value, change a kept theme role, undo a deviation or rewrite a user component, and move it to `remaining` with the reason. If no fix is left, stop the loop: the remaining differences are expected. Record every line the checker returned as a `differences` entry, following `${CLAUDE_PLUGIN_ROOT}/skills/verify/references/differences.md`.
+6. **Fix.** Apply each proposed fix you agree with, following `${CLAUDE_PLUGIN_ROOT}/skills/build/references/<platform>.md`. Reject a fix that would hard-code a value, change a kept theme role, undo a deviation or rewrite a user component, and move it to `remaining` with the reason. A value inside a theme recommendation the person approved (`choice` not `keep`) is theirs to match: correct it to the design. If no fix is left, stop the loop: the remaining differences are expected. Record every line the checker returned as a `differences` entry, following `${CLAUDE_PLUGIN_ROOT}/skills/verify/references/differences.md`.
 7. **Check** the files you changed exactly like the build skill's "Check and fix" section (lint, gen-l10n, analyze, the project's tests). Record new files with `add-files generated` and edited ones with `add-files changed`.
 8. `n = n + 1` and go back to step 1.
 
@@ -123,6 +123,9 @@ Say plainly that these states were not verified visually and why. Never give the
 
 ## 7. Record and report
 
+First collect the blockers and, when there are any, ask about them and apply what the person chooses, per `${CLAUDE_PLUGIN_ROOT}/skills/verify/references/blockers.md`.
+
+
 Mark the stage only after the summary validates:
 
 ```bash
@@ -137,4 +140,5 @@ End with a short message:
 - What still differs and why (the `remaining` items), the intentional deviations, and RTL issues.
 - The fallback, if used: which states and why; the checklist path.
 - A tip to add `.sauces/verify/` to `.gitignore` if it isn't there (don't edit it yourself).
+- How many states are under the threshold, plainly. Never call it done while any are.
 - Next step: `/sauces:report`.

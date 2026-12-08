@@ -4,6 +4,18 @@ All notable changes to Sauces. Versions follow [Semantic Versioning](https://sem
 
 ## [Unreleased]
 
+### Added
+- Design facts: with image-only designs (no Figma, tokens or design session), ingest asks once for what images can't tell: a Figma link, the brand colors, the font names, whether the design or the app's theme wins, and the real icons and logo; and asks for 2×/3× exports when the images are 1×. Answers go to `.sauces/design-facts.json` and flow into the manifest (`origin: "provided"`), the plan's brand-color question and build. New `skills/ingest/references/design-facts.md`.
+- Verify blockers: when states stay under the threshold for reasons only the person can unblock (a missing font, a kept theme value, a size built into their own component, stand-in icons), verify asks before finishing, applies what they choose and re-scores. It never calls a run with states under the threshold done. New `skills/verify/references/blockers.md`.
+
+### Changed
+- Verify corrects values inside a theme change the person approved, instead of treating them as untouchable.
+- Plan extends a kept component with a parameter (default unchanged) when the design differs in something built into it, such as a button's height, instead of leaving the difference as a note.
+- Previews read the string catalog like the rest of the code; build uses the fonts and assets the person provided and never falls back to a system font silently.
+
+### Fixed
+- `lint_generated.py` now catches copy passed to custom components through copy-like named arguments (`text =`, `title =`, `titleFirstLine =`, `message =`, `label:`, `hint:` …) on Compose, Compose Multiplatform and Flutter, previews included. Before, only `Text()` and a few Flutter argument names were checked, so English preview copy slipped through.
+
 ## [0.6.0] - 2026-12-08
 
 ### Added
