@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
 """Track pipeline progress in <root>/.sauces/state.json (Sauces).
 
+Every write also makes sure <root>/.sauces/.gitignore exists (ignoring the whole
+folder), so renders and caches never get committed. The project's .gitignore is
+never edited. To track .sauces/, create .sauces/.gitignore-off.
+
 Stdlib only. Subcommands:
   hash <paths...>                  print one sha256 over the sorted (path, bytes)
                                    pairs; folders are walked, .DS_Store and
@@ -70,9 +74,26 @@ def load(root):
     return st
 
 
+IGNORE = """# Sauces' working files (renders, diffs, caches, plan). Not for version control.
+# To track them, delete this file and create .gitignore-off next to it.
+*
+"""
+
+
+def ensure_ignored(folder):
+    """Write .sauces/.gitignore once, so the folder never ends up in a commit.
+
+    The project's own .gitignore is never touched; a deleted file is not recreated
+    while a `.gitignore-off` marker exists next to it."""
+    gi = folder / ".gitignore"
+    if not gi.exists() and not (folder / ".gitignore-off").exists():
+        gi.write_text(IGNORE)
+
+
 def save(root, st):
     p = state_path(root)
     p.parent.mkdir(parents=True, exist_ok=True)
+    ensure_ignored(p.parent)
     fd, tmp = tempfile.mkstemp(dir=p.parent, prefix=".state-", suffix=".tmp")
     try:
         with os.fdopen(fd, "w") as f:

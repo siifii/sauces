@@ -234,7 +234,7 @@ Sauces keeps all of its files in a `.sauces/` folder inside your project. To mak
 { "fidelity_threshold": 95, "pseudo_locale": true }
 ```
 
-The default threshold is 90. `pseudo_locale` adds the stretched, accented render described above. You'll probably want `.sauces/verify/` (the rendered screenshots) in your `.gitignore`.
+The default threshold is 90. `pseudo_locale` adds the stretched, accented render described above. Sauces keeps `.sauces/` out of git on its own with a `.sauces/.gitignore`, so the rendered screenshots never end up in a commit. To track the folder (to share `plan.md` with your team, say), delete that file and create `.sauces/.gitignore-off`.
 
 ## Privacy
 

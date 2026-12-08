@@ -50,7 +50,7 @@ For each screen, set `n = 1` and loop:
    ```bash
    python3 -I "${CLAUDE_PLUGIN_ROOT}/scripts/visual_diff.py" \
      ".sauces/verify/<id>/iter-<n>/rendered.png" "<state reference>" \
-     --out-dir ".sauces/verify/<id>/iter-<n>" --threshold <threshold>
+     --out-dir ".sauces/verify/<id>/iter-<n>" --threshold <threshold> --crops
    ```
 
    It prints the score and writes `diff.png` and `score.json` beside the render. Exit 0 = passed, 1 = under the threshold, 2/3 = usage or missing dependency (fix the command, or tell the user to `python3 -m pip install pillow numpy` and stop). Every state of the screen is scored every iteration, so a fix that breaks another state shows up.
@@ -65,7 +65,7 @@ For each screen, set `n = 1` and loop:
 
 The state's result is its last iteration folder, `iter-<k>` with `k` the last `n` scored: `score` and `passed` from that `score.json` (after any revert in step 3, it reflects the code now in the project), `iterations = k`, `scores` = every iteration's score in order. Collect `remaining` from the fidelity-checker's "leave" items and your rejected fixes, one sentence each (for example "Field values are placeholder content", "Surface is the kept seeded theme tint, not #FFFFFF (plan item 4 notes)").
 
-**Explain the final round.** Unless this is a lite run, when a state's final `score.json` has regions that no `differences` entry of that round covers, dispatch the checker once for that screen in explain-only mode and record its lines as `left` (same reference). This changes no code, score or iteration count.
+**Explain the final round.** Only when `report` is a chosen extra (the explanations feed its compare view) and this isn't a lite run, when a state's final `score.json` has regions that no `differences` entry of that round covers, dispatch the checker once for that screen in explain-only mode and record its lines as `left` (same reference). This changes no code, score or iteration count.
 
 ## 4. RTL
 
@@ -73,7 +73,7 @@ Copy each `_render/a/<id>--rtl.png` from the screen's final render to `.sauces/v
 
 If `.sauces/config.json` has `"pseudo_locale": true`, run the pseudo-locale pass from `${CLAUDE_PLUGIN_ROOT}/skills/verify/references/pseudo-locale.md` (it records `pseudo.png` and `pseudo_issues`; never scored).
 
-Delete `.sauces/verify/_render/` when all screens are done.
+Delete `.sauces/verify/_render/` when all screens are done. Write only the files this skill names: no extra locales, themes or sizes unless the render reference asks for them. When `report` isn't a chosen extra (`.sauces/extras.json`), also delete every state's `iter-*` folders except the last.
 
 ## 5. Summary file
 
@@ -139,6 +139,6 @@ End with a short message:
 - The fixes applied, with files, and anything reverted. Any state marked nondeterministic.
 - What still differs and why (the `remaining` items), the intentional deviations, and RTL issues.
 - The fallback, if used: which states and why; the checklist path.
-- A tip to add `.sauces/verify/` to `.gitignore` if it isn't there (don't edit it yourself).
+- Where the renders are (`.sauces/verify/<state>/`), and that `.sauces/` is kept out of git by its own `.gitignore`.
 - How many states are under the threshold, plainly. Never call it done while any are.
 - Next step: `/sauces:report`.
