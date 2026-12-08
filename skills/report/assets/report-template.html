@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<style>
+  :root {
+    --bg: #f6f7fb; --card: #ffffff; --ink: #1b1b1f; --muted: #5f6170; --line: #e3e5ee;
+    --accent: #3d5afe; --accent-soft: #e8ecff;
+    --ok: #1b7f4b; --ok-soft: #e3f5ea; --warn: #9a6700; --warn-soft: #fff4d6;
+    --bad: #b3261e; --bad-soft: #fde8e6; --info: #3d5afe; --info-soft: #e8ecff;
+    --radius: 14px; --shadow: 0 1px 2px rgba(20, 22, 40, .06), 0 4px 16px rgba(20, 22, 40, .05);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #111218; --card: #1a1c24; --ink: #ececf1; --muted: #a2a5b5; --line: #2c2f3b;
+      --accent: #8c9eff; --accent-soft: #232a4d;
+      --ok: #6fd39b; --ok-soft: #173326; --warn: #f2c14e; --warn-soft: #3a2f12;
+      --bad: #ff8a80; --bad-soft: #3d1d1b; --info: #8c9eff; --info-soft: #232a4d;
+      --shadow: none;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font: 15px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  header.hero {
+    background: linear-gradient(135deg, #1f2a6b 0%, #3d5afe 60%, #6f86ff 100%); color: #fff;
+    padding: 48px 24px 52px;
+  }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+  header.hero .wrap { padding: 0; max-width: 1072px; }
+  .eyebrow { text-transform: uppercase; letter-spacing: .12em; font-size: 12px; opacity: .8; margin: 0 0 8px; }
+  header.hero h1 { font-size: 34px; line-height: 1.2; margin: 0 0 8px; font-weight: 700; }
+  header.hero p.sub { margin: 0; opacity: .9; }
+  nav.toc {
+    position: sticky; top: 0; z-index: 5; background: color-mix(in srgb, var(--bg) 88%, transparent);
+    backdrop-filter: blur(8px); border-bottom: 1px solid var(--line);
+  }
+  nav.toc .wrap { display: flex; gap: 4px; overflow-x: auto; padding-top: 8px; padding-bottom: 8px; }
+  nav.toc a {
+    color: var(--muted); text-decoration: none; font-size: 13px; padding: 6px 10px; border-radius: 999px; white-space: nowrap;
+  }
+  nav.toc a:hover { background: var(--accent-soft); color: var(--accent); }
+  main.wrap { margin-top: 28px; padding-bottom: 64px; }
+  section {
+    background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); border: 1px solid var(--line);
+    padding: 28px; margin: 0 0 24px; scroll-margin-top: 64px;
+  }
+  section > h2 { margin: 0 0 4px; font-size: 21px; }
+  section > p.lead { margin: 0 0 20px; color: var(--muted); }
+  h3 { font-size: 16px; margin: 24px 0 10px; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 0 0 20px; }
+  .card { border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; background: var(--card); }
+  .card .num { font-size: 28px; font-weight: 700; line-height: 1.1; }
+  .card .label { color: var(--muted); font-size: 13px; }
+  .card.accent { background: var(--accent-soft); border-color: transparent; }
+  .card.accent .num { color: var(--accent); }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: start; padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+  tr:last-child td { border-bottom: 0; }
+  code { font: 12.5px/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: var(--bg); padding: 1px 5px; border-radius: 5px; }
+  pre { font: 12.5px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: var(--bg); padding: 14px; border-radius: 10px; overflow: auto; }
+  .badge {
+    display: inline-block; font-size: 12px; font-weight: 600; padding: 2px 9px; border-radius: 999px;
+    background: var(--bg); color: var(--muted); white-space: nowrap;
+  }
+  .b-reuse, .b-pass, .b-apply { background: var(--ok-soft); color: var(--ok); }
+  .b-extend, .b-medium { background: var(--warn-soft); color: var(--warn); }
+  .b-new, .b-token, .b-info, .b-low { background: var(--info-soft); color: var(--info); }
+  .b-fail, .b-high { background: var(--bad-soft); color: var(--bad); }
+  .b-keep { background: var(--bg); color: var(--muted); }
+  .muted { color: var(--muted); }
+  .empty { color: var(--muted); font-style: italic; margin: 0; }
+  .callout { border-inline-start: 4px solid var(--warn); background: var(--warn-soft); padding: 10px 14px; border-radius: 8px; margin: 12px 0; }
+  .callout.bad { border-color: var(--bad); background: var(--bad-soft); }
+  .shots { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; }
+  .shot { border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
+  .shot header { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 10px; }
+  .shot header strong { font-size: 15px; }
+  .score { font-size: 26px; font-weight: 700; }
+  .score.pass { color: var(--ok); } .score.fail { color: var(--bad); }
+  .triptych { display: grid; grid-template-columns: repeat(auto-fit, minmax(72px, 1fr)); gap: 8px; }
+  .triptych figure { margin: 0; }
+  .triptych img { width: 100%; border-radius: 6px; border: 1px solid var(--line); display: block; background: #fff; }
+  .triptych figcaption { font-size: 11px; color: var(--muted); text-align: center; margin-top: 4px; }
+  .shot ul { margin: 10px 0 0; padding-inline-start: 18px; font-size: 13px; }
+  .cmps { display: grid; gap: 22px; }
+  .cmp { border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
+  .cmp > header { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px 12px; margin-bottom: 12px; }
+  .cmp > header strong { font-size: 16px; }
+  .cmp-result { margin-inline-start: auto; }
+  .cmp-bar { display: none; }
+  .cmp-body { display: flex; flex-wrap: wrap; gap: 18px 24px; align-items: flex-start; }
+  .cmp-stage { display: grid; gap: 6px; flex: 0 1 auto; width: 100%; max-width: var(--cmp-max, 720px); }
+  .cmp-stage img { width: 100%; display: block; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+  .cmp-cap { font-size: 12px; color: var(--muted); }
+  .cmp-round-panel { display: grid; gap: 6px; }
+  .cmp-round-panel[hidden], .cmp-notes[hidden], .cmp-field[hidden] { display: none; }
+  .cmp-marker, .cmp-divider, .cmp-tag { display: none; }
+  .cmp-notes { list-style: none; margin: 0; padding: 0; font-size: 14px; flex: 1 1 260px; min-width: 0; }
+  .cmp-notes li { padding: 8px 10px; border-radius: 8px; }
+  .cmp-notes .cmp-num, .cmp-notes .cmp-outcome { margin-inline-end: 6px; vertical-align: 1px; }
+  .cmp-notes .cmp-also { color: var(--muted); font-size: 13px; }
+  .cmp-notes li.on { background: var(--accent-soft); }
+  .cmp-notes .cmp-none { color: var(--muted); }
+  .cmp-num, .cmp-marker span {
+    display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; padding: 0 5px;
+    border-radius: 6px; background: #c2185b; color: #fff; font-size: 12px; font-weight: 700; line-height: 1;
+  }
+  .cmp-outcome { font-size: 12px; font-weight: 600; padding: 1px 8px; border-radius: 6px; background: var(--bg); color: var(--muted); white-space: nowrap; }
+  .js .cmp-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin-bottom: 14px; font-size: 13px; }
+  .cmp-modes { display: inline-flex; border: 1px solid var(--line); border-radius: 9px; overflow: hidden; }
+  .cmp-modes button {
+    font: inherit; min-height: 36px; padding: 7px 14px; border: 0; border-inline-end: 1px solid var(--line);
+    background: var(--card); color: var(--ink); cursor: pointer;
+  }
+  .cmp-modes button:last-child { border-inline-end: 0; }
+  .cmp-modes button[aria-pressed="true"] { background: var(--accent); color: var(--card); font-weight: 600; }
+  .cmp-field { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); }
+  .cmp-field input[type="range"] { width: 150px; accent-color: var(--accent); }
+  .cmp-field input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--accent); }
+  .cmp button:focus-visible, .cmp input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .js .cmp-cap { display: none; }
+  .js .cmp-stage {
+    display: block; position: relative; overflow: hidden; background: #fff;
+    border: 1px solid var(--line); border-radius: 10px;
+    width: min(100%, calc(82vh * var(--cmp-ratio, 1)));
+  }
+  .js .cmp-stage img { position: absolute; inset: 0; height: 100%; border: 0; border-radius: 0; }
+  .js .cmp-round-panel { display: block; position: absolute; inset: 0; }
+  .js .cmp-round-panel[hidden] { display: none; }
+  .js .cmp-diff { display: none; }
+  .js .cmp[data-mode="slide"] .cmp-built { clip-path: inset(0 0 0 var(--cmp-pos, 50%)); }
+  .js .cmp[data-mode="fade"] .cmp-built { opacity: var(--cmp-alpha, .5); }
+  .js .cmp[data-mode="blink"].cmp-blink-off .cmp-built { visibility: hidden; }
+  .js .cmp[data-mode="diff"] .cmp-built { display: none; }
+  .js .cmp[data-mode="diff"] .cmp-diff { display: block; }
+  /* The divider and its two tags follow the picture, not the text direction. */
+  .js .cmp[data-mode="slide"] .cmp-divider {
+    display: block; position: absolute; top: 0; bottom: 0; left: var(--cmp-pos, 50%); width: 2px; margin-left: -1px;
+    background: var(--accent); box-shadow: 0 0 0 1px rgba(255, 255, 255, .7); pointer-events: none;
+  }
+  .js .cmp[data-mode="slide"] .cmp-tag {
+    display: block; position: absolute; bottom: 8px; font-size: 11px; font-weight: 600; padding: 2px 8px;
+    border-radius: 6px; background: rgba(20, 22, 40, .8); color: #fff; pointer-events: none;
+  }
+  .cmp-tag-design { left: 8px; }
+  .cmp-tag-built { right: 8px; }
+  .js .cmp-marker {
+    display: block; position: absolute; padding: 0; background: transparent; cursor: pointer;
+    border: 2px solid #c2185b; border-radius: 6px; box-shadow: 0 0 0 1px rgba(255, 255, 255, .85);
+  }
+  /* The number sits outside the box so it never hides what it marks; .cmp-in keeps it inside at the picture's left edge. */
+  .js .cmp-marker span { position: absolute; top: -2px; right: 100%; margin-right: 3px; }
+  .js .cmp-marker.cmp-in span { right: auto; left: -2px; margin-right: 0; border-radius: 6px 0 6px 0; }
+  .js .cmp-marker:hover, .js .cmp-marker.on { background: rgba(194, 24, 91, .16); }
+  .js .cmp-nomarks .cmp-marker { display: none; }
+  @media print { .cmp-bar { display: none !important; } .cmp { break-inside: avoid; } }
+  .swatches { display: flex; flex-wrap: wrap; gap: 10px; }
+  .swatch { display: flex; align-items: center; gap: 8px; font-size: 13px; border: 1px solid var(--line); border-radius: 10px; padding: 6px 10px 6px 6px; }
+  .chip { width: 28px; height: 28px; border-radius: 7px; border: 1px solid rgba(0, 0, 0, .12); flex: none; }
+  .pair { display: inline-flex; gap: 4px; vertical-align: middle; margin-inline-end: 6px; }
+  .pair .chip { width: 18px; height: 18px; border-radius: 5px; }
+  .graph { overflow: auto; text-align: center; }
+  details summary { cursor: pointer; color: var(--muted); font-size: 13px; margin-top: 12px; }
+  .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; }
+  ul.clean { list-style: none; padding: 0; margin: 0; }
+  ul.clean li { padding: 7px 0; border-bottom: 1px solid var(--line); }
+  ul.clean li:last-child { border-bottom: 0; }
+  footer { text-align: center; color: var(--muted); font-size: 13px; padding: 8px 0 40px; }
+  @media print { nav.toc { display: none; } section { break-inside: avoid; box-shadow: none; } }
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <p class="eyebrow">Sauces report</p>
+    <h1>{{heading}}</h1>
+    <p class="sub">{{subheading}}</p>
+  </div>
+</header>
+<nav class="toc"><div class="wrap">
+  {{changes_nav}}{{identity_nav}}{{components_nav}}<a href="#summary">Summary</a>{{compare_nav}}<a href="#fidelity">Fidelity</a><a href="#design-system">Design system</a>
+  <a href="#graph">Component graph</a><a href="#localization">Localization</a><a href="#audit">Design audit</a><a href="#files">Files</a>
+  <a href="#todos">TODOs</a><a href="#practices">Best practices</a><a href="#recommendations">Recommendations</a>
+</div></nav>
+<main class="wrap">
+  {{changes_section}}
+  {{identity_section}}
+  {{components_section}}
+  <section id="summary">
+    <h2>Summary</h2>
+    <p class="lead">What was built, how much of the existing code was reused, and how close it is to the design.</p>
+    {{summary}}
+  </section>
+  {{compare_section}}
+  <section id="fidelity">
+    <h2>Visual fidelity</h2>
+    <p class="lead">Each screen state rendered with the project's own tooling and scored 0–100 against its design reference (pixel similarity + SSIM).</p>
+    {{fidelity}}
+  </section>
+  <section id="design-system">
+    <h2>Design system</h2>
+    <p class="lead">Where new components live, and how each design element maps to code.</p>
+    {{design_system}}
+  </section>
+  <section id="graph">
+    <h2>Component graph</h2>
+    <p class="lead">Screens → components → tokens.</p>
+    {{graph}}
+  </section>
+  <section id="localization">
+    <h2>Localization &amp; resources</h2>
+    <p class="lead">Strings, locales, right-to-left checks and assets.</p>
+    {{localization}}
+  </section>
+  <section id="audit">
+    <h2>Design audit</h2>
+    <p class="lead">Measured facts about the design itself, and the suggestions you kept or applied.</p>
+    {{audit}}
+  </section>
+  <section id="files">
+    <h2>Files written</h2>
+    <p class="lead">Everything Sauces created or changed in your project.</p>
+    {{files}}
+  </section>
+  <section id="todos">
+    <h2>TODOs for a human</h2>
+    <p class="lead">Behavior the design doesn't show. Sauces marked it instead of guessing.</p>
+    {{todos}}
+  </section>
+  <section id="practices">
+    <h2>Best practices &amp; next steps</h2>
+    <p class="lead">Each practice is checked against this run's results. With no evidence it says &ldquo;not checked&rdquo;. Then what to do next.</p>
+    {{practices}}
+  </section>
+  <section id="recommendations">
+    <h2>Recommendations</h2>
+    <p class="lead">Changes to the existing project that Sauces offered at the plan step, and what you chose.</p>
+    {{recommendations}}
+  </section>
+</main>
+<footer>{{footer}}</footer>
+<script>
+(function () {
+  "use strict";
+  document.documentElement.classList.add("js");
+  var POS_NAMES = { slide: "Divider", fade: "Built opacity" };
+
+  function each(list, fn) { Array.prototype.forEach.call(list, fn); }
+
+  each(document.querySelectorAll(".cmp"), function (view) {
+    var stage = view.querySelector(".cmp-stage");
+    var design = view.querySelector(".cmp-design");
+    var pos = view.querySelector(".cmp-pos");
+    var posField = view.querySelector(".cmp-pos-field");
+    var posName = view.querySelector(".cmp-pos-name");
+    var roundInput = view.querySelector(".cmp-round");
+    var roundOut = view.querySelector(".cmp-round-out");
+    var score = view.querySelector(".cmp-score");
+    var verdict = view.querySelector(".cmp-verdict");
+    var showing = view.querySelector(".cmp-showing");
+    var toggle = view.querySelector(".cmp-markers-toggle");
+    var modeButtons = view.querySelectorAll(".cmp-modes button");
+    var panels = view.querySelectorAll(".cmp-round-panel");
+    var notes = view.querySelectorAll(".cmp-notes");
+    var mode = "slide";
+    var builtShown = true;
+
+    function fitStage() {
+      if (!stage.style.aspectRatio && design.naturalWidth && design.naturalHeight) {
+        stage.style.aspectRatio = design.naturalWidth + " / " + design.naturalHeight;
+        stage.style.setProperty("--cmp-ratio", String(design.naturalWidth / design.naturalHeight));
+      }
+    }
+    if (design.complete) { fitStage(); } else { design.addEventListener("load", fitStage); }
+
+    function placeNumbers() {
+      var width = stage.clientWidth;
+      each(view.querySelectorAll(".cmp-marker"), function (m) {
+        m.classList.toggle("cmp-in", (parseFloat(m.style.left) || 0) / 100 * width < 26);
+      });
+    }
+    placeNumbers();
+    window.addEventListener("resize", placeNumbers);
+
+    function draw() {
+      view.setAttribute("data-mode", mode);
+      stage.style.setProperty("--cmp-pos", pos.value + "%");
+      stage.style.setProperty("--cmp-alpha", String(Number(pos.value) / 100));
+      view.classList.toggle("cmp-blink-off", mode === "blink" && !builtShown);
+      posField.hidden = !(mode in POS_NAMES);
+      if (mode in POS_NAMES) { posName.textContent = POS_NAMES[mode]; }
+      each(modeButtons, function (b) {
+        b.setAttribute("aria-pressed", b.getAttribute("data-mode") === mode ? "true" : "false");
+      });
+      if (mode === "blink") {
+        showing.textContent = builtShown ? "Showing what was built. Press Blink to switch."
+                                         : "Showing the design. Press Blink to switch.";
+      } else if (mode === "diff") {
+        showing.textContent = "Red marks the pixels that differ.";
+      } else {
+        showing.textContent = "";
+      }
+    }
+
+    function showRound(index) {
+      each(panels, function (panel, i) {
+        panel.hidden = i !== index;
+        if (i === index && score) {
+          var passed = panel.getAttribute("data-verdict") === "passed";
+          score.textContent = panel.getAttribute("data-score");
+          score.classList.toggle("pass", passed);
+          score.classList.toggle("fail", !passed);
+          if (verdict) { verdict.textContent = panel.getAttribute("data-verdict"); }
+        }
+      });
+      each(notes, function (list, i) { list.hidden = i !== index; });
+      if (roundOut) { roundOut.textContent = (index + 1) + " of " + panels.length; }
+    }
+
+    each(modeButtons, function (b) {
+      b.addEventListener("click", function () {
+        var next = b.getAttribute("data-mode");
+        builtShown = next === "blink" && mode === "blink" ? !builtShown : true;
+        mode = next;
+        draw();
+      });
+    });
+    pos.addEventListener("input", draw);
+    if (roundInput) {
+      roundInput.addEventListener("input", function () { showRound(Number(roundInput.value) - 1); });
+    }
+    toggle.addEventListener("change", function () { view.classList.toggle("cmp-nomarks", !toggle.checked); });
+
+    function link(on, region, round) {
+      each(view.querySelectorAll('.cmp-round-panel[data-round="' + round + '"] .cmp-marker'), function (m) {
+        if (m.getAttribute("data-region") === region) { m.classList.toggle("on", on); }
+      });
+      each(view.querySelectorAll('.cmp-notes[data-round="' + round + '"] li[data-regions]'), function (li) {
+        if (li.getAttribute("data-regions").split(" ").indexOf(region) !== -1) { li.classList.toggle("on", on); }
+      });
+    }
+    each(view.querySelectorAll(".cmp-marker"), function (m) {
+      var round = m.parentNode.getAttribute("data-round");
+      var region = m.getAttribute("data-region");
+      ["mouseenter", "focus"].forEach(function (ev) { m.addEventListener(ev, function () { link(true, region, round); }); });
+      ["mouseleave", "blur"].forEach(function (ev) { m.addEventListener(ev, function () { link(false, region, round); }); });
+    });
+    each(view.querySelectorAll(".cmp-notes li[data-regions]"), function (li) {
+      var round = li.parentNode.getAttribute("data-round");
+      var regions = li.getAttribute("data-regions").split(" ");
+      li.addEventListener("mouseenter", function () { regions.forEach(function (r) { link(true, r, round); }); });
+      li.addEventListener("mouseleave", function () { regions.forEach(function (r) { link(false, r, round); }); });
+    });
+
+    draw();
+  });
+})();
+</script>
+{{mermaid}}
+</body>
+</html>
