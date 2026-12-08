@@ -10,7 +10,7 @@
 
 [![Claude Code plugin](https://img.shields.io/badge/Claude_Code-plugin-D97757?logo=claude&logoColor=white)](https://code.claude.com/docs/en/plugins)
 [![CI](https://github.com/siifii/sauces/actions/workflows/ci.yml/badge.svg)](https://github.com/siifii/sauces/actions/workflows/ci.yml)
-[![Version](https://img.shields.io/badge/version-0.7.0-orange)](.claude-plugin/plugin.json)
+[![Version](https://img.shields.io/badge/version-0.7.1-orange)](.claude-plugin/plugin.json)
 [![Status](https://img.shields.io/badge/status-alpha-yellow)](#status)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 

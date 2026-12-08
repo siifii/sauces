@@ -4,6 +4,8 @@ All notable changes to Sauces. Versions follow [Semantic Versioning](https://sem
 
 ## [Unreleased]
 
+## [0.7.1] - 2026-12-08
+
 ### Changed
 - Verify spends far fewer tokens: `visual_diff.py --crops` writes `crops.png` (each differing region, design beside render, numbered), and the fidelity-checker reads that one small image instead of the render, the reference and the heatmap. The fidelity-checker runs on Sonnet.
 - Verify writes only the files it names (no extra locale or theme renders), always deletes `_render/`, keeps only the final round when the report wasn't chosen, and runs the explain-only pass only for the report.
@@ -114,7 +116,8 @@ All notable changes to Sauces. Versions follow [Semantic Versioning](https://sem
 - Localization and right-to-left as first-class: strings in the project's catalogs in every locale, RTL renders checked.
 - Visual verification scored 0-100 with up to three fix rounds, and a self-contained HTML report.
 
-[Unreleased]: https://github.com/siifii/sauces/compare/v0.7.0...HEAD
+[Unreleased]: https://github.com/siifii/sauces/compare/v0.7.1...HEAD
+[0.7.1]: https://github.com/siifii/sauces/compare/v0.7.0...v0.7.1
 [0.7.0]: https://github.com/siifii/sauces/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/siifii/sauces/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/siifii/sauces/compare/v0.4.0...v0.5.0
