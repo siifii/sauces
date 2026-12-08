@@ -4,6 +4,13 @@ All notable changes to Sauces. Versions follow [Semantic Versioning](https://sem
 
 ## [Unreleased]
 
+### Changed
+- Verify spends far fewer tokens: `visual_diff.py --crops` writes `crops.png` (each differing region, design beside render, numbered), and the fidelity-checker reads that one small image instead of the render, the reference and the heatmap. The fidelity-checker runs on Sonnet.
+- Verify writes only the files it names (no extra locale or theme renders), always deletes `_render/`, keeps only the final round when the report wasn't chosen, and runs the explain-only pass only for the report.
+
+### Fixed
+- `.sauces/` no longer shows up in `git status`: Sauces writes `.sauces/.gitignore` (ignoring the whole folder) the first time it runs, without editing the project's `.gitignore`. Opt out with `.sauces/.gitignore-off`.
+
 ## [0.7.0] - 2026-12-08
 
 ### Added

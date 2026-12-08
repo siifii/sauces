@@ -23,3 +23,8 @@ def test_fresh_cache_skips_network(tmp_path):
         json.dumps({"checked_at": time.time(), "latest": "v99.1.0"}))
     r = run_script("version_check.py", "--root", str(tmp_path))
     assert "v99.1.0 is out" in r.stdout
+
+
+def test_version_check_keeps_sauces_out_of_git(tmp_path):
+    run_script("version_check.py", "--root", str(tmp_path), "--latest", "v0.0.1")
+    assert (tmp_path / ".sauces/.gitignore").read_text().strip().endswith("*")

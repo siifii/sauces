@@ -187,3 +187,28 @@ def test_score_json_regions_empty_when_identical(tmp_path):
     p = _save(_gradient(60, 80), tmp_path / "a.png")
     r, out = _run(tmp_path, p, p)
     assert json.loads((out / "score.json").read_text())["regions"] == []
+
+
+def test_crops_sheet_shows_each_region(tmp_path):
+    from PIL import Image
+    ref = Image.new("RGB", (200, 300), "white")
+    rend = ref.copy()
+    rend.paste((0, 0, 0), (20, 40, 80, 70))
+    rend.paste((255, 0, 0), (120, 200, 180, 260))
+    ref.save(tmp_path / "ref.png")
+    rend.save(tmp_path / "rend.png")
+    r = run_script("visual_diff.py", str(tmp_path / "rend.png"), str(tmp_path / "ref.png"),
+                   "--out-dir", str(tmp_path / "o"), "--crops")
+    assert r.returncode in (0, 1), r.stderr
+    regions = json.loads((tmp_path / "o/score.json").read_text())["regions"]
+    assert len(regions) == 2
+    sheet = Image.open(tmp_path / "o/crops.png")
+    assert sheet.height < 300  # much smaller than the two full images
+
+
+def test_no_crops_without_flag_or_regions(tmp_path):
+    from PIL import Image
+    Image.new("RGB", (50, 50), "white").save(tmp_path / "a.png")
+    run_script("visual_diff.py", str(tmp_path / "a.png"), str(tmp_path / "a.png"),
+               "--out-dir", str(tmp_path / "o"), "--crops")
+    assert not (tmp_path / "o/crops.png").exists()

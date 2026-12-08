@@ -6,6 +6,10 @@ writes a heatmap diff.png and score.json, and prints a combined 0-100 score.
 score.json also lists "regions": up to 8 numbered boxes [x, y, w, h] (reference pixels)
 around the areas that differ, largest share of the differing pixels first.
 
+--crops also writes crops.png: one row per region (up to 6), the design's crop on the
+left and the render's on the right, each labelled with the region number. It is small,
+so a reviewer can look at what differs without opening three full-screen images.
+
 score = round(100 * (0.4 * pixel_similarity + 0.6 * ssim), 1). Exit 0 if the score
 reaches --threshold, 1 if not, 2 on usage error, 3 on missing dependency.
 """
@@ -44,6 +48,8 @@ def parse_args(argv=None):
     p.add_argument("reference", help="design reference (PNG)")
     p.add_argument("--out-dir", default=".", help="where to write diff.png and score.json (default: .)")
     p.add_argument("--threshold", type=float, default=90.0, help="pass threshold (default: 90)")
+    p.add_argument("--crops", action="store_true",
+                   help="also write crops.png: each differing region, design | render")
     return p.parse_args(argv)
 
 
@@ -179,6 +185,40 @@ def heatmap(ref, rend):
     return np.clip(out, 0, 255).astype(np.uint8)
 
 
+CROP_PAD = 8
+CROP_MAX_W = 280   # each side of a row is scaled to at most this width
+CROP_ROWS = 6
+
+
+def crops(ref, rend, regions):
+    """One image: per region, the reference crop | the render crop, numbered rows."""
+    from PIL import Image, ImageDraw
+
+    h, w = ref.shape[:2]
+    rows = []
+    for r in regions[:CROP_ROWS]:
+        x, y, bw, bh = r["box"]
+        box = (max(0, x - CROP_PAD), max(0, y - CROP_PAD),
+               min(w, x + bw + CROP_PAD), min(h, y + bh + CROP_PAD))
+        pair = [Image.fromarray(a).crop(box) for a in (ref, rend)]
+        scale = min(1.0, CROP_MAX_W / pair[0].width)
+        if scale < 1.0:
+            size = (max(1, int(pair[0].width * scale)), max(1, int(pair[0].height * scale)))
+            pair = [im.resize(size, Image.LANCZOS) for im in pair]
+        label = 22
+        row = Image.new("RGB", (label + pair[0].width * 2 + 12, pair[0].height + 4), (40, 40, 40))
+        row.paste(pair[0], (label + 2, 2))
+        row.paste(pair[1], (label + pair[0].width + 10, 2))
+        ImageDraw.Draw(row).text((5, 4), str(r["id"]), fill=(255, 255, 0))
+        rows.append(row)
+    sheet = Image.new("RGB", (max(r.width for r in rows), sum(r.height + 4 for r in rows)), (40, 40, 40))
+    top = 0
+    for row in rows:
+        sheet.paste(row, (0, top))
+        top += row.height + 4
+    return sheet
+
+
 def _read(path):
     try:
         return load_rgb(path)
@@ -211,11 +251,14 @@ def main(argv=None):
     out = Path(args.out_dir)
     out.mkdir(parents=True, exist_ok=True)
     Image.fromarray(heatmap(ref, rend)).save(out / "diff.png")
+    regions = find_regions(diff_mask(ref, rend))
     (out / "score.json").write_text(json.dumps({
         "version": 1, "score": sc, "pixel_similarity": round(ps, 4), "ssim": round(sv, 4),
         "threshold": args.threshold, "passed": passed, "size": [w, h],
-        "regions": find_regions(diff_mask(ref, rend)),
+        "regions": regions,
     }, indent=2) + "\n")
+    if args.crops and regions:
+        crops(ref, rend, regions).save(out / "crops.png")
     print(sc)
     return 0 if passed else 1
 

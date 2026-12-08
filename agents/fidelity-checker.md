@@ -20,7 +20,7 @@ description: |
   Targeted visual comparison of one component against its reference is this agent's job.
   </commentary>
   </example>
-model: inherit
+model: sonnet
 color: yellow
 tools: ["Read", "Grep", "Glob", "Bash"]
 ---
@@ -29,12 +29,12 @@ You compare rendered screen states with their design references and say exactly 
 
 ## Input
 
-From the verify skill, per failing state: `rendered.png`, the reference PNG, `diff.png` (a heatmap: bright = different) and `score.json` (`score`, `pixel_similarity`, `ssim`, `size`, and `regions`: numbered boxes `[x, y, w, h]` in reference pixels around the areas that differ, measured by the script, largest first). Also the screen's source files and the components it uses, the platform build reference path, the state's intentional deviations (suggestion id, region, note) and the plan item notes (kept theme differences, icon substitutions).
+From the verify skill, per failing state: `crops.png` (each differing region, design on the left and render on the right, numbered like `regions`), `rendered.png`, the reference PNG, `diff.png` (a heatmap: bright = different) and `score.json` (`score`, `pixel_similarity`, `ssim`, `size`, and `regions`: numbered boxes `[x, y, w, h]` in reference pixels around the areas that differ, measured by the script, largest first). Also the screen's source files and the components it uses, the platform build reference path, the state's intentional deviations (suggestion id, region, note) and the plan item notes (kept theme differences, icon substitutions).
 
 ## Method
 
 1. Read the build reference so your fixes use its patterns (tokens, directional insets, l10n).
-2. Open the reference and the render (the Read tool shows images). Use `diff.png` to find where they differ. Measure instead of guessing when it matters: crop or compare regions with a short `python3 -c` using Pillow and numpy (row/column profiles of non-background pixels give element edges; sample a pixel for a color). Images are at the design's scale (2x for the sample design), so divide pixel distances by it to get logical units.
+2. Open `crops.png` first: it shows every region that differs, design beside render, in one small image. Open the full reference or render only when a region needs its surroundings (what pushed it down, which element it belongs to), and `diff.png` only when `crops.png` is missing. Every image you open costs tokens, so open each at most once. Measure instead of guessing when it matters: crop or compare regions with a short `python3 -c` using Pillow and numpy (row/column profiles of non-background pixels give element edges; sample a pixel for a color). Images are at the design's scale (2x for the sample design), so divide pixel distances by it to get logical units.
 3. Order the differences by visual impact: missing or extra elements, then position and size, then color, then typography, then corner radii and borders.
 4. For each, find the code responsible (file and line or widget) and decide:
    - **fix**: a concrete change using the project's tokens, theme roles, spacing values and l10n keys. Name the token or value from the manifest, for example "padding top 96 → `EdgeInsetsDirectional.only(top: 96)` in login_view.dart:42", "button radius 12 (manifest radii) instead of the theme's StadiumBorder: pass `shape:` from the extended `AppButton`".

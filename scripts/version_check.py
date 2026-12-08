@@ -10,7 +10,9 @@ the answer in <root>/.sauces/version-check.json. Prints one line:
     Sauces v0.4.0 (v0.5.0 is out: update with `claude plugin marketplace update sauces && claude plugin update sauces@sauces` and restart Claude Code, or turn on auto-update in /plugin > Marketplaces)
 
 No network, no git, or a slow answer: prints the installed version only.
---latest TAG skips the network (tests). Always exits 0, so cook never stops on it.
+It also writes <root>/.sauces/.gitignore (ignoring the whole folder) when missing,
+so Sauces' renders and caches never get committed; the project's .gitignore is never
+edited. --latest TAG skips the network (tests). Always exits 0, so cook never stops on it.
 """
 import argparse
 import json
@@ -48,6 +50,24 @@ def remote_latest():
     return max(tags, key=parse) if tags else None
 
 
+IGNORE = """# Sauces' working files (renders, diffs, caches, plan). Not for version control.
+# To track them, delete this file and create .gitignore-off next to it.
+*
+"""
+
+
+def ensure_ignored(root):
+    """Same as sauces_state.py: keep <root>/.sauces/ out of git without editing the
+    project's .gitignore. Runs first in cook and design, before anything is written."""
+    folder = Path(root) / ".sauces"
+    try:
+        folder.mkdir(exist_ok=True)
+        if not (folder / ".gitignore").exists() and not (folder / ".gitignore-off").exists():
+            (folder / ".gitignore").write_text(IGNORE)
+    except OSError:
+        pass
+
+
 def latest(root):
     cache = Path(root) / ".sauces" / "version-check.json"
     try:
@@ -73,6 +93,7 @@ def main(argv=None):
     ap.add_argument("--root", default=".", help="target project (default .)")
     ap.add_argument("--latest", help="use this tag as the latest release (no network)")
     args = ap.parse_args(argv)
+    ensure_ignored(args.root)
     mine = installed()
     line = f"Sauces v{mine}"
     new = args.latest or latest(args.root)

@@ -172,3 +172,25 @@ def test_skipped_optional_stages_count_as_done(tmp_path):
 def test_only_optional_stages_can_be_skipped(tmp_path):
     r = run_script("sauces_state.py", "skip", "build", "--root", str(tmp_path))
     assert r.returncode == 2 and "optional" in r.stderr
+
+
+def test_sauces_folder_ignores_itself(tmp_path):
+    mark(tmp_path, "ingest", "A")
+    gi = tmp_path / ".sauces/.gitignore"
+    assert gi.read_text().strip().endswith("*")
+    gi.write_text("custom\n")
+    mark(tmp_path, "scan")
+    assert gi.read_text() == "custom\n"  # never overwritten
+    gi.unlink()
+    (tmp_path / ".sauces/.gitignore-off").write_text("")
+    mark(tmp_path, "plan")
+    assert not gi.exists()  # opted out
+
+
+def test_sauces_folder_is_invisible_to_git(tmp_path):
+    import subprocess
+    subprocess.run(["git", "init", "-q"], cwd=tmp_path, check=True)
+    mark(tmp_path, "ingest", "A")
+    out = subprocess.run(["git", "status", "--porcelain", "--untracked-files=all"],
+                         cwd=tmp_path, capture_output=True, text=True).stdout
+    assert ".sauces" not in out
