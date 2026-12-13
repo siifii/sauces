@@ -9,6 +9,7 @@ Build is where the person's code is written. What comes after costs tokens and i
 | `report` | `.sauces/report.html`: component graph, reuse stats, fidelity, design audit, next steps | Low–medium | `sauces:report` |
 | `guide` | A component guide and cheat sheet in the project, so the team and other AI agents reuse the components instead of rebuilding them | Low | `sauces:guide` |
 | `demo` | A dev-only gallery showing every component and its variants | Medium | `sauces:guide demo` |
+| `tests` | UI tests with the project's own tooling: screenshot tests for states that passed verify, flow tests for what the design shows, accessibility checks | Medium | `sauces:tests` (it asks which kinds) |
 
 ## 1. Choose
 
@@ -21,6 +22,7 @@ Build is where the person's code is written. What comes after costs tokens and i
   > 2. **report**: an HTML report with the component graph, reuse stats and design audit
   > 3. **guide**: a component guide and cheat sheet for your team and AI agents
   > 4. **demo**: a dev-only gallery screen with every component
+  > 5. **tests**: UI tests: screenshots (after verify), tap-through flows, accessibility checks
   >
   > Reply with numbers (for example `1 quick, 3`), `all` or `none`.
 
@@ -29,7 +31,7 @@ Build is where the person's code is written. What comes after costs tokens and i
 
 ## 2. Run
 
-Run the chosen extras in table order. verify before report, so the report shows the scores. For a stage the person didn't choose, record the skip so a later `/sauces:cook` doesn't resume into it:
+Run the chosen extras in table order. verify before report, so the report shows the scores, and before tests, so screenshot tests only lock in states that passed. For a stage the person didn't choose, record the skip so a later `/sauces:cook` doesn't resume into it:
 
 ```bash
 python3 -I "${CLAUDE_PLUGIN_ROOT}/scripts/sauces_state.py" skip verify   # and/or: skip report
@@ -39,4 +41,4 @@ When `verify` and `verify-quick` are both chosen, run `verify`. When `.sauces/li
 
 When verify stops to ask about blockers (`skills/verify/references/blockers.md`), wait for the answer, let verify apply it, then run the remaining extras.
 
-Any of them can still run later: `/sauces:verify`, `/sauces:report`, `/sauces:guide`, `/sauces:guide demo`.
+Any of them can still run later: `/sauces:verify`, `/sauces:report`, `/sauces:guide`, `/sauces:guide demo`, `/sauces:tests`.
