@@ -84,3 +84,13 @@ def test_plan_extends_kept_components_with_a_parameter():
 def test_build_previews_use_the_catalog_and_given_fonts():
     build = read("skills/build/SKILL.md")
     assert "Previews too" in build and ".sauces/design-facts.json" in build
+
+
+def test_ingest_asks_for_assets_once_by_name():
+    text = read("skills/ingest/references/asset-inventory.md")
+    for needle in ("never once per screen", ".sauces/asset-inventory.json", '"asset": "<name>"',
+                   '`answer: "provided"`', '`answer: "stand-in"`', "not eval mode",
+                   "Ask only about entries whose `answer` is `null`", "use stand-ins for the rest"):
+        assert needle in text, needle
+    assert "asset-inventory.md" in read("skills/ingest/SKILL.md")
+    assert "asset-inventory.json" in read("skills/plan/references/matching.md")

@@ -17,7 +17,7 @@ After grouping (SKILL.md step 3), when no source gives exact values, `.sauces/de
 > 2. **Corner radius**: the values in px (dp/pt) for buttons, text fields, cards, sheets or dialogs and chips, or "fully rounded". A scale like 4 / 8 / 12 / 16 is fine too.
 > 3. **Fonts**: the font names (Arabic and Latin if both), the weights used (400, 500, 700…), and the files if they aren't free fonts. Heading and body sizes too, if you have a type scale.
 > 4. **Theme**: should the design's look become the app's theme, or should the new screens follow the theme the app already has?
-> 5. **Icons and logo**: the SVG files, if you have them.
+> 5. **Icons and logo**: a folder of SVGs, if you have one. After I've read the screens I'll list every icon and image by name, so you can match the rest in one go.
 >
 > Skip anything you don't know; I'll measure it from the images and flag it.
 
