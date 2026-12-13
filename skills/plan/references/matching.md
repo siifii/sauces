@@ -52,6 +52,7 @@ For `new`:
 For each `manifest.assets` entry and each `icon` node:
 
 - Reuse an asset already in the project when it is the same image (compare names and look).
+- Layout nodes carry `asset: "<name>"` from `.sauces/asset-inventory.json`. Use that name for the asset or icon everywhere (file, constant, call site). An entry with `answer: "provided"` is the real file: plan a `new` asset item for it, never an icon-set substitute. An entry with `answer: "stand-in"` follows the rules below.
 - An icon close to one in the platform's icon set the project already uses (Material `Icons.*`, SF Symbols): plan the nearest built-in icon and note the difference ("Icons.visibility_outlined: stroke slightly heavier than the 1.75 px design icon"). This needs no new dependency.
 - When an exact match matters (brand marks, illustrations, or an icon set the built-ins do not cover), plan a `new` asset item (`level: "atom"`, `path` in the project's asset folder) and, if the platform needs a package to render it and the project lacks it, a `dependency_changes` entry (`recommendations.md` dependency section).
 

@@ -108,7 +108,7 @@ First delete any `.sauces/references/*.png` left from an earlier run that is not
 
 ## 5. Analyze each state
 
-Read `${CLAUDE_PLUGIN_ROOT}/skills/ingest/references/images.md` and follow it. In short: with image-only sources, ask for the design facts images can't give (Figma link, brand colors, corner radii, fonts, theme, icons) per `${CLAUDE_PLUGIN_ROOT}/skills/ingest/references/design-facts.md`; ask which screens to build when there are more than 3 (the rest get `deferred: true`), reuse cached layouts, and dispatch the `sauces:design-analyst` agent once per picked screen with its states (all in one message, in parallel). Otherwise analyze each image yourself with the same output contract. Store each returned `layout` object on its state as `layout`.
+Read `${CLAUDE_PLUGIN_ROOT}/skills/ingest/references/images.md` and follow it. In short: with image-only sources, ask for the design facts images can't give (Figma link, brand colors, corner radii, fonts, theme, icons) per `${CLAUDE_PLUGIN_ROOT}/skills/ingest/references/design-facts.md`; ask which screens to build when there are more than 3 (the rest get `deferred: true`), reuse cached layouts, and dispatch `sauces:design-analyst` once per picked screen, all in parallel. Otherwise analyze each image yourself with the same contract. Store each returned `layout` on its state as `layout`. Once every picked state has one, ask about icons and images once, by name, per `${CLAUDE_PLUGIN_ROOT}/skills/ingest/references/asset-inventory.md`.
 
 Then build the optional `design_system` object (component candidates counted across all states, plus signals) per `${CLAUDE_PLUGIN_ROOT}/skills/ingest/references/design-system-signals.md`. Never fabricate Figma signals.
 
@@ -154,5 +154,5 @@ End with a short human summary (do not paste the JSON):
 - screens × states (for example `login: default, error, loading`);
 - duplicates dropped;
 - token counts: colors, typography styles, spacing values, radii;
-- assets by kind;
+- assets by kind, provided vs stand-in;
 - every guess made (grouping, state names, DPR assumption) and anything you skipped.
