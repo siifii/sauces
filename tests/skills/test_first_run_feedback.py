@@ -94,3 +94,21 @@ def test_ingest_asks_for_assets_once_by_name():
         assert needle in text, needle
     assert "asset-inventory.md" in read("skills/ingest/SKILL.md")
     assert "asset-inventory.json" in read("skills/plan/references/matching.md")
+
+
+def test_session_fixes_from_real_use():
+    cook = read("skills/cook/SKILL.md")
+    assert "a note for this run, never a path" in cook
+    assert "Pasted CSS" in cook and "~/Downloads" in cook
+    facts = read("skills/ingest/references/design-facts.md")
+    for needle in ("## Pasted CSS", "var(--Text-text-display, #1F2A37)", "118%", "`.zip`", "only the weights the design uses"):
+        assert needle in facts, needle
+    assert "## Covers and boards" in read("skills/ingest/references/images.md")
+    assert "Covers and boards" in read("skills/ingest/SKILL.md")
+    assert "conventions.guides" in read("skills/scan-project/SKILL.md")
+    assert "conventions.guides" in read("skills/build/SKILL.md")
+    assert "conventions.guides" in read("skills/plan/references/matching.md")
+    import json
+    schema = json.loads(read("skills/scan-project/references/profile-schema.json"))
+    conv = schema["properties"]["projects"]["items"]["properties"]["conventions"]["properties"]
+    assert conv["guides"]["items"]["required"] == ["path", "about"]

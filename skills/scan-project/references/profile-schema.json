@@ -134,6 +134,26 @@
               },
               "naming": {
                 "type": "string"
+              },
+              "guides": {
+                "type": "array",
+                "description": "The project's own agent/developer instructions about UI (AGENTS.md, CLAUDE.md, .claude/skills/*/SKILL.md, ...).",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "path": {
+                      "type": "string"
+                    },
+                    "about": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "path",
+                    "about"
+                  ],
+                  "additionalProperties": false
+                }
               }
             },
             "required": [

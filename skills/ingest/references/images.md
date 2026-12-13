@@ -10,6 +10,13 @@ Opaque PNG files are copied unchanged to `.sauces/references/<screen>--<state>.p
 python3 -I -c "import sys; from PIL import Image; im = Image.open(sys.argv[1]); im = im.convert('RGBA') if 'A' in im.getbands() or 'transparency' in im.info else im.convert('RGB'); bg = Image.new('RGB', im.size, (255, 255, 255)); bg.paste(im, mask=im.getchannel('A')) if im.mode == 'RGBA' else bg.paste(im); bg.save(sys.argv[2])" "<src>" ".sauces/references/<screen>--<state>.png"
 ```
 
+## Covers and boards
+
+Used during grouping (SKILL.md step 3). An image that is not one screen is not a state:
+
+- A section cover (wide, holding only a title or labels, no app UI) is skipped: record its source with `status: ok` and `reason: "section cover, not a screen"`.
+- A board holding several phone frames side by side is skipped with `reason: "board with N frames: export each frame"`, and the summary names it. Never crop frames out of a board: the crops would carry the board's background and spacing into verify.
+
 ## Duplicate detection
 
 Before adding a state from a candidate image, compare it with every existing state reference at the reference's size:
