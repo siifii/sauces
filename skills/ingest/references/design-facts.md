@@ -23,6 +23,17 @@ After grouping (SKILL.md step 3), when no source gives exact values, `.sauces/de
 
 When a reference is narrower than 600 px (a 1× export), add: "These are 1× exports. 2× or 3× exports would make sizes much more accurate."
 
+## Pasted CSS
+
+People without the Figma MCP often copy CSS from Figma Dev Mode. Read it whenever it appears (cook arguments or a reply), even outside the question above, and merge it into `.sauces/design-facts.json`:
+
+- `var(--Text-text-display, #1F2A37)`: the fallback is the value and the variable is the role. Name it in kebab-case from the variable's last part (`text-display`) and keep the full variable in `source` (`"css var --Text-text-display"`). A bare `#hex`, `rgb()` or `hsl()` without a variable gets a name only from its property (`background` on a button → ask, or leave it unnamed).
+- `font-family`, `font-weight`, `font-size`, `line-height`, `letter-spacing`: a `type_scale` entry. A percentage line height multiplies the size (`118%` of 40 → 47.2); keep `letter_spacing` in px. Name it from the nearest variable or comment, else from its size (`display-40`).
+- `border-radius`: a `radii` entry, named after the element when the person says which, else `radius-<value>`.
+- Ignore layout-only properties (`text-align`, `display`, `width`, positions).
+
+Say what you saved as a short table (value → role) and which values already exist in the project's theme.
+
 ## Record
 
 Write `.sauces/design-facts.json`:
@@ -40,6 +51,7 @@ Write `.sauces/design-facts.json`:
 - **Figma link given**: add it to the sources (and to `.sauces/cook-sources.json` when cook started this), and restart ingest from step 1 with it. Figma values replace the measured ones.
 - **Colors**: store every color as `#RRGGBB` (`#RRGGBBAA` when it has alpha). Convert `rgb()`/`hsl()` and 0–1 floats exactly. Read a file the person points to (CSS custom properties, a Tailwind config, a JSON theme, Dart/Kotlin/Swift color constants, a brand-guide PDF's text) and take the values written there, with their names as roles. Read SVGs with `extract_palette.py` (exact). CMYK or Pantone has no exact screen value: convert, say it's approximate, and ask for the hex. A bare color word ("our green") is not a value: keep the measured color and say so. Add each as a manifest color with `origin: "provided"` and its `name`. An extracted color within ΔE 8 of a provided one is replaced by it; say which moved and by how much.
 - **Radii**: add each to `tokens.radii` as `{value, name, origin: "provided"}`, in logical px (px, dp and pt are all logical; a value given for a 2× or 3× export is divided by it). "Fully rounded" becomes `{"value": 9999, "name": "pill"}`. A measured radius within 2 px of a provided one is replaced by it, and the design-analyst layouts' `radius` values are snapped to the provided one the same way (fully rounded shapes, `images.md` rule 3, stay as they are); say which moved.
+- **Font files**: a folder or a `.zip` the person gives. Unzip into a temporary folder outside the project, list the weights, and record in `fonts[].files` only the weights the design uses (provided `weights`, else the measured ones), plus the license file (`OFL.txt` or similar). Build copies those, never the whole family. A font whose license you can't find gets a build TODO, as below.
 - **Fonts**: set `family` on every typography token (by script when both are given). A measured weight that isn't among the given `weights` moves to the nearest one. Each `type_scale` entry with a size and weight becomes a typography token with `origin: "provided"`; a measured style within 1 px of its size and with the same weight takes its name and values. Plan and build use these names; a font with no files and no open-license source becomes a build TODO and a verify blocker, never a silent system font.
 - **Theme**: `follow-design` presets the plan's brand-color question to `exact`; `keep-app` presets `theme`. Plan still shows what changes.
 - **Assets**: copy each file to `.sauces/assets/` and add it to `manifest.assets` with `origin: "provided"`; it replaces a stand-in (icon set substitute, cropped logo).

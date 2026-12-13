@@ -90,6 +90,8 @@ The rules:
 2. **Visual similarity** for images without a state from the name (PDF pages, loose screenshots). First check for duplicates (below). Otherwise compare the candidate with existing references using `visual_diff.py` (it is a hint, not proof), then look at both images: the same title and structure means the same screen. Choose the state from what is visible (spinner → `loading`, error text or red field → `error`, empty list or placeholder → `empty`, dark background → `dark`). Name new screens from the visible title, in kebab-case.
 3. **Ask** the user when the grouping is still uncertain. In eval mode, take the best guess and note it in that source's `reason` (for example `"guessed: page 2 → onboarding error"`).
 
+Skip images that aren't one screen (covers, boards) per `${CLAUDE_PLUGIN_ROOT}/skills/ingest/references/images.md` (Covers and boards).
+
 Distinct file-name states are never merged, even when they look almost identical (a loading state can differ from default only by a spinner).
 
 ### Duplicates

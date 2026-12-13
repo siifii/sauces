@@ -4,6 +4,20 @@ All notable changes to Sauces. Versions follow [Semantic Versioning](https://sem
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-13
+
+### Added
+- Connect Figma: a Figma link without a Figma MCP server now gets an offer to add the official server (for all projects or just this one). Sauces runs `claude mcp add` only after you say yes, never in eval mode, and never ships or edits any MCP config. It spots a server that is configured but not loaded, and tells "not signed in" apart from other Figma errors.
+- Icons and images, asked once by name: after every screen is read, ingest lists each icon, logo and illustration with the screens it appears on, and asks for the real files in one message. Files are matched by name, tagged in the layouts and used by plan instead of icon-set stand-ins. Answers live in `.sauces/asset-inventory.json`; later runs ask only about new names.
+- Pasted CSS counts as design facts: CSS copied from Figma Dev Mode (`color: var(--Text-text-display, #1F2A37)`, font size, line height, letter spacing, `border-radius`) is saved to `.sauces/design-facts.json` with its variable names as roles.
+- Project guides: scan records the project's own UI instructions (`AGENTS.md`, `CLAUDE.md`, Copilot and Cursor rules, project skills in `.claude/skills/`). Plan and build follow them, and they win over Sauces' own platform defaults.
+
+### Changed
+- Design facts ask for corner radii, font weights and an optional type scale, and take colors in any exact form (hex, RGB, HSL, a theme file, a brand guide). They are also asked when a Figma link couldn't be read and you chose not to connect it.
+- Font files can come as a folder or a `.zip`: only the weights the design uses are kept, with their license.
+- Cook treats words in its arguments that aren't paths as a note instead of failing, and finds the folder behind an image pasted into the chat (after asking).
+- Ingest skips section covers and multi-frame boards instead of turning them into screens, and asks for frame exports.
+
 ## [0.7.1] - 2026-12-08
 
 ### Changed
