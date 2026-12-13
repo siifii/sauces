@@ -218,13 +218,15 @@ If Sauces can't render on your machine, verify gives you a checklist to go throu
 
 ### Figma (optional)
 
-You only need this for Figma links. Sauces doesn't ship a Figma connection and won't add one for you. If you want it, add the official Figma server yourself:
+You only need this for Figma links. Sauces doesn't ship a Figma connection. Give `/sauces:cook` a Figma link without one and it asks whether to connect the official Figma server (for all your projects or just this one) and runs the command only if you say yes. Then restart Claude Code, run `/mcp`, sign in to Figma and run `/sauces:cook` again: it picks up where it stopped.
+
+Prefer to do it yourself? Run this in a terminal (or type it in Claude Code with a `!` in front):
 
 ```bash
 claude mcp add --transport http figma https://mcp.figma.com/mcp
 ```
 
-or connect the Figma connector on claude.ai. Without it, Figma links are marked "unreadable" in the summary and report, and everything else works as usual.
+or connect the Figma connector on claude.ai. Say no and Figma links are marked "unreadable" in the summary and report, and everything else works as usual.
 
 ## Settings
 

@@ -76,7 +76,7 @@ Reply in at most ~150 words:
 
 1. What was built (files created and changed). When report ran: `.sauces/report.html` and its top three audit findings; when guide ran: the guide's path. Name the extras not run, one line, with their commands.
 2. The mode (follow, create or the picked project) and the one-line result of every stage that ran.
-3. Every unreadable source from `.sauces/manifest.json` with its reason (for a Figma link without a Figma MCP server: "connect a Figma MCP server, then run `/sauces:cook` again").
+3. Every unreadable source from `.sauces/manifest.json` with its reason (for a Figma link, repeat ingest's reason as written: it already says whether to restart, sign in with `/mcp` or add the server, and ends with running `/sauces:cook` again, which resumes from ingest).
 4. Screens still deferred in the manifest, with `/sauces:cook --screens <ids>`.
 5. The next step: TODOs to resolve (`.sauces/todos.json`), states below the threshold, or "review the diff and commit".
 

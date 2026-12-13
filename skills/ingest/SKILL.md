@@ -71,13 +71,7 @@ For `.tokens.json` and `.tokens` files, follow `${CLAUDE_PLUGIN_ROOT}/skills/ing
 
 ### Figma
 
-Read `${CLAUDE_PLUGIN_ROOT}/skills/ingest/references/figma.md` and follow it. Find the Figma tools by name suffix (`get_design_context`, `get_screenshot`, `get_variable_defs`, `get_metadata`) under any server prefix. If none is available, record the source as:
-
-```json
-{"ref": "<url>", "kind": "figma", "status": "unreadable", "reason": "No Figma MCP connected. Add one with `claude mcp add --transport http figma https://mcp.figma.com/mcp` or connect the claude.ai Figma connector, then run again."}
-```
-
-Then continue with the other sources and repeat the message in the summary.
+Read `${CLAUDE_PLUGIN_ROOT}/skills/ingest/references/figma.md` and follow it. Find the Figma tools by name suffix (`get_design_context`, `get_screenshot`, `get_variable_defs`, `get_metadata`) under any server prefix. If none is available, follow its **Connect Figma** section (it offers to add the server, never in eval mode, and records the source as unreadable with the exact reason). Then continue with the other sources and repeat the reason in the summary.
 
 ## 3. Group into screens and states
 
