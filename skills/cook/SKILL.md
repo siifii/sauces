@@ -6,7 +6,7 @@ argument-hint: "[--lite] [--full] [--design-system] <figma-url | file | folder |
 
 # Cook
 
-Run the pipeline on the design sources in `$ARGUMENTS`: ingest → scan-project → plan → build, then only the optional extras the person picks (verify, report, guide, demo). Each stage is its own skill; cook runs them in order, resumes from the first stage that isn't done, picks the mode, and keeps the user posted.
+Run the pipeline on the design sources in `$ARGUMENTS`: ingest → scan-project → plan → build, then only the optional extras the person picks (verify, report, guide, demo, tests). Each stage is its own skill; cook runs them in order, resumes from the first stage that isn't done, picks the mode, and keeps the user posted.
 
 ## Hard rules
 
@@ -60,6 +60,7 @@ For each stage from the resume point on, print `▸ <stage>…`, invoke the skil
 | verify (if chosen) | (no args) | score per default state, passed count | (marks itself), or `skip verify` |
 | report (if chosen) | (no args) | report path | (marks itself), or `skip report` |
 | guide / demo (if chosen) | `guide` / `demo` | files written | none |
+| tests (if chosen) | (no args) | tests added per kind, pass/fail | none |
 
 Stage details:
 

@@ -4,6 +4,11 @@ All notable changes to Sauces. Versions follow [Semantic Versioning](https://sem
 
 ## [Unreleased]
 
+## [0.8.1] - 2026-12-13
+
+### Added
+- `tests` extra and `/sauces:tests [screenshots] [flows] [a11y]`: optional UI tests for the built screens on all nine platforms, with the project's own tooling. Screenshot tests lock in only the states that passed verify (Roborazzi/Paparazzi, swift-snapshot-testing, Flutter goldens, Playwright), recorded and checked twice for stability. Flow tests tap through what the design shows without faking behavior. Accessibility checks cover labels, touch targets, 200% text, contrast and right-to-left, and fix failures in code Sauces built. New test libraries are added only after the person says yes, never in eval mode. Platform details in `skills/tests/references/<platform-id>.md`.
+
 ## [0.8.0] - 2026-12-13
 
 ### Added

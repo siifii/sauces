@@ -10,7 +10,7 @@
 
 [![Claude Code plugin](https://img.shields.io/badge/Claude_Code-plugin-D97757?logo=claude&logoColor=white)](https://code.claude.com/docs/en/plugins)
 [![CI](https://github.com/siifii/sauces/actions/workflows/ci.yml/badge.svg)](https://github.com/siifii/sauces/actions/workflows/ci.yml)
-[![Version](https://img.shields.io/badge/version-0.8.0-orange)](.claude-plugin/plugin.json)
+[![Version](https://img.shields.io/badge/version-0.8.1-orange)](.claude-plugin/plugin.json)
 [![Status](https://img.shields.io/badge/status-alpha-yellow)](#status)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
@@ -104,7 +104,7 @@ It only runs when there's no design. If design files are already sitting in the 
 ## How it works
 
 ```text
-ingest → scan → plan → (you approve) → build → (you pick) verify · report · guide · demo
+ingest → scan → plan → (you approve) → build → (you pick) verify · report · guide · demo · tests
 ```
 
 1. **Ingest** reads your design sources into screens, states, tokens and assets, with one reference image per state.
@@ -117,6 +117,7 @@ After build, Sauces asks which extras you want, because each one costs tokens. P
 6. **Report** writes `.sauces/report.html`, one self-contained file you can open anywhere or send to your team.
 7. **Guide** writes `docs/ui-components.md`: a cheat sheet of every component, the rules your project follows, and a real example for each. It also points `AGENTS.md`, `CLAUDE.md` or your Copilot and Cursor rules at it, so the next teammate or AI agent reuses your components instead of building them again.
 8. **Demo** adds a dev-only gallery with every component in every state, in your real theme. It never ships.
+9. **Tests** adds UI tests with the tools your project already uses, on every platform Sauces supports. Screenshot tests lock in each screen that passed verify, so a later change can't quietly break the look. Flow tests tap through what the design shows. Accessibility checks cover labels, touch-target size, 200% text, contrast and right-to-left. A new test library is only added if you say yes.
 
 It reads the room before it starts:
 
@@ -168,6 +169,7 @@ And nothing goes missing quietly. Anything Sauces couldn't read is called out in
 | `/sauces:verify` | Render, score and fix (three rounds at most) |
 | `/sauces:report` | Write `.sauces/report.html` |
 | `/sauces:guide [guide] [demo]` | Write the component guide and cheat sheet, and the demo gallery |
+| `/sauces:tests [screenshots] [flows] [a11y]` | Add UI tests: screenshot, flow and accessibility |
 | `/sauces:translate [locale…]` | Fill translation TODOs as machine translations marked for review |
 
 ## Platforms
