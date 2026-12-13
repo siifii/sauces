@@ -41,6 +41,7 @@ A newly added server only loads after Claude Code restarts, and the Figma sign-i
    On exit 0, record `` "Figma MCP added. Restart Claude Code, run `/mcp`, choose figma and sign in, then run again." `` If it fails because a server named `figma` exists, use the step 2 reason. Any other failure: record the default reason with the error appended (`"… (claude mcp add failed: <message>)"`).
    - 3: record `"Connect the claude.ai Figma connector, restart Claude Code, then run again."`
    - 4: record `"Figma skipped. Export the frames as PNG (2× or higher) and ingest the folder."`
+     Then ask the design-facts question (`design-facts.md`), so colors, radii and fonts are exact when the PNGs arrive.
    - An answer that is none of these, or no answer: the default reason.
 
 Default reason, used exactly:

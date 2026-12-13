@@ -56,7 +56,9 @@ def test_ingest_asks_for_design_facts_without_figma():
     text = read("skills/ingest/references/design-facts.md")
     for needle in ("A Figma link", "Brand colors", "Fonts", "Theme", "Icons and logo",
                    "1× exports", ".sauces/design-facts.json", '`origin: "provided"`',
-                   "never a silent system font", "follow-design"):
+                   "never a silent system font", "follow-design", "Corner radius",
+                   "`#RRGGBB`", "rgb()", "tokens.radii", "weights", "type_scale",
+                   "doesn't count"):
         assert needle in text, needle
     assert "design-facts.md" in read("skills/ingest/SKILL.md")
     import json
