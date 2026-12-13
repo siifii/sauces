@@ -1,6 +1,6 @@
 # Reading Figma sources
 
-Figma data arrives only through a Figma MCP server the user chose to connect: the official server they added themselves (`claude mcp add --transport http figma https://mcp.figma.com/mcp`) or a claude.ai Figma connector. The plugin does not bundle or enable one. Sauces never calls the Figma REST API itself, never asks for a token, and never adds an MCP server on the user's behalf.
+Figma data arrives only through a Figma MCP server the user chose to connect: the official server (`claude mcp add --transport http figma https://mcp.figma.com/mcp`) or a claude.ai Figma connector. The plugin does not bundle or enable one. Sauces never calls the Figma REST API itself and never asks for a token. When no server is connected it offers to run that one command, and runs it only after the person says yes (**Connect Figma** below).
 
 ## 1. Find the tools
 
@@ -13,13 +13,43 @@ Look through your available tools (including deferred ones you can load by name)
 
 Match the suffix under any server prefix, for example `mcp__figma__get_design_context` or `mcp__claude_ai_Figma__get_design_context`. If several servers offer them, prefer the one the user named, else the first that works. If a server's tool list also has `create_session` (current official Figma server), call it first with the fileKey and a one-line task description, and pass the returned id as `sessionId` where tools accept it. If its instructions name a skill to load before `get_design_context`, load it.
 
-If none of the four tools exists, record the source and move on:
+If none of the four tools exists, go to **Connect Figma** below, then record the source and move on with the other sources.
+
+If the tools exist but every call fails, record `status: unreadable` with one of these reasons:
+
+- An authentication error (unauthorized, 401, sign in, token expired): `` "Figma MCP isn't signed in. Run `/mcp`, choose figma and sign in, then run again." ``
+- Anything else (no access, file not found): `"Figma MCP error: <message>"`.
+
+### Connect Figma
+
+A newly added server only loads after Claude Code restarts, and the Figma sign-in happens in the browser through `/mcp`, so this never finishes in the same run. Its job is to get the person one command closer, with their consent.
+
+1. **Eval mode** (`.sauces/eval-approve` exists): never ask and never run `claude mcp`. Record the default reason below and move on.
+2. **Already configured.** Run `claude mcp list` (it lists the configured servers with a status for each; read what you get, the exact wording differs between versions). If a server whose name or URL contains `figma` is listed, don't offer to add another: record `` "A Figma MCP server is configured but not loaded in this session. Restart Claude Code, run `/mcp`, sign in to Figma if it asks, then run again." `` and move on. If the command fails, skip this step.
+3. **Ask** once per run, even with several Figma links:
+
+   > This Figma link needs the Figma MCP server, which isn't connected. Connect it now?
+   > 1. Yes, for all my projects (recommended)
+   > 2. Yes, only for this project
+   > 3. I'll connect the claude.ai Figma connector myself
+   > 4. No, I'll export the frames as PNGs
+
+4. **Act on the answer.** Run the command only after the person picked 1 or 2, from the project root:
+   - 1: `claude mcp add -s user --transport http figma https://mcp.figma.com/mcp`
+   - 2: `claude mcp add --transport http figma https://mcp.figma.com/mcp` (local scope: this project, this user)
+
+   On exit 0, record `` "Figma MCP added. Restart Claude Code, run `/mcp`, choose figma and sign in, then run again." `` If it fails because a server named `figma` exists, use the step 2 reason. Any other failure: record the default reason with the error appended (`"… (claude mcp add failed: <message>)"`).
+   - 3: record `"Connect the claude.ai Figma connector, restart Claude Code, then run again."`
+   - 4: record `"Figma skipped. Export the frames as PNG (2× or higher) and ingest the folder."`
+   - An answer that is none of these, or no answer: the default reason.
+
+Default reason, used exactly:
 
 ```json
-{"ref": "<url>", "kind": "figma", "status": "unreadable", "reason": "No Figma MCP connected. Add one with `claude mcp add --transport http figma https://mcp.figma.com/mcp` or connect the claude.ai Figma connector, then run again."}
+{"ref": "<url>", "kind": "figma", "status": "unreadable", "reason": "No Figma MCP connected. Type `! claude mcp add --transport http figma https://mcp.figma.com/mcp` in Claude Code (or run it without the `!` in a terminal) or connect the claude.ai Figma connector, then restart Claude Code, sign in to Figma with `/mcp` and run again."}
 ```
 
-Use that `reason` exactly. If the tools exist but every call fails (auth error, no access, file not found), use `status: unreadable` with `reason` = `"Figma MCP error: <message>"`.
+Never add an MCP server any other way: no `.mcp.json`, no settings edits, no Figma token, and never without the person's answer in this run.
 
 ## 2. Parse the URL
 
