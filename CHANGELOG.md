@@ -7,7 +7,7 @@ All notable changes to Sauces. Versions follow [Semantic Versioning](https://sem
 ## [0.9.0] - 2026-12-14
 
 ### Added
-- Sauces runs in more agents than Claude Code. One repo installs in **GitHub Copilot CLI** (`copilot plugin install siifii/sauces`), **OpenAI Codex** (`.codex-plugin/plugin.json` plus a marketplace in `.agents/plugins/marketplace.json`), **Google Antigravity** (`.antigravity-plugin/plugin.json`) and **Gemini CLI** (`gemini-extension.json` plus `/sauces:*` commands in `commands/sauces/`). All of them use the same skills, scripts and `.sauces/` state.
+- Sauces runs in more agents than Claude Code. One repo installs in **GitHub Copilot CLI** (`copilot plugin marketplace add siifii/sauces && copilot plugin install sauces@sauces`), **OpenAI Codex** (`.codex-plugin/plugin.json` plus a marketplace in `.agents/plugins/marketplace.json`), **Google Antigravity** (`.antigravity-plugin/plugin.json`) and **Gemini CLI** (`gemini-extension.json` plus `/sauces:*` commands in `commands/sauces/`). All of them use the same skills, scripts and `.sauces/` state.
 
 ### Changed
 - Every skill and agent says where the plugin root is (two folders above a `SKILL.md`, one above an agent file), so agents that leave `${CLAUDE_PLUGIN_ROOT}` as text still find Sauces' scripts and references.
