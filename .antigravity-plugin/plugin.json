@@ -8,7 +8,7 @@
     "name": "Kareem Alsaifi",
     "url": "https://siifii.me"
   },
-  "logo": "./.claude-plugin/icon.png",
+  "logo": "./assets/icon.png",
   "suggestedPrompts": [
     "/cook ./designs/login.png",
     "/design — I don't have a design yet",

@@ -44,7 +44,7 @@
       "Cook this design into my app",
       "I don't have a design yet: design it with me"
     ],
-    "composerIcon": "./.claude-plugin/icon.png",
-    "logo": "./.claude-plugin/icon.png"
+    "composerIcon": "./assets/icon.png",
+    "logo": "./assets/icon.png"
   }
 }
