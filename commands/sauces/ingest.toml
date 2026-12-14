@@ -1,0 +1,6 @@
+description = "Normalizes Figma URLs, PNG/JPG/WebP screenshots, PDFs and SVGs into screens, states, tokens and assets in .sauces/manifest.json, with one reference PNG per screen state."
+prompt = """
+Activate the Sauces `ingest` skill and follow it fully, from its first step.
+Wherever the skill says `$ARGUMENTS`, use this text: {{args}}
+`${CLAUDE_PLUGIN_ROOT}` in the skill is the Sauces extension folder, two folders above the skill's SKILL.md: substitute that absolute path.
+"""

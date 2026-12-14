@@ -8,6 +8,8 @@ argument-hint: <figma-url | file | folder | glob>...
 
 Turn every design source in `$ARGUMENTS` into `.sauces/manifest.json` plus one reference PNG per screen state in `.sauces/references/`. `verify` scores the built UI against these PNGs, so each must be the best available image of its state, and layouts describe only what the images show.
 
+`${CLAUDE_PLUGIN_ROOT}` is the Sauces plugin root, two folders above this file. If your tool left it as literal text, substitute that absolute path everywhere.
+
 ## Hard rules
 
 - The target project root is the current working directory. Every path written into the manifest under `.sauces/` is relative to it, POSIX style (`.sauces/references/login--default.png`).

@@ -8,6 +8,8 @@ argument-hint: "[locale ...] [--all]"
 
 Fill the strings Sauces added but could not translate (other locales got the source text and a translate TODO). Machine translation is a draft: every string you write is marked for review, and nothing a person already translated is touched.
 
+`${CLAUDE_PLUGIN_ROOT}` is the Sauces plugin root, two folders above this file. If your tool left it as literal text, substitute that absolute path everywhere.
+
 ## Hard rules
 
 - The target root is the current working directory. Change only the target-locale catalogs the plan names, `.sauces/todos.json` and `.sauces/translations.json`.

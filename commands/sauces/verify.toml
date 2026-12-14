@@ -1,0 +1,6 @@
+description = "Renders every built screen state, scores it 0–100 against its design reference, runs a fix loop of at most 3 iterations with the fidelity-checker agent, checks a right-to-left render, and writes .sauces/verify/summary.json."
+prompt = """
+Activate the Sauces `verify` skill and follow it fully, from its first step.
+Wherever the skill says `$ARGUMENTS`, use this text: {{args}}
+`${CLAUDE_PLUGIN_ROOT}` in the skill is the Sauces extension folder, two folders above the skill's SKILL.md: substitute that absolute path.
+"""

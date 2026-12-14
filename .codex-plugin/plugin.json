@@ -1,0 +1,50 @@
+{
+  "name": "sauces",
+  "version": "0.9.0",
+  "description": "Turn design sources (Figma, PNG, PDF, SVG) into production UI that fits your existing mobile or web project (Flutter, Android Compose, SwiftUI, Compose Multiplatform, React Native, React/Next.js, Vue/Nuxt, Svelte/SvelteKit, plain HTML/CSS), verify it visually, and get a report. No design yet? Sauces designs it with you first. We make the sauce; you make the sandwich.",
+  "author": {
+    "name": "Kareem Alsaifi",
+    "url": "https://siifii.me"
+  },
+  "homepage": "https://github.com/siifii/sauces",
+  "repository": "https://github.com/siifii/sauces",
+  "license": "MIT",
+  "keywords": [
+    "design-to-code",
+    "figma",
+    "flutter",
+    "jetpack-compose",
+    "swiftui",
+    "kmp",
+    "compose-multiplatform",
+    "react-native",
+    "react",
+    "nextjs",
+    "vue",
+    "nuxt",
+    "html",
+    "css",
+    "web",
+    "mobile",
+    "design-system"
+  ],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Sauces",
+    "shortDescription": "Designs to UI in your project",
+    "longDescription": "Turn design sources (Figma, PNG, PDF, SVG) into production UI that fits your existing mobile or web project (Flutter, Android Compose, SwiftUI, Compose Multiplatform, React Native, React/Next.js, Vue/Nuxt, Svelte/SvelteKit, plain HTML/CSS), verify it visually, and get a report. No design yet? Sauces designs it with you first. We make the sauce; you make the sandwich.",
+    "developerName": "Kareem Alsaifi",
+    "category": "Coding",
+    "capabilities": [
+      "Read",
+      "Write"
+    ],
+    "websiteURL": "https://github.com/siifii/sauces",
+    "defaultPrompt": [
+      "Cook this design into my app",
+      "I don't have a design yet: design it with me"
+    ],
+    "composerIcon": "./assets/icon.png",
+    "logo": "./assets/icon.png"
+  }
+}

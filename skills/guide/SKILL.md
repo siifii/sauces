@@ -8,6 +8,8 @@ argument-hint: "[guide] [demo]"
 
 Write what a teammate or another AI agent needs to reuse this project's UI without rebuilding it: a cheat sheet, the rules, and a real example per component. Optional: a demo gallery. Both are extras the person chose; keep them short, because every line costs whoever reads it.
 
+`${CLAUDE_PLUGIN_ROOT}` is the Sauces plugin root, two folders above this file. If your tool left it as literal text, substitute that absolute path everywhere.
+
 ## Hard rules
 
 - The target root is the current working directory. Write only the guide file, the agent pointer (section 3) and, with `demo`, the gallery files (section 4).

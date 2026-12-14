@@ -8,9 +8,12 @@
 
 *We make the sauce; you make the sandwich.*
 
-[![Claude Code plugin](https://img.shields.io/badge/Claude_Code-plugin-D97757?logo=claude&logoColor=white)](https://code.claude.com/docs/en/plugins)
+[![Claude Code plugin](https://img.shields.io/badge/Claude_Code-plugin-D97757?logo=claude&logoColor=white)](#install)
+[![GitHub Copilot plugin](https://img.shields.io/badge/GitHub_Copilot-plugin-000000?logo=githubcopilot&logoColor=white)](#install)
+[![Codex plugin](https://img.shields.io/badge/Codex-plugin-412991?logo=openai&logoColor=white)](#install)
+[![Antigravity plugin](https://img.shields.io/badge/Antigravity-plugin-4285F4?logo=google&logoColor=white)](#install)
 [![CI](https://github.com/siifii/sauces/actions/workflows/ci.yml/badge.svg)](https://github.com/siifii/sauces/actions/workflows/ci.yml)
-[![Version](https://img.shields.io/badge/version-0.8.1-orange)](.claude-plugin/plugin.json)
+[![Version](https://img.shields.io/badge/version-0.9.0-orange)](.claude-plugin/plugin.json)
 [![Status](https://img.shields.io/badge/status-alpha-yellow)](#status)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
@@ -38,7 +41,7 @@
 
 The designer drops PNGs in chat. Someone rebuilds them by hand, guesses the spacing, hard-codes the strings, forgets the Arabic layout, and QA finds the rest.
 
-**Sauces is a [Claude Code](https://code.claude.com) plugin that does that job the way a senior engineer on your team would.** It reads your project first. It builds the screens with *your* components, *your* theme, *your* architecture and *your* translation files. Then it renders every state, scores it against the design, fixes what's off, and shows you the proof side by side.
+**Sauces is a plugin for [Claude Code](https://code.claude.com), [GitHub Copilot](https://github.com/features/copilot), [OpenAI Codex](https://developers.openai.com/codex) and [Google Antigravity](https://antigravity.google) that does that job the way a senior engineer on your team would.** It reads your project first. It builds the screens with *your* components, *your* theme, *your* architecture and *your* translation files. Then it renders every state, scores it against the design, fixes what's off, and shows you the proof side by side.
 
 No design yet? Sauces sits down with you like a designer on a first client call, works out your brand, shows you three real directions and builds the one you love.
 
@@ -56,11 +59,30 @@ No design yet? Sauces sits down with you like a designer on a first client call,
 
 ## Install
 
-```bash
-claude plugin marketplace add siifii/sauces && claude plugin install sauces@sauces
-```
+One repo, every agent you code with. Pick yours:
 
-Turn on auto-update: `/plugin` → **Marketplaces** → `sauces`. Or update by hand: `claude plugin marketplace update sauces && claude plugin update sauces@sauces`. Sauces sets up its own Python helpers on the first run, in `~/.sauces-venv`, so your system Python stays untouched.
+| Agent | Install | Then run |
+|---|---|---|
+| **Claude Code** | `claude plugin marketplace add siifii/sauces && claude plugin install sauces@sauces` | `/sauces:cook <design>` |
+| **GitHub Copilot CLI** | `copilot plugin install siifii/sauces` | `/sauces:cook <design>` |
+| **OpenAI Codex** | `codex plugin marketplace add siifii/sauces && codex plugin add sauces@sauces` | `$sauces:cook <design>`, or just ask: "cook ./designs with sauces" |
+| **Google Antigravity** | `agy plugin install https://github.com/siifii/sauces` | `/sauces:cook <design>` or `/cook <design>` |
+| **Gemini CLI** (Code Assist Standard/Enterprise) | `gemini extensions install https://github.com/siifii/sauces` | `/sauces:cook <design>` |
+
+Same twelve skills everywhere, same `.sauces/` folder in your project, same report. Start a job in one agent and finish it in another: Sauces resumes from `.sauces/state.json`.
+
+**Claude Code:** turn on auto-update in `/plugin` → **Marketplaces** → `sauces`, or update by hand with `claude plugin marketplace update sauces && claude plugin update sauces@sauces`. **Elsewhere:** `copilot plugin update sauces`, `codex plugin marketplace upgrade sauces`, `gemini extensions update sauces`; in Antigravity, run the install command again.
+
+Sauces sets up its own Python helpers on the first run, in `~/.sauces-venv`, so your system Python stays untouched.
+
+<details>
+<summary>What differs outside Claude Code</summary>
+
+- **Helper agents.** In Claude Code, Sauces hands focused jobs (one component, one fidelity check) to its own small agents. Copilot runs them too. In Codex, Antigravity and Gemini CLI the main agent does that work itself, with the same instructions. Antigravity and Gemini CLI note that they skipped them; that's expected.
+- **Python helpers.** Claude Code puts `~/.sauces-venv` on the path when a session starts. Other agents call `~/.sauces-venv/bin/python3` directly, so no restart is needed after the first setup.
+- **Figma.** Any agent with a Figma MCP server connected can read Figma links. Without one, export PNGs or PDFs and pass those.
+
+</details>
 
 ## No design? Let's design it together
 
@@ -185,6 +207,8 @@ You pick, because each costs tokens. Or decide up front with `--with verify,repo
 
 ## Commands
 
+Shown as in Claude Code, Copilot, Antigravity and Gemini CLI. In Codex use `$sauces:cook`, or just ask.
+
 | Command | Does |
 |---|---|
 | `/sauces:cook <sources…>` | Everything, start to finish, with resume |
@@ -227,6 +251,7 @@ Alpha (v0.8), moving fast. See the [changelog](CHANGELOG.md). Web and Flutter ha
 - **Will it overwrite my components?** No. It reuses, extends or wraps them, and asks when none of that fits.
 - **Do I need Figma?** No. Screenshots, PDFs, SVGs and token files work on their own.
 - **My project isn't "best practice".** Fine. Sauces follows what you have; changes are suggestions with "keep as is" as the default.
+- **I don't use Claude Code.** Sauces runs in GitHub Copilot, OpenAI Codex, Google Antigravity and Gemini CLI too. See [Install](#install).
 - **I have no design and no project.** Run `/sauces:design`. You'll finish with an approved look built into a fresh, properly set-up app.
 
 ## Development

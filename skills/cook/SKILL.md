@@ -8,6 +8,8 @@ argument-hint: "[--lite] [--full] [--design-system] <figma-url | file | folder |
 
 Run the pipeline on the design sources in `$ARGUMENTS`: ingest → scan-project → plan → build, then only the optional extras the person picks (verify, report, guide, demo, tests). Each stage is its own skill; cook runs them in order, resumes from the first stage that isn't done, picks the mode, and keeps the user posted.
 
+`${CLAUDE_PLUGIN_ROOT}` is the Sauces plugin root, two folders above this file. If your tool left it as literal text, substitute that absolute path everywhere.
+
 ## Hard rules
 
 - The target root is the current working directory. All state lives in `.sauces/` there.

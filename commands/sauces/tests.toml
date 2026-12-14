@@ -1,0 +1,6 @@
+description = "Adds optional UI tests for the screens Sauces built (screenshot tests for states that passed verify, flow tests for what the design shows, accessibility checks) with the project's own test tooling, on every supported platform."
+prompt = """
+Activate the Sauces `tests` skill and follow it fully, from its first step.
+Wherever the skill says `$ARGUMENTS`, use this text: {{args}}
+`${CLAUDE_PLUGIN_ROOT}` in the skill is the Sauces extension folder, two folders above the skill's SKILL.md: substitute that absolute path.
+"""

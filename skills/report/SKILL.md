@@ -7,6 +7,8 @@ description: This skill should be used when the user asks to "generate the repor
 
 Render `.sauces/report.html` from the working state, then tell the user where it is and what matters most. The script does the work; do not hand-write HTML or recompute audit facts.
 
+`${CLAUDE_PLUGIN_ROOT}` is the Sauces plugin root, two folders above this file. If your tool left it as literal text, substitute that absolute path everywhere.
+
 ## Hard rules
 
 - The target root is the current working directory. Read only from `.sauces/`; write only `.sauces/report.html` (plus marking the stage in `state.json`).

@@ -9,6 +9,8 @@ argument-hint: "[flutter|ios|android|kmp|react-native|react|vue|svelte|html ...]
 
 Create a new, buildable project for the design in an empty folder, so the rest of the pipeline (plan, build, verify) can follow it like any existing project.
 
+`${CLAUDE_PLUGIN_ROOT}` is the Sauces plugin root, two folders above this file. If your tool left it as literal text, substitute that absolute path everywhere.
+
 ## Hard rules
 
 - The target root is the current working directory. Each platform gets a sibling folder under it (`flutter/`, `ios/`, `android/`, `kmp/`, `react-native-app/`, `web-app/`, `web-vue/`, `web-svelte/`, `web-html/`), with one shared `.sauces/` at the root.
