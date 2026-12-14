@@ -66,19 +66,19 @@ One repo, every agent you code with. Pick yours:
 | **Claude Code** | `claude plugin marketplace add siifii/sauces && claude plugin install sauces@sauces` | `/sauces:cook <design>` |
 | **GitHub Copilot CLI** | `copilot plugin install siifii/sauces` | `/sauces:cook <design>` |
 | **OpenAI Codex** | `codex plugin marketplace add siifii/sauces && codex plugin add sauces@sauces` | `$sauces:cook <design>`, or just ask: "cook ./designs with sauces" |
-| **Google Antigravity** | `agy plugin install https://github.com/siifii/sauces` | `/cook <design>` |
+| **Google Antigravity** | `agy plugin install https://github.com/siifii/sauces` | `/sauces:cook <design>` or `/cook <design>` |
 | **Gemini CLI** (Code Assist Standard/Enterprise) | `gemini extensions install https://github.com/siifii/sauces` | `/sauces:cook <design>` |
 
 Same twelve skills everywhere, same `.sauces/` folder in your project, same report. Start a job in one agent and finish it in another: Sauces resumes from `.sauces/state.json`.
 
-**Claude Code:** turn on auto-update in `/plugin` → **Marketplaces** → `sauces`, or update by hand with `claude plugin marketplace update sauces && claude plugin update sauces@sauces`. **Elsewhere:** `copilot plugin update sauces`, `codex plugin marketplace upgrade sauces`, `agy plugin update sauces`, `gemini extensions update sauces`.
+**Claude Code:** turn on auto-update in `/plugin` → **Marketplaces** → `sauces`, or update by hand with `claude plugin marketplace update sauces && claude plugin update sauces@sauces`. **Elsewhere:** `copilot plugin update sauces`, `codex plugin marketplace upgrade sauces`, `gemini extensions update sauces`; in Antigravity, run the install command again.
 
 Sauces sets up its own Python helpers on the first run, in `~/.sauces-venv`, so your system Python stays untouched.
 
 <details>
 <summary>What differs outside Claude Code</summary>
 
-- **Helper agents.** In Claude Code, Sauces hands focused jobs (one component, one fidelity check) to its own small agents. Copilot runs them too. In Codex, Antigravity and Gemini CLI the main agent does that work itself, with the same instructions. Gemini CLI prints a warning that it skipped them; that's expected.
+- **Helper agents.** In Claude Code, Sauces hands focused jobs (one component, one fidelity check) to its own small agents. Copilot runs them too. In Codex, Antigravity and Gemini CLI the main agent does that work itself, with the same instructions. Antigravity and Gemini CLI note that they skipped them; that's expected.
 - **Python helpers.** Claude Code puts `~/.sauces-venv` on the path when a session starts. Other agents call `~/.sauces-venv/bin/python3` directly, so no restart is needed after the first setup.
 - **Figma.** Any agent with a Figma MCP server connected can read Figma links. Without one, export PNGs or PDFs and pass those.
 
@@ -207,7 +207,7 @@ You pick, because each costs tokens. Or decide up front with `--with verify,repo
 
 ## Commands
 
-Shown as in Claude Code and Copilot. In Antigravity drop the `sauces:` prefix (`/cook`); in Codex use `$sauces:cook`.
+Shown as in Claude Code, Copilot, Antigravity and Gemini CLI. In Codex use `$sauces:cook`, or just ask.
 
 | Command | Does |
 |---|---|
