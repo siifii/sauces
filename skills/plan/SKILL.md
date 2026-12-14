@@ -7,6 +7,8 @@ description: This skill should be used when the user asks to "plan the implement
 
 Turn `.sauces/manifest.json` (ingest) and `.sauces/project-profile.json` (scan) into `.sauces/plan.md` for people and `.sauces/plan.json` for `build`. This is the single human checkpoint: `build` refuses to run until `plan.json` has `"approved": true`.
 
+`${CLAUDE_PLUGIN_ROOT}` is the Sauces plugin root, two folders above this file. If your tool left it as literal text, substitute that absolute path everywhere.
+
 ## Hard rules
 
 - The target root is the current working directory. Paths in the plan are relative to it, POSIX style.

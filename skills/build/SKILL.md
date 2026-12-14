@@ -7,6 +7,8 @@ description: This skill should be used when the user asks to "build the approved
 
 Turn the approved `.sauces/plan.json` into code the project's developers would merge without rewriting: their structure, names, state management, theme and localization.
 
+`${CLAUDE_PLUGIN_ROOT}` is the Sauces plugin root, two folders above this file. If your tool left it as literal text, substitute that absolute path everywhere.
+
 ## Hard rules
 
 - The target root is the current working directory. Plan and state paths are relative to it.

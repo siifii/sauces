@@ -1,0 +1,6 @@
+description = "Fills the translation TODOs Sauces left in the project's real string catalogs for the chosen locales, keeps every placeholder and plural intact, and marks each machine translation for human review."
+prompt = """
+Activate the Sauces `translate` skill and follow it fully, from its first step.
+Wherever the skill says `$ARGUMENTS`, use this text: {{args}}
+`${CLAUDE_PLUGIN_ROOT}` in the skill is the Sauces extension folder, two folders above the skill's SKILL.md: substitute that absolute path.
+"""

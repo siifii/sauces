@@ -1,0 +1,6 @@
+description = "Produces a self-contained .sauces/report.html with a design-versus-built compare view, a component graph, reuse stats, fidelity scores, localization status, the design audit, TODOs, best practices and next steps."
+prompt = """
+Activate the Sauces `report` skill and follow it fully, from its first step.
+Wherever the skill says `$ARGUMENTS`, use this text: {{args}}
+`${CLAUDE_PLUGIN_ROOT}` in the skill is the Sauces extension folder, two folders above the skill's SKILL.md: substitute that absolute path.
+"""

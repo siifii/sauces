@@ -1,0 +1,6 @@
+description = "Writes a component guide with a cheat sheet and usage rules into the target project, so people and AI agents reuse the existing components instead of rebuilding them, and optionally a dev-only demo gallery of every component."
+prompt = """
+Activate the Sauces `guide` skill and follow it fully, from its first step.
+Wherever the skill says `$ARGUMENTS`, use this text: {{args}}
+`${CLAUDE_PLUGIN_ROOT}` in the skill is the Sauces extension folder, two folders above the skill's SKILL.md: substitute that absolute path.
+"""

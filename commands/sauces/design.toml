@@ -1,0 +1,6 @@
+description = "Runs a guided identity session with a person who has no design yet (quick or deep), shows three distinct screen directions, revises them until the person approves one, checks them against generic AI-looking design, and hands the approved screens and identity to the Sauces pipeline."
+prompt = """
+Activate the Sauces `design` skill and follow it fully, from its first step.
+Wherever the skill says `$ARGUMENTS`, use this text: {{args}}
+`${CLAUDE_PLUGIN_ROOT}` in the skill is the Sauces extension folder, two folders above the skill's SKILL.md: substitute that absolute path.
+"""

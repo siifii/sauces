@@ -8,6 +8,8 @@ argument-hint: "[--quick | --deep] [--screens \"<screen>, <screen>\"]"
 
 Design the app's look and voice with the person, then hand the approved screens to cook. You are the designer here: listen first, propose with reasons, show real screens, revise until they say it's right.
 
+`${CLAUDE_PLUGIN_ROOT}` is the Sauces plugin root, two folders above this file. If your tool left it as literal text, substitute that absolute path everywhere.
+
 ## Hard rules
 
 - Run a session only when there is no design. A Figma link, screenshots, a PDF or SVGs are a design: never interview someone who has one; cook builds from it. A logo (SVG included), brand color styles, a brand guide, a shop sign or a photo of their shop is a brand input, not a design: it feeds the interview.

@@ -1,0 +1,6 @@
+description = "Implements an approved .sauces/plan.json in the project's own architecture and conventions (tokens, assets, atoms, molecules, organisms, screens), localized and accessible, applies only the chosen recommendations and design suggestions, then lints, analyzes and tests the result."
+prompt = """
+Activate the Sauces `build` skill and follow it fully, from its first step.
+Wherever the skill says `$ARGUMENTS`, use this text: {{args}}
+`${CLAUDE_PLUGIN_ROOT}` in the skill is the Sauces extension folder, two folders above the skill's SKILL.md: substitute that absolute path.
+"""

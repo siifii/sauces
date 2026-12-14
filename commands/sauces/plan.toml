@@ -1,0 +1,6 @@
+description = "Maps every design element to reuse / extend / new / token decisions, recommends a design-system structure, turns scan findings into recommendations, lists strings and dependency changes in .sauces/plan.md and plan.json, then stops for user approval."
+prompt = """
+Activate the Sauces `plan` skill and follow it fully, from its first step.
+Wherever the skill says `$ARGUMENTS`, use this text: {{args}}
+`${CLAUDE_PLUGIN_ROOT}` in the skill is the Sauces extension folder, two folders above the skill's SKILL.md: substitute that absolute path.
+"""

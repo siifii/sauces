@@ -1,0 +1,6 @@
+description = "Profiles an Android Compose, iOS SwiftUI, KMP/CMP, React Native, Flutter, React/Next.js, Vue/Nuxt, Svelte/SvelteKit, or HTML/CSS project into .sauces/project-profile.json."
+prompt = """
+Activate the Sauces `scan-project` skill and follow it fully, from its first step.
+Wherever the skill says `$ARGUMENTS`, use this text: {{args}}
+`${CLAUDE_PLUGIN_ROOT}` in the skill is the Sauces extension folder, two folders above the skill's SKILL.md: substitute that absolute path.
+"""

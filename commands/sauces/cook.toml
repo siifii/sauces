@@ -1,0 +1,6 @@
+description = "Runs the full Sauces pipeline (ingest, scan, plan, build, then optional verify, report, guide, tests) on Figma links, screenshots, PDFs or SVGs, against the current project."
+prompt = """
+Activate the Sauces `cook` skill and follow it fully, from its first step.
+Wherever the skill says `$ARGUMENTS`, use this text: {{args}}
+`${CLAUDE_PLUGIN_ROOT}` in the skill is the Sauces extension folder, two folders above the skill's SKILL.md: substitute that absolute path.
+"""

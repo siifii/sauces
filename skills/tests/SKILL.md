@@ -8,6 +8,8 @@ argument-hint: "[screenshots] [flows] [a11y]"
 
 Add UI tests that keep the built screens the way the design wants them. This is an optional extra the person chose. Build already wrote a test per screen that shows each state; this skill adds what those don't catch: a later change that quietly breaks the look (screenshot tests), what happens when someone taps through the screen (flow tests), and whether everyone can use it (accessibility checks).
 
+`${CLAUDE_PLUGIN_ROOT}` is the Sauces plugin root, two folders above this file. If your tool left it as literal text, substitute that absolute path everywhere.
+
 ## Hard rules
 
 - The target root is the current working directory. Write only test files, test baselines and, with the person's approval, test dependencies. Working files go in `.sauces/tests/`.

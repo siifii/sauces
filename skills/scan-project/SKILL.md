@@ -7,6 +7,8 @@ description: This skill should be used when the user asks to "scan the project",
 
 Profile the target project and write `.sauces/project-profile.json`. The profile drives the mode (`follow` / `advise` / `create`) and the advise findings that `plan` turns into recommendations, so record only what the code shows. Never guess.
 
+`${CLAUDE_PLUGIN_ROOT}` is the Sauces plugin root, two folders above this file. If your tool left it as literal text, substitute that absolute path everywhere.
+
 ## Hard rules
 
 - The target root is the current working directory. Every path in the profile is relative to it, POSIX style (`lib/core/widgets/app_card.dart`, never absolute, never `./lib/...`).
