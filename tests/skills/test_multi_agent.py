@@ -64,7 +64,7 @@ def test_plugin_root_rule_everywhere():
 
 def test_readme_installs_every_agent():
     readme = (REPO / "README.md").read_text()
-    for line in ("copilot plugin install siifii/sauces",
+    for line in ("copilot plugin install sauces@sauces",
                  "codex plugin marketplace add siifii/sauces",
                  "agy plugin install https://github.com/siifii/sauces",
                  "gemini extensions install https://github.com/siifii/sauces"):
