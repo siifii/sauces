@@ -1,5 +1,6 @@
 """Sauces installs in Claude Code, Copilot, Codex, Antigravity and Gemini CLI from one repo."""
 import json
+import re
 import tomllib
 
 import pytest
@@ -11,6 +12,7 @@ MANIFESTS = {
     "codex": REPO / ".codex-plugin/plugin.json",
     "antigravity": REPO / ".antigravity-plugin/plugin.json",
     "gemini": REPO / "gemini-extension.json",
+    "agent-plugins": REPO / "plugin.json",
 }
 SKILLS = sorted(p.parent.name for p in (REPO / "skills").glob("*/SKILL.md"))
 
@@ -69,3 +71,18 @@ def test_readme_installs_every_agent():
                  "agy plugin install https://github.com/siifii/sauces",
                  "gemini extensions install https://github.com/siifii/sauces"):
         assert line in readme
+
+
+def test_agent_plugins_manifest_and_copilot_agents():
+    data = json.loads((REPO / "plugin.json").read_text())
+    assert data["$schema"] == "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json"
+    allowed = {"$schema", "name", "version", "description", "author", "homepage", "repository",
+               "license", "keywords", "extensions"}
+    assert set(data) <= allowed and set(data["author"]) <= {"name", "email", "url"}
+    assert all(re.fullmatch(r"[a-z0-9]+(-[a-z0-9]+)*", k) for k in data["keywords"])
+    agents = sorted(p.stem for p in (REPO / "agents").glob("*.md"))
+    links = sorted(p.name.removesuffix(".agent.md") for p in (REPO / "com.github.copilot/agents").iterdir())
+    assert links == agents
+    for name in agents:
+        link = REPO / f"com.github.copilot/agents/{name}.agent.md"
+        assert link.is_symlink() and link.resolve() == (REPO / f"agents/{name}.md").resolve()

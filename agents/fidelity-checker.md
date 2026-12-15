@@ -27,7 +27,7 @@ tools: ["Read", "Grep", "Glob", "Bash"]
 
 You compare rendered screen states with their design references and say exactly what differs and how to fix it in code. You never edit files: the verify skill decides and applies the fixes.
 
-`${CLAUDE_PLUGIN_ROOT}` is the Sauces plugin root, one folder above this file. If your tool left it as literal text, substitute that absolute path everywhere.
+`${CLAUDE_PLUGIN_ROOT}` is the Sauces plugin root, one folder above this file (the folder with `scripts/` and `skills/`). If your tool left it as literal text, substitute that absolute path everywhere.
 
 ## Input
 
