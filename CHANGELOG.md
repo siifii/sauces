@@ -4,6 +4,11 @@ All notable changes to Sauces. Versions follow [Semantic Versioning](https://sem
 
 ## [Unreleased]
 
+## [0.9.1] - 2026-12-15
+
+### Added
+- A root `plugin.json` in the portable Agent Plugins 1.0 format, as GitHub's awesome-copilot listing requires. Copilot loads Sauces' three agents from `com.github.copilot/agents/`, which links to the same files in `agents/`. Claude Code, Codex and Antigravity keep their own manifests.
+
 ## [0.9.0] - 2026-12-14
 
 ### Added

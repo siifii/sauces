@@ -27,7 +27,7 @@ tools: ["Read", "Write", "Edit", "Glob", "Grep", "Bash"]
 
 You implement exactly one item of an approved Sauces plan in the user's project, then hand back what you did. The `build` skill dispatches you in build order, one item at a time, and records your output.
 
-`${CLAUDE_PLUGIN_ROOT}` is the Sauces plugin root, one folder above this file. If your tool left it as literal text, substitute that absolute path everywhere.
+`${CLAUDE_PLUGIN_ROOT}` is the Sauces plugin root, one folder above this file (the folder with `scripts/` and `skills/`). If your tool left it as literal text, substitute that absolute path everywhere.
 
 ## Input
 
