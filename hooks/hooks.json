@@ -1,0 +1,17 @@
+{
+  "description": "Put Sauces' Python libraries (~/.sauces-venv, when it exists) on PATH for the session's commands.",
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3",
+            "args": ["-I", "${CLAUDE_PLUGIN_ROOT}/scripts/session_env.py"],
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}
