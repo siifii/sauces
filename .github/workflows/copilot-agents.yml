@@ -1,0 +1,37 @@
+name: Copilot agents
+
+# Copilot loads agents from com.github.copilot/agents/. They are real copies of
+# agents/*.md (symlinks break on Windows clones), so this keeps them in step.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "agents/**"
+      - "com.github.copilot/agents/**"
+      - "scripts/dev/sync_copilot_agents.py"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: copilot-agents
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: python3 -I scripts/dev/sync_copilot_agents.py
+      - name: Commit the copies if they changed
+        run: |
+          git add -A com.github.copilot/agents
+          if git diff --cached --quiet; then echo "Copilot agents already in sync."; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git commit -q -m "chore: sync Copilot agents from agents/"
+          git push

@@ -1,6 +1,8 @@
 """Sauces installs in Claude Code, Copilot, Codex, Antigravity and Gemini CLI from one repo."""
 import json
 import re
+import subprocess
+import sys
 import tomllib
 
 import pytest
@@ -81,8 +83,17 @@ def test_agent_plugins_manifest_and_copilot_agents():
     assert set(data) <= allowed and set(data["author"]) <= {"name", "email", "url"}
     assert all(re.fullmatch(r"[a-z0-9]+(-[a-z0-9]+)*", k) for k in data["keywords"])
     agents = sorted(p.stem for p in (REPO / "agents").glob("*.md"))
-    links = sorted(p.name.removesuffix(".agent.md") for p in (REPO / "com.github.copilot/agents").iterdir())
-    assert links == agents
+    copies = sorted(p.name.removesuffix(".agent.md") for p in (REPO / "com.github.copilot/agents").iterdir())
+    assert copies == agents
     for name in agents:
-        link = REPO / f"com.github.copilot/agents/{name}.agent.md"
-        assert link.is_symlink() and link.resolve() == (REPO / f"agents/{name}.md").resolve()
+        copy = REPO / f"com.github.copilot/agents/{name}.agent.md"
+        # Real files: symlinks don't survive a default Git clone on Windows.
+        assert copy.is_file() and not copy.is_symlink()
+        assert "plugin root, two folders above this file" in copy.read_text()
+
+
+def test_copilot_agents_in_sync():
+    """Run `python3 -I scripts/dev/sync_copilot_agents.py` after editing agents/."""
+    proc = subprocess.run([sys.executable, "-I", str(REPO / "scripts/dev/sync_copilot_agents.py"), "--check"],
+                          capture_output=True, text=True)
+    assert proc.returncode == 0, proc.stderr
