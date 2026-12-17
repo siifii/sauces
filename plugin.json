@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "sauces",
-  "version": "0.9.1",
+  "version": "0.9.2",
   "description": "Turn design sources (Figma, PNG, PDF, SVG) into production UI that fits your existing mobile or web project (Flutter, Android Compose, SwiftUI, Compose Multiplatform, React Native, React/Next.js, Vue/Nuxt, Svelte/SvelteKit, plain HTML/CSS), verify it visually, and get a report. No design yet? Sauces designs it with you first. We make the sauce; you make the sandwich.",
   "author": {
     "name": "Kareem Alsaifi",
